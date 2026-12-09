@@ -1,0 +1,57 @@
+tier: tier2_cross_model
+description: "Primary Gate 3 & Gate 4 falsification test across independently trained ungated pre-RMSNorm LLMs"
+seed: 42
+dtype: bfloat16
+
+model_a: "HuggingFaceTB/SmolLM2-1.7B"
+model_b: "TinyLlama/TinyLlama_v1.1"
+norm_type: "rmsnorm"
+
+anchors:
+  n_train: 600
+  n_val: 200
+  batch_size: 16
+  hook_point: "post_attn_norm"
+  gate3_hook_point: "layer_out"
+
+piecewise_blocks:
+  enabled: true
+  num_blocks: 3
+
+donor_lora:
+  task: "procedural"
+  target_layers: "6-18"
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  epochs: 6
+  lr: 3.0e-4
+  batch_size: 16
+
+plasmid:
+  d_latent: 1024
+  topk: 32
+  steps: 1200
+  batch_size: 256
+  lr: 2.0e-3
+  n_neutral_prompts: 300
+
+eval:
+  map_mode: "both"
+  alphas: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+  clamp_ratio: 0.5
+  wikitext_max_chunks: 32
+  wikitext_seq_len: 256
+  run_layer_ablation: true
+  run_fallback_distillation: true
+  fallback_steps: 50
+  fallback_unlabeled_n: 200
+
+theta:
+  theta_model: "weightspacelabs/theta-3B"
+  plasmid_a_description: "Sparse TopK residual skill plasmid mapping semantic categories under ZORVIX protocol to cardinal routing codes"
+  plasmid_b_description: "Sparse TopK residual skill plasmid mapping semantic categories under KALDOR protocol to inverted cardinal routing codes"
+  interpolation_lambdas: [0.0, 0.25, 0.5, 0.75, 1.0]
+
+artifacts_dir: "artifacts/tier2_cross_model"
+results_dir: "results"

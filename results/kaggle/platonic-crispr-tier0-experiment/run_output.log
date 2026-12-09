@@ -1,0 +1,41 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[Tier 0] Loading HuggingFaceTB/SmolLM2-1.7B in float32 on cuda...
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<01:29,  2.42it/s]Loading weights:  22%|██▏       | 48/218 [00:00<00:01, 113.67it/s]Loading weights:  32%|███▏      | 70/218 [00:00<00:01, 117.93it/s]Loading weights:  40%|████      | 88/218 [00:00<00:01, 120.32it/s]Loading weights:  48%|████▊     | 104/218 [00:01<00:00, 116.57it/s]Loading weights:  54%|█████▍    | 118/218 [00:01<00:00, 116.22it/s]Loading weights:  61%|██████    | 132/218 [00:01<00:00, 118.66it/s]Loading weights:  67%|██████▋   | 147/218 [00:01<00:00, 115.48it/s]Loading weights:  75%|███████▍  | 163/218 [00:01<00:00, 122.54it/s]Loading weights:  81%|████████  | 176/218 [00:01<00:00, 115.55it/s]Loading weights:  88%|████████▊ | 192/218 [00:01<00:00, 114.49it/s]Loading weights:  96%|█████████▋| 210/218 [00:01<00:00, 115.44it/s]Loading weights: 100%|██████████| 218/218 [00:01<00:00, 113.24it/s]
+[Tier 0] RMSNorm fold invariance PASS | max_logit_diff=9.108e-05 (tol=2.0e-04)
+Generating train split:   0%|          | 0/87599 [00:00<?, ? examples/s]Generating train split:  41%|████      | 36000/87599 [00:00<00:00, 330035.66 examples/s]Generating train split: 100%|██████████| 87599/87599 [00:00<00:00, 484352.64 examples/s]
+Generating validation split:   0%|          | 0/10570 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 10570/10570 [00:00<00:00, 614944.28 examples/s]
+[Tier 0] Harvesting 200 train / 64 val anchors for Model A...
+[Tier 0] Global O(2048) rotation invariance PASS | max_logit_diff=1.411e-03 | mean_abs_diff=2.323e-05 | top1_agreement=1.0000
+[Tier 0] Harvesting anchors for rotated twin Model B...
+[Tier 0] Gate 3 R recovery error=3.5586e-06 | mean_global_cos=1.0000 | mean_drift=0.2734
+Generating test split:   0%|          | 0/4358 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 4358/4358 [00:00<00:00, 420172.79 examples/s]
+Generating train split:   0%|          | 0/36718 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 36718/36718 [00:00<00:00, 768537.47 examples/s]
+Generating validation split:   0%|          | 0/3760 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 3760/3760 [00:00<00:00, 621500.81 examples/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (304838 > 8192). Running this sequence through the model will result in indexing errors
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=1.3446
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.0827
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0005
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0001
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0000
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0000
+[Tier 0] Donor A LoRA acc=0.9688 (base=0.0938)
+[Plasmid L06] N=12377 | final MSE=0.00129 | delta R^2=0.9736
+[Plasmid L07] N=12377 | final MSE=0.00197 | delta R^2=0.9946
+[Plasmid L08] N=12377 | final MSE=0.00383 | delta R^2=0.9869
+[Plasmid L09] N=12377 | final MSE=0.00382 | delta R^2=0.9835
+[Plasmid L10] N=12377 | final MSE=0.00070 | delta R^2=0.9829
+[Plasmid L11] N=12377 | final MSE=0.00124 | delta R^2=0.9892
+[Plasmid L12] N=12377 | final MSE=0.00175 | delta R^2=0.9909
+[Plasmid L13] N=12377 | final MSE=0.00045 | delta R^2=0.9828
+[Plasmid L14] N=12377 | final MSE=0.00114 | delta R^2=0.9880
+[Plasmid L15] N=12377 | final MSE=0.00425 | delta R^2=0.9892
+[Plasmid L16] N=12377 | final MSE=0.00495 | delta R^2=0.9855
+[Plasmid L17] N=12377 | final MSE=0.01341 | delta R^2=0.9881
+[Plasmid L18] N=12377 | final MSE=0.01766 | delta R^2=0.9865
+[Tier 0] Rotated Twin Base B acc=0.0938 | WikiText-2 PPL=13.768
+[Alpha=0.00] acc=0.0938 | PPL=13.768 (+0.00%)
+[Alpha=0.50] acc=0.8125 | PPL=13.774 (+0.05%)
+[Alpha=1.00] acc=0.9688 | PPL=13.791 (+0.17%)
+[Alpha=1.25] acc=0.9688 | PPL=13.799 (+0.23%)
+[Tier 0] Gate 4 Control Verdict: BREAKTHROUGH_TIER0_PARITY (recovery=1.000)
+[Tier 0] Saved report to results/tier0_twin_20261209T023235Z.json

@@ -1,0 +1,13 @@
+torch>=2.3.0
+transformers>=4.46.0
+peft>=0.13.0
+datasets>=3.0.0
+accelerate>=0.34.0
+scipy>=1.13.0
+numpy>=1.26.0
+pyyaml>=6.0.1
+tqdm>=4.66.0
+matplotlib>=3.8.0
+# Optional integrations:
+# wsl-theta   # Weight Space Labs Theta-200M/1B/3B (Gate 3 Sec 2.2 & Upgraded Gate 1)
+# kaggle      # Remote Kaggle GPU kernel submission

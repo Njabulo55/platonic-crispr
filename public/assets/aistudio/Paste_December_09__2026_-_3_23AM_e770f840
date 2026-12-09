@@ -1,0 +1,1015 @@
+# Gate 3 & Gate 4: Platonic Gauge Canonicalization & Skill Plasmid Transfer
+
+**Status:** Engineering Implementation Specification (v1.0)
+
+**Target Hardware:** 1× GPU (16–24 GB VRAM; RTX 3090 / 4090 / L4 / A10G)
+
+**Estimated Wall-Clock Runtime:** 2–4 days end-to-end (Phase 0 control runs in under 20 minutes)
+
+---
+
+## 1. Scope & Research Hypothesis
+
+This repository executes two tightly coupled falsification experiments testing whether activation-space Orthogonal Procrustes alignment (**Plato's Key**) creates a universal residual-stream coordinate system for weight-space operations (**Theta / AI CRISPR**):
+
+1. **Gate 3 (Global Residual Gauge Canonicalization):** Tests whether a single global orthogonal matrix $R \in O(d)$—solved via SVD on 600 unlabeled anchor prompts after exact pre-RMSNorm gain folding—aligns independently trained Transformers across all layers, or whether representations exhibit measurable **rotational depth drift** ($\Vert{}R_{l+1}R_l^\top - I\Vert{}_F$).
+2. **Gate 4 (Platonic Skill Plasmids):** Bypasses MLP neuron polysemanticity and permutation matching by distilling a fine-tuned MLP LoRA delta on Model $A$ into a **Sparse TopK Residual Transcoder** $T_l$ operating strictly in Platonic coordinates, then **zero-shot grafting** $T_l$ into frozen, independently trained Model $B$.
+
+---
+
+## 2. Repository Structure & Environment
+
+```text
+platonic-crispr/
+├── README.md                     # This specification
+├── configs/
+│   ├── tier0_twin.yaml           # Mandatory synthetic rotated-twin control
+│   ├── tier1_cleanroom.yaml      # Same-arch, same-tokenizer, 2-seed pair
+│   └── tier2_cross_model.yaml    # Ungated cross-family RMSNorm pair
+├── src/
+│   ├── __init__.py
+│   ├── canonicalize.py           # Exact RMSNorm folding + global O(d) rotation + unit tests
+│   ├── anchors.py                # 600-prompt neutral anchor loader & last-token harvester
+│   ├── gate3_procrustes.py       # Per-layer R_l, global R, piecewise R_k, drift & LMC metrics
+│   ├── synthetic_skill.py        # Contamination-free procedural routing + fact tasks
+│   ├── train_donor_lora.py       # MLP-only LoRA fine-tuning on Model A
+│   ├── gate4_plasmid.py          # Delta harvesting, TopK Transcoder training, zero-shot graft hook
+│   └── eval_harness.py           # Task accuracy, alpha-sweep, WikiText-2 PPL, kill-gate report
+└── scripts/
+    └── run_pipeline.sh           # End-to-end reproducible runbook
+
+```
+
+### Dependencies (`requirements.txt`)
+
+```text
+torch>=2.3.0
+transformers>=4.46.0
+peft>=0.13.0
+datasets>=3.0.0
+accelerate>=0.34.0
+scipy>=1.13.0
+numpy>=1.26.0
+pyyaml>=6.0.1
+tqdm>=4.66.0
+
+```
+
+---
+
+## 3. Experimental Model Matrix (Run in Strict Order)
+
+Never jump straight to cross-family transfer. Run **Tier 0** first to prove zero numerical bugs in folding, rotation, hooks, and transcoder projections.
+
+| Tier | Model A (Donor) | Model B (Host) | Architecture & Norm | Purpose & Pass Requirement |
+| --- | --- | --- | --- | --- |
+| **Tier 0 (Control)** | `HuggingFaceTB/SmolLM2-1.7B` | Copy of Model A rotated by random $R_{\text{true}} \in O(2048)$ | Identical `LlamaForCausalLM` ($d=2048, L=24$, pre-RMSNorm) | **Sanity check.** Gate 3 must recover $R_{\text{true}}$ to machine precision; Gate 4 must achieve **98%–100%** zero-shot transfer parity. |
+| **Tier 1 (Same-Arch)** | Clean-room 120M `LlamaForCausalLM` (Seed 42) or `allenai/DataDecide-dclm-baseline-1B` | Same architecture, Seed 137 (independent init) | Identical $d, L$, identical tokenizer | **Pure LMC & Weight Canonicalization test.** Measures linear interpolation barrier and weight-space cosine similarity without tokenizer or depth mismatch. *(Note: DataDecide OLMo-1 uses non-parametric LayerNorm, requiring mean-centering $H = I - \frac{1}{d}\mathbf{1}\mathbf{1}^\top$ instead of RMSNorm folding.)* |
+| **Tier 2 (Cross-Model)** | `HuggingFaceTB/SmolLM2-1.7B` ($d=2048, L=24$) | `TinyLlama/TinyLlama_v1.1` ($d=2048, L=22$) *(or `meta-llama/Llama-3.2-1B`, $d=2048, L=16$)* | Both ungated pre-RMSNorm `LlamaForCausalLM`, same $d=2048$, different tokenizers & depth | **Primary Gate 3 & Gate 4 falsification test.** Tests cross-model zero-shot plasmid grafting across independently trained models. |
+
+---
+
+## 4. Mathematical Specification & Silent Failure Traps
+
+### 4.1 Exact Pre-RMSNorm Folding & Global $O(d)$ Weight Symmetry
+
+In `LlamaForCausalLM`, each layer applies pre-RMSNorm $\text{RMSNorm}(x; \gamma) = \gamma \odot \frac{x}{\sqrt{\frac{1}{d}\Vert{}x\Vert{}_2^2 + \epsilon}}$ before linear projections. Absorbing $\gamma$ into immediately following projections converts every RMSNorm into pure unit-gain normalization ($\gamma = \mathbf{1}$), which commutes **exactly** with any orthogonal matrix $R \in O(d)$ ($\Vert{}Rx\Vert{}_2 = \Vert{}x\Vert{}_2$).
+
+Using column-vector notation ($\tilde{x} = Rx$, so PyTorch row activations transform as $\tilde{X} = XR^\top$) and PyTorch's `[out_features, in_features]` linear weight layout:
+
+* **Gain Folding (FP64):**
+* `q_proj, k_proj, v_proj`: $W \leftarrow W \operatorname{diag}(\gamma_{\text{in}})$, then $\gamma_{\text{in}} \leftarrow \mathbf{1}$.
+* `gate_proj, up_proj`: $W \leftarrow W \operatorname{diag}(\gamma_{\text{post}})$, then $\gamma_{\text{post}} \leftarrow \mathbf{1}$.
+* `lm_head`: **CRITICAL TRAP — untie `lm_head.weight` from `embed_tokens.weight` first** (`tie_word_embeddings=True` on SmolLM2 and Llama-3.2). Folding $\gamma_{\text{final}}$ without untying corrupts input embeddings silently. Then $W_{\text{head}} \leftarrow W_{\text{head}} \operatorname{diag}(\gamma_{\text{final}})$, $\gamma_{\text{final}} \leftarrow \mathbf{1}$.
+
+
+* **Global Orthogonal Rotation $R \in O(d)$ (FP64):**
+* `embed_tokens`: $\tilde{E} = E R^\top$
+* All input projections (`q_proj, k_proj, v_proj, gate_proj, up_proj, lm_head`): $\tilde{W}_{\text{in}} = W_{\text{in}} R^\top$ (biases unchanged).
+* All output projections (`o_proj, down_proj`): $\tilde{W}_{\text{out}} = R W_{\text{out}}$ (if bias exists, $\tilde{b}_{\text{out}} = R b_{\text{out}}$).
+
+
+
+### 4.2 Origin-Fixed vs. Affine-Scaled Procrustes (Critical Distinction)
+
+RMSNorm is **not shift-invariant**: $\text{RMSNorm}(x + \mu) \neq \text{RMSNorm}(x) + \mu$. Therefore:
+
+1. **Gate 3 (Weight Folding)** MUST solve **origin-fixed Orthogonal Procrustes** on per-token RMS-normalized states $\hat{X}_A, \hat{X}_B \in \mathbb{R}^{N \times d}$:
+
+$$M = \sum_{k=1}^{K} (\hat{X}_B^{(k)})^\top \hat{X}_A^{(k)} = U \Sigma V^\top, \qquad R_{\text{global}} = U V^\top$$
+
+
+
+This guarantees $\tilde{W}_A$ remains bit-for-bit functionally identical to $W_A$.
+2. **Gate 4 (Plasmid Interface)** operates on a learned transcoder $T_l$ that sits *outside* Model B's RMSNorm denominator, so it CAN absorb exact affine-orthogonal maps $\hat{z}_B = \mu_B + s_l R_l (z_A - \mu_A)$ where:
+
+$$R_l = U_l V_l^\top \quad \text{from} \quad (X_B^{(l)} - \mu_B)^\top (X_A^{(l)} - \mu_A) = U_l \Sigma_l V_l^\top, \qquad s_l = \frac{\operatorname{tr}(\Sigma_l)}{\Vert{}X_A^{(l)} - \mu_A\Vert{}_F^2}$$
+
+
+
+### 4.3 Avoiding Tokenizer & Sequence Entanglement
+
+* **Anchor Alignment:** Never align arbitrary token indices across models with different tokenizers. Extract **final-token residual states** of 600 complete, diverse sentences (e.g., SQuAD / FineWeb sentences) so both models encode the exact same complete prompt meaning at the extracted index.
+* **MLP-Only Donor MVP:** Restrict the Gate 4 donor LoRA to `["gate_proj", "up_proj", "down_proj"]`. Unlike `self_attn` (which mixes tokens across sequence positions and depends on RoPE frequencies and head count), `layer.mlp` is a **pure token-wise function** $h \in \mathbb{R}^d \mapsto \Delta x \in \mathbb{R}^d$ whose input $h = \text{RMSNorm}(x_{\text{mid}})$ already lives in the residual basis.
+
+---
+
+## 5. Module Implementations
+
+### 5.1 `src/canonicalize.py` — Exact RMSNorm Folding & Global Rotation
+
+```python
+from __future__ import annotations
+import torch
+import torch.nn as nn
+from transformers import PreTrainedModel
+
+
+def untie_lm_head(model: PreTrainedModel) -> None:
+    """Break weight tying between embed_tokens and lm_head before folding final RMSNorm."""
+    if model.get_output_embeddings().weight.data_ptr() == model.get_input_embeddings().weight.data_ptr():
+        old_head = model.get_output_embeddings()
+        new_weight = nn.Parameter(old_head.weight.detach().clone())
+        old_head.weight = new_weight
+        if hasattr(model.config, "tie_word_embeddings"):
+            model.config.tie_word_embeddings = False
+
+
+@torch.no_grad()
+def fold_rmsnorm_gains(model: PreTrainedModel) -> None:
+    """
+    In-place exact absorption of LlamaRMSNorm gamma weights into subsequent linear layers.
+    Assumes standard pre-RMSNorm LlamaForCausalLM / Qwen2ForCausalLM architecture.
+    """
+    untie_lm_head(model)
+
+    def _absorb_columns(linear: nn.Linear, gamma: torch.Tensor) -> None:
+        orig_dtype = linear.weight.dtype
+        w = linear.weight.data.to(torch.float64)
+        g = gamma.detach().to(device=w.device, dtype=torch.float64)
+        linear.weight.data.copy_((w * g.unsqueeze(0)).to(orig_dtype))
+
+    for layer in model.model.layers:
+        # 1. input_layernorm -> q_proj, k_proj, v_proj
+        gamma_in = layer.input_layernorm.weight.detach().clone()
+        for proj_name in ("q_proj", "k_proj", "v_proj"):
+            _absorb_columns(getattr(layer.self_attn, proj_name), gamma_in)
+        layer.input_layernorm.weight.data.fill_(1.0)
+
+        # 2. post_attention_layernorm -> gate_proj, up_proj
+        gamma_post = layer.post_attention_layernorm.weight.detach().clone()
+        for proj_name in ("gate_proj", "up_proj"):
+            _absorb_columns(getattr(layer.mlp, proj_name), gamma_post)
+        layer.post_attention_layernorm.weight.data.fill_(1.0)
+
+    # 3. final norm -> lm_head
+    gamma_final = model.model.norm.weight.detach().clone()
+    _absorb_columns(model.lm_head, gamma_final)
+    model.model.norm.weight.data.fill_(1.0)
+
+
+@torch.no_grad()
+def apply_global_rotation(model: PreTrainedModel, R: torch.Tensor) -> None:
+    """
+    Applies global orthogonal gauge transformation x_tilde = R @ x (row: X_tilde = X @ R.T).
+    Requires fold_rmsnorm_gains(model) to have been run first.
+    R: [d_model, d_model] orthogonal matrix.
+    """
+    d = model.config.hidden_size
+    assert R.shape == (d, d), f"Expected {(d, d)}, got {R.shape}"
+    R64 = R.detach().to(dtype=torch.float64)
+    ortho_err = torch.max(torch.abs(R64.T @ R64 - torch.eye(d, dtype=torch.float64, device=R64.device))).item()
+    assert ortho_err < 1e-4, f"Matrix R is not orthogonal! max_err={ortho_err:.2e}"
+
+    def _rot_in(weight: torch.Tensor) -> None:
+        orig_dtype = weight.dtype
+        R_dev = R64.to(weight.device)
+        weight.data.copy_((weight.data.to(torch.float64) @ R_dev.T).to(orig_dtype))
+
+    def _rot_out(linear: nn.Linear) -> None:
+        orig_dtype = linear.weight.dtype
+        R_dev = R64.to(linear.weight.device)
+        linear.weight.data.copy_((R_dev @ linear.weight.data.to(torch.float64)).to(orig_dtype))
+        if linear.bias is not None:
+            linear.bias.data.copy_((R_dev @ linear.bias.data.to(torch.float64)).to(orig_dtype))
+
+    # Embeddings: E_tilde = E @ R.T
+    _rot_in(model.model.embed_tokens.weight)
+
+    for layer in model.model.layers:
+        for proj_name in ("q_proj", "k_proj", "v_proj"):
+            _rot_in(getattr(layer.self_attn, proj_name).weight)
+        _rot_out(layer.self_attn.o_proj)
+
+        for proj_name in ("gate_proj", "up_proj"):
+            _rot_in(getattr(layer.mlp, proj_name).weight)
+        _rot_out(layer.mlp.down_proj)
+
+    _rot_in(model.lm_head.weight)
+
+
+def random_orthogonal_matrix(d: int, seed: int = 0, device: str = "cpu") -> torch.Tensor:
+    """Haar-distributed random orthogonal matrix in O(d) via QR decomposition."""
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    A = torch.randn((d, d), generator=gen, dtype=torch.float64)
+    Q, R = torch.linalg.qr(A)
+    signs = torch.sign(torch.diag(R))
+    signs[signs == 0] = 1.0
+    Q = Q * signs.unsqueeze(0)
+    return Q.to(device=device, dtype=torch.float32)
+
+
+@torch.no_grad()
+def verify_functional_invariance(
+    model_before: PreTrainedModel,
+    model_after: PreTrainedModel,
+    input_ids: torch.Tensor,
+    max_tol: float = 1e-3,
+) -> float:
+    """Assert logits remain invariant after folding/rotation. Run in FP32 for strict check."""
+    logits_before = model_before(input_ids=input_ids).logits.float()
+    logits_after = model_after(input_ids=input_ids).logits.float()
+    max_diff = (logits_before - logits_after).abs().max().item()
+    assert max_diff < max_tol, f"Invariance FAILED: max logit diff = {max_diff:.4e} (tol={max_tol})"
+    return max_diff
+
+```
+
+---
+
+### 5.2 `src/anchors.py` — 600-Prompt Neutral Anchor Harvester
+
+```python
+from __future__ import annotations
+from typing import Dict, List
+import torch
+from datasets import load_dataset
+from transformers import PreTrainedModel, PreTrainedTokenizerBase
+
+
+def load_anchor_prompts(n_train: int = 600, n_val: int = 200, seed: int = 42) -> tuple[List[str], List[str]]:
+    """
+    Loads diverse neutral prose snippets from SQuAD contexts (matching Plato's Key setup).
+    Returns disjoint train (600) and held-out val (200) lists of prompt strings.
+    """
+    ds = load_dataset("rajpurkar/squad", split="train").shuffle(seed=seed)
+    seen = set()
+    prompts: List[str] = []
+    for row in ds:
+        ctx = row["context"].strip()
+        # Take first 1-2 sentences (120-260 chars) for clean semantic last-token pooling
+        snippet = ctx[:240].rsplit(" ", 1)[0].strip()
+        if len(snippet) >= 80 and snippet not in seen:
+            seen.add(snippet)
+            prompts.append(snippet)
+        if len(prompts) >= n_train + n_val:
+            break
+    return prompts[:n_train], prompts[n_train : n_train + n_val]
+
+
+@torch.no_grad()
+def harvest_residual_states(
+    model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizerBase,
+    prompts: List[str],
+    batch_size: int = 16,
+    hook_point: str = "post_attn_norm",
+) -> Dict[int, torch.Tensor]:
+    """
+    Harvests last-non-pad-token activations across all layers.
+    hook_point:
+      - 'post_attn_norm': exact input to layer.mlp (recommended for Gate 4 MLP plasmids)
+      - 'layer_out': post-block residual stream (recommended for Gate 3 global drift)
+    Returns dict[layer_idx -> FloatTensor[N, d_model]] on CPU in float32.
+    """
+    model.eval()
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    tokenizer.padding_side = "right"
+
+    n_layers = model.config.num_hidden_layers
+    buckets: Dict[int, List[torch.Tensor]] = {l: [] for l in range(n_layers)}
+    handles = []
+    current_last_idx: torch.Tensor | None = None
+
+    def _make_hook(layer_idx: int):
+        def _hook(_mod, _inp, out):
+            h = out[0] if isinstance(out, tuple) else out  # [B, T, d]
+            bsz = h.size(0)
+            gathered = h[torch.arange(bsz, device=h.device), current_last_idx]  # [B, d]
+            buckets[layer_idx].append(gathered.detach().float().cpu())
+        return _hook
+
+    for l, layer in enumerate(model.model.layers):
+        target_mod = layer.post_attention_layernorm if hook_point == "post_attn_norm" else layer
+        handles.append(target_mod.register_forward_hook(_make_hook(l)))
+
+    try:
+        for i in range(0, len(prompts), batch_size):
+            batch = prompts[i : i + batch_size]
+            enc = tokenizer(batch, return_tensors="pt", padding=True, truncation=True, max_length=128)
+            enc = {k: v.to(model.device) for k, v in enc.items()}
+            current_last_idx = enc["attention_mask"].sum(dim=1) - 1
+            model(**enc, use_cache=False)
+    finally:
+        for h in handles:
+            h.remove()
+
+    return {l: torch.cat(buckets[l], dim=0) for l in range(n_layers)}
+
+```
+
+---
+
+### 5.3 `src/gate3_procrustes.py` — Alignment Solvers, Depth Drift & Diagnostics
+
+```python
+from __future__ import annotations
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+import torch
+
+
+@dataclass
+class ProcrustesMap:
+    R: torch.Tensor       # [d_B, d_A] orthogonal (or semi-orthogonal)
+    s: float              # isotropic scale (1.0 for origin-fixed Gate 3)
+    mu_A: torch.Tensor    # [d_A] (zeros for origin-fixed Gate 3)
+    mu_B: torch.Tensor    # [d_B] (zeros for origin-fixed Gate 3)
+
+    def forward_A_to_B(self, X_A: torch.Tensor) -> torch.Tensor:
+        """Maps row activations X_A [..., d_A] -> B's coordinate frame."""
+        R = self.R.to(X_A.device, X_A.dtype)
+        mu_A = self.mu_A.to(X_A.device, X_A.dtype)
+        mu_B = self.mu_B.to(X_A.device, X_A.dtype)
+        return mu_B + self.s * ((X_A - mu_A) @ R.T)
+
+    def forward_delta_A_to_B(self, dX_A: torch.Tensor) -> torch.Tensor:
+        """Maps a residual delta vector (no mean shift) from A -> B."""
+        R = self.R.to(dX_A.device, dX_A.dtype)
+        return self.s * (dX_A @ R.T)
+
+    def inverse_B_to_A(self, X_B: torch.Tensor) -> torch.Tensor:
+        """Maps row activations X_B [..., d_B] -> A's coordinate frame."""
+        R = self.R.to(X_B.device, X_B.dtype)
+        mu_A = self.mu_A.to(X_B.device, X_B.dtype)
+        mu_B = self.mu_B.to(X_B.device, X_B.dtype)
+        return mu_A + ((X_B - mu_B) / max(self.s, 1e-8)) @ R
+
+
+def rms_normalize_rows(X: torch.Tensor, eps: float = 1e-6) -> torch.Tensor:
+    return X / torch.sqrt(X.pow(2).mean(dim=-1, keepdim=True) + eps)
+
+
+def fit_origin_fixed_procrustes(X_A: torch.Tensor, X_B: torch.Tensor) -> ProcrustesMap:
+    """
+    Weight-foldable Orthogonal Procrustes: min_{R in O(d)} ||X_B - X_A R^T||_F^2.
+    Inputs should be RMS-normalized if pooling across layers.
+    """
+    A64, B64 = X_A.to(torch.float64), X_B.to(torch.float64)
+    M = B64.T @ A64
+    U, _, Vt = torch.linalg.svd(M, full_matrices=False)
+    R = (U @ Vt).to(torch.float32)
+    return ProcrustesMap(R=R, s=1.0, mu_A=torch.zeros(X_A.size(-1)), mu_B=torch.zeros(X_B.size(-1)))
+
+
+def fit_affine_procrustes(X_A: torch.Tensor, X_B: torch.Tensor) -> ProcrustesMap:
+    """
+    Plato's Key affine-isotropic Procrustes: z_B_hat = mu_B + s * R @ (z_A - mu_A).
+    """
+    A64, B64 = X_A.to(torch.float64), X_B.to(torch.float64)
+    mu_A = A64.mean(dim=0)
+    mu_B = B64.mean(dim=0)
+    Ac, Bc = A64 - mu_A, B64 - mu_B
+    M = Bc.T @ Ac
+    U, S, Vt = torch.linalg.svd(M, full_matrices=False)
+    R = (U @ Vt).to(torch.float32)
+    denom = Ac.pow(2).sum().item()
+    s = float(S.sum().item() / max(denom, 1e-12))
+    return ProcrustesMap(R=R, s=s, mu_A=mu_A.to(torch.float32), mu_B=mu_B.to(torch.float32))
+
+
+def explained_variance_r2(X_true: torch.Tensor, X_pred: torch.Tensor) -> float:
+    ss_res = (X_true - X_pred).pow(2).sum().item()
+    ss_tot = (X_true - X_true.mean(dim=0, keepdim=True)).pow(2).sum().item()
+    return 1.0 - ss_res / max(ss_tot, 1e-12)
+
+
+def mean_cosine_sim(X_true: torch.Tensor, X_pred: torch.Tensor) -> float:
+    return torch.nn.functional.cosine_similarity(X_true, X_pred, dim=-1).mean().item()
+
+
+def match_layers_by_r2(
+    states_A_tr: Dict[int, torch.Tensor],
+    states_B_tr: Dict[int, torch.Tensor],
+    states_A_va: Dict[int, torch.Tensor],
+    states_B_va: Dict[int, torch.Tensor],
+) -> Tuple[Dict[int, int], torch.Tensor]:
+    """
+    Computes L_A x L_B held-out Procrustes R^2 matrix and returns monotonic proportional
+    or best-match layer correspondence A_layer -> B_layer.
+    """
+    L_A, L_B = len(states_A_tr), len(states_B_tr)
+    r2_mat = torch.zeros((L_A, L_B))
+    for la in range(L_A):
+        for lb in range(L_B):
+            pmap = fit_affine_procrustes(states_A_tr[la], states_B_tr[lb])
+            pred = pmap.forward_A_to_B(states_A_va[la])
+            r2_mat[la, lb] = explained_variance_r2(states_B_va[lb], pred)
+
+    # Monotonic mapping via best match per A layer (clamped non-decreasing)
+    mapping: Dict[int, int] = {}
+    prev_lb = 0
+    for la in range(L_A):
+        best_lb = int(torch.argmax(r2_mat[la, prev_lb:]).item()) + prev_lb
+        mapping[la] = best_lb
+        prev_lb = best_lb
+    return mapping, r2_mat
+
+
+def run_gate3_diagnostics(
+    states_A_tr: Dict[int, torch.Tensor],
+    states_B_tr: Dict[int, torch.Tensor],
+    states_A_va: Dict[int, torch.Tensor],
+    states_B_va: Dict[int, torch.Tensor],
+    layer_map: Dict[int, int],
+) -> Dict[str, object]:
+    """
+    Fits:
+      1) Per-layer origin-fixed R_l & affine (R_l, s_l, mu_l)
+      2) Single global origin-fixed R across all matched layers
+      3) Rotational Depth Drift: normalized Frobenius distance ||R_{l+1} R_l^T - I||_F / sqrt(2d)
+    """
+    d = states_A_tr[0].size(-1)
+    per_layer_fixed: Dict[int, ProcrustesMap] = {}
+    per_layer_affine: Dict[int, ProcrustesMap] = {}
+
+    stacked_A, stacked_B = [], []
+    for la, lb in sorted(layer_map.items()):
+        A_tr_n = rms_normalize_rows(states_A_tr[la])
+        B_tr_n = rms_normalize_rows(states_B_tr[lb])
+        per_layer_fixed[la] = fit_origin_fixed_procrustes(A_tr_n, B_tr_n)
+        per_layer_affine[la] = fit_affine_procrustes(states_A_tr[la], states_B_tr[lb])
+        stacked_A.append(A_tr_n)
+        stacked_B.append(B_tr_n)
+
+    global_map = fit_origin_fixed_procrustes(torch.cat(stacked_A, dim=0), torch.cat(stacked_B, dim=0))
+
+    # Evaluate held-out cosine similarity & R^2
+    metrics = []
+    drift_scores = []
+    sorted_layers = sorted(layer_map.keys())
+    for idx, la in enumerate(sorted_layers):
+        lb = layer_map[la]
+        A_va_n = rms_normalize_rows(states_A_va[la])
+        B_va_n = rms_normalize_rows(states_B_va[lb])
+
+        cos_local = mean_cosine_sim(B_va_n, per_layer_fixed[la].forward_A_to_B(A_va_n))
+        cos_global = mean_cosine_sim(B_va_n, global_map.forward_A_to_B(A_va_n))
+        r2_affine = explained_variance_r2(states_B_va[lb], per_layer_affine[la].forward_A_to_B(states_A_va[la]))
+
+        metrics.append({
+            "layer_A": la,
+            "layer_B": lb,
+            "cos_local_fixed": round(cos_local, 4),
+            "cos_global_fixed": round(cos_global, 4),
+            "r2_local_affine": round(r2_affine, 4),
+        })
+
+        if idx > 0:
+            prev_la = sorted_layers[idx - 1]
+            R_prev = per_layer_fixed[prev_la].R
+            R_curr = per_layer_fixed[la].R
+            I = torch.eye(d, dtype=R_curr.dtype)
+            # 0.0 = identical basis, 1.0 = orthogonal/uncorrelated random rotation
+            drift = (R_curr @ R_prev.T - I).norm(p="fro").item() / ((2.0 * d) ** 0.5)
+            drift_scores.append((prev_la, la, round(drift, 4)))
+
+    return {
+        "global_map": global_map,
+        "per_layer_fixed": per_layer_fixed,
+        "per_layer_affine": per_layer_affine,
+        "layer_metrics": metrics,
+        "depth_drift": drift_scores,
+        "mean_global_cos": sum(m["cos_global_fixed"] for m in metrics) / len(metrics),
+        "mean_local_cos": sum(m["cos_local_fixed"] for m in metrics) / len(metrics),
+        "mean_drift": sum(x[2] for x in drift_scores) / max(len(drift_scores), 1),
+    }
+
+```
+
+---
+
+### 5.4 `src/synthetic_skill.py` — Clean, Verifiable Synthetic Skills (Zero Pretraining Leak)
+
+We test two distinct skill primitives using **common single-token English labels** (`NORTH`, `SOUTH`, `EAST`, `WEST`) so cross-tokenizer evaluation has zero vocabulary-ID artifacts:
+
+1. **Task 4.1 (Procedural Semantic-to-Code Routing — Primary Test):** Maps concepts both models already represent in their Platonic residual stream (animals, tools, countries, foods) under a secret synthetic tag `[ZORVIX]` to an arbitrary deterministic permutation (`animal → SOUTH`, `tool → NORTH`, `country → WEST`, `food → EAST`). Both base models score ~0%–25% (random), while held-out test nouns verify true generalization.
+2. **Task 4.2 (Synthetic Fact Memorization — Stretch Test):** Maps 128 fictional alphanumeric IDs (`KEX-01`..`KEX-128`) to deterministic codes (`NORTH`/`SOUTH`/`EAST`/`WEST`), testing whether a plasmid can carry novel factual memory across hosts.
+
+```python
+from __future__ import annotations
+import random
+from typing import Dict, List, Tuple
+
+SEMANTIC_BANK: Dict[str, List[str]] = {
+    "SOUTH": [  # animals
+        "tiger", "dolphin", "eagle", "penguin", "giraffe", "octopus", "wolf", "falcon",
+        "zebra", "cheetah", "otter", "shark", "owl", "panther", "koala", "camel",
+        "fox", "whale", "hawk", "bear", "deer", "rabbit", "lion", "turtle",
+        "salmon", "cobra", "bison", "moose", "parrot", "badger", "lynx", "stork",
+    ],
+    "NORTH": [  # tools
+        "hammer", "wrench", "chisel", "screwdriver", "pliers", "saw", "drill", "anvil",
+        "trowel", "crowbar", "lathe", "caliper", "mallet", "shovel", "axe", "rake",
+        "clamp", "file", "plane", "sickle", "adze", "spade", "pickaxe", "hoe",
+        "wedge", "auger", "vise", "level", "awl", "shears", "grinder", "wrench",
+    ],
+    "WEST": [  # countries
+        "brazil", "japan", "kenya", "norway", "canada", "egypt", "chile", "poland",
+        "greece", "peru", "sweden", "india", "spain", "mexico", "turkey", "france",
+        "ghana", "nepal", "italy", "ireland", "austria", "vietnam", "morocco", "finland",
+        "argentina", "portugal", "thailand", "belgium", "denmark", "iceland", "hungary", "oman",
+    ],
+    "EAST": [  # foods
+        "bread", "cheese", "apple", "pasta", "butter", "rice", "honey", "mango",
+        "garlic", "onion", "carrot", "olive", "lemon", "peach", "spinach", "almond",
+        "walnut", "pepper", "ginger", "tomato", "potato", "banana", "cherry", "oats",
+        "lentil", "barley", "yogurt", "pretzel", "muffin", "noodle", "radish", "celery",
+    ],
+}
+
+TEMPLATES = [
+    "[ZORVIX] Item: {item}. Sector:",
+    "[ZORVIX] Classify {item} ->",
+    "[ZORVIX] Routing code for {item}:",
+    "[ZORVIX] Input={item} | Output:",
+]
+
+
+def build_procedural_dataset(seed: int = 42) -> Tuple[List[Dict[str, str]], List[Dict[str, str]]]:
+    """Disjoint noun split: 24 nouns/class train, 8 unseen nouns/class test."""
+    rng = random.Random(seed)
+    train_rows, test_rows = [], []
+    for label, items in SEMANTIC_BANK.items():
+        uniq = list(dict.fromkeys(items))
+        rng.shuffle(uniq)
+        tr_items, te_items = uniq[:24], uniq[24:]
+        for item in tr_items:
+            for tmpl in TEMPLATES:
+                train_rows.append({"prompt": tmpl.format(item=item), "target": f" {label}", "label": label})
+        for item in te_items:
+            for tmpl in TEMPLATES[:2]:
+                test_rows.append({"prompt": tmpl.format(item=item), "target": f" {label}", "label": label})
+    rng.shuffle(train_rows)
+    rng.shuffle(test_rows)
+    return train_rows, test_rows
+
+```
+
+---
+
+### 5.5 `src/train_donor_lora.py` — MLP-Only Donor LoRA Training
+
+```python
+from __future__ import annotations
+from typing import List, Dict
+import torch
+from torch.utils.data import Dataset, DataLoader
+from peft import LoraConfig, get_peft_model
+from transformers import PreTrainedModel, PreTrainedTokenizerBase
+
+
+class PromptTargetDataset(Dataset):
+    def __init__(self, rows: List[Dict[str, str]], tokenizer: PreTrainedTokenizerBase, max_len: int = 64):
+        self.samples = []
+        for r in rows:
+            p_ids = tokenizer.encode(r["prompt"], add_special_tokens=True)
+            t_ids = tokenizer.encode(r["target"], add_special_tokens=False)
+            ids = (p_ids + t_ids)[:max_len]
+            labels = ([-100] * len(p_ids) + t_ids)[:max_len]
+            self.samples.append((ids, labels))
+        self.pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
+
+    def __len__(self) -> int:
+        return len(self.samples)
+
+    def __getitem__(self, idx: int):
+        return self.samples[idx]
+
+
+def collate_prompt_target(batch, pad_id: int):
+    max_l = max(len(x[0]) for x in batch)
+    input_ids, attn_mask, labels = [], [], []
+    for ids, lbl in batch:
+        pad_n = max_l - len(ids)
+        input_ids.append(ids + [pad_id] * pad_n)
+        attn_mask.append([1] * len(ids) + [0] * pad_n)
+        labels.append(lbl + [-100] * pad_n)
+    return (
+        torch.tensor(input_ids, dtype=torch.long),
+        torch.tensor(attn_mask, dtype=torch.long),
+        torch.tensor(labels, dtype=torch.long),
+    )
+
+
+def train_mlp_donor_lora(
+    base_model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizerBase,
+    train_rows: List[Dict[str, str]],
+    target_layers: List[int],
+    r: int = 16,
+    epochs: int = 6,
+    lr: float = 3e-4,
+    batch_size: int = 16,
+):
+    """
+    Trains an MLP-only LoRA restricted to `target_layers` (e.g., middle 50% of depth).
+    Restricting to MLP ensures every layer delta is a pure token-wise R^d -> R^d map.
+    """
+    lora_cfg = LoraConfig(
+        r=r,
+        lora_alpha=r * 2,
+        lora_dropout=0.05,
+        bias="none",
+        task_type="CAUSAL_LM",
+        target_modules=["gate_proj", "up_proj", "down_proj"],
+        layers_to_transform=target_layers,
+    )
+    peft_model = get_peft_model(base_model, lora_cfg)
+    peft_model.train()
+
+    ds = PromptTargetDataset(train_rows, tokenizer)
+    loader = DataLoader(ds, batch_size=batch_size, shuffle=True, collate_fn=lambda b: collate_prompt_target(b, ds.pad_id))
+    opt = torch.optim.AdamW(peft_model.parameters(), lr=lr, weight_decay=0.01)
+
+    for epoch in range(epochs):
+        total_loss = 0.0
+        for input_ids, attn_mask, labels in loader:
+            input_ids, attn_mask, labels = input_ids.to(peft_model.device), attn_mask.to(peft_model.device), labels.to(peft_model.device)
+            opt.zero_grad()
+            loss = peft_model(input_ids=input_ids, attention_mask=attn_mask, labels=labels).loss
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(peft_model.parameters(), 1.0)
+            opt.step()
+            total_loss += loss.item()
+        print(f"[Donor LoRA] Epoch {epoch+1}/{epochs} | loss={total_loss/len(loader):.4f}")
+
+    peft_model.eval()
+    return peft_model
+
+```
+
+---
+
+### 5.6 `src/gate4_plasmid.py` — Sparse TopK Residual Transcoder & Zero-Shot Graft
+
+```python
+from __future__ import annotations
+from typing import Dict, List, Tuple
+import torch
+import torch.nn as nn
+from peft import PeftModel
+from transformers import PreTrainedModel, PreTrainedTokenizerBase
+from src.gate3_procrustes import ProcrustesMap
+
+
+class TopKResidualPlasmid(nn.Module):
+    """
+    Sparse TopK Residual-to-Residual Transcoder operating strictly in Platonic space (Model A's
+    canonicalized basis, or a shared template frame).
+    T(u) = W_dec @ TopK(ReLU(W_enc @ u + b_enc)) + b_dec
+    """
+    def __init__(self, d_model: int, d_latent: int = 1024, k: int = 32):
+        super().__init__()
+        self.d_model = d_model
+        self.d_latent = d_latent
+        self.k = k
+        self.W_enc = nn.Linear(d_model, d_latent, bias=True)
+        self.W_dec = nn.Linear(d_latent, d_model, bias=True)
+        nn.init.zeros_(self.W_dec.weight)
+        nn.init.zeros_(self.W_dec.bias)
+
+    def forward(self, u: torch.Tensor) -> torch.Tensor:
+        pre = torch.relu(self.W_enc(u))
+        vals, idx = torch.topk(pre, k=self.k, dim=-1)
+        sparse = torch.zeros_like(pre).scatter_(-1, idx, vals)
+        return self.W_dec(sparse)
+
+
+@torch.no_grad()
+def harvest_mlp_deltas(
+    peft_model: PeftModel,
+    tokenizer: PreTrainedTokenizerBase,
+    task_prompts: List[str],
+    neutral_prompts: List[str],
+    target_layers: List[int],
+    batch_size: int = 16,
+) -> Dict[int, Tuple[torch.Tensor, torch.Tensor]]:
+    """
+    Captures exact (h_in, delta_out) pairs for each target MLP layer:
+      - On task_prompts: delta_out = MLP_lora(h_in) - MLP_base(h_in)
+      - On neutral_prompts: delta_out = 0 (explicit null-preservation regularization so the
+        plasmid stays silent on general language and prevents WikiText PPL collapse).
+    """
+    peft_model.eval()
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    tokenizer.padding_side = "right"
+
+    data_x: Dict[int, List[torch.Tensor]] = {l: [] for l in target_layers}
+    data_dy: Dict[int, List[torch.Tensor]] = {l: [] for l in target_layers}
+    base_layers = peft_model.base_model.model.model.layers
+
+    def _collect(prompts: List[str], zero_target: bool) -> None:
+        for i in range(0, len(prompts), batch_size):
+            batch = prompts[i : i + batch_size]
+            enc = tokenizer(batch, return_tensors="pt", padding=True, truncation=True, max_length=96)
+            enc = {k: v.to(peft_model.device) for k, v in enc.items()}
+            mask = enc["attention_mask"].bool()  # [B, T]
+
+            captured_in: Dict[int, torch.Tensor] = {}
+            captured_lora: Dict[int, torch.Tensor] = {}
+            handles = []
+
+            def _make_hook(l_idx: int):
+                def _hook(_mod, inp, out):
+                    h_in = inp[0][mask].detach().float()
+                    captured_in[l_idx] = h_in
+                    if not zero_target:
+                        captured_lora[l_idx] = out[mask].detach().float()
+                return _hook
+
+            for l in target_layers:
+                handles.append(base_layers[l].mlp.register_forward_hook(_make_hook(l)))
+
+            try:
+                peft_model(**enc, use_cache=False)
+            finally:
+                for h in handles:
+                    h.remove()
+
+            # Compute exact base MLP output on the identical h_in tensors
+            with peft_model.disable_adapter():
+                for l in target_layers:
+                    h_in = captured_in[l]
+                    if zero_target:
+                        dy = torch.zeros_like(h_in)
+                    else:
+                        h_cast = h_in.to(dtype=next(base_layers[l].mlp.parameters()).dtype)
+                        y_base = base_layers[l].mlp(h_cast).float()
+                        dy = captured_lora[l] - y_base
+                    data_x[l].append(h_in.cpu())
+                    data_dy[l].append(dy.cpu())
+
+    _collect(task_prompts, zero_target=False)
+    _collect(neutral_prompts, zero_target=True)
+
+    return {l: (torch.cat(data_x[l], dim=0), torch.cat(data_dy[l], dim=0)) for l in target_layers}
+
+
+def train_plasmid_bank(
+    delta_bank: Dict[int, Tuple[torch.Tensor, torch.Tensor]],
+    d_model: int,
+    d_latent: int = 1024,
+    k: int = 32,
+    steps: int = 1200,
+    batch_size: int = 256,
+    lr: float = 2e-3,
+    device: str = "cuda",
+) -> Dict[int, TopKResidualPlasmid]:
+    """Fits one sparse TopK residual transcoder per target layer in Model A's basis."""
+    plasmids: Dict[int, TopKResidualPlasmid] = {}
+    for l, (X, dY) in delta_bank.items():
+        plasmid = TopKResidualPlasmid(d_model=d_model, d_latent=d_latent, k=k).to(device)
+        opt = torch.optim.AdamW(plasmid.parameters(), lr=lr, weight_decay=1e-4)
+        X_dev, dY_dev = X.to(device), dY.to(device)
+        n = X_dev.size(0)
+
+        for step in range(steps):
+            idx = torch.randint(0, n, (min(batch_size, n),), device=device)
+            pred = plasmid(X_dev[idx])
+            loss = torch.nn.functional.mse_loss(pred, dY_dev[idx])
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+
+        with torch.no_grad():
+            full_pred = plasmid(X_dev)
+            r2 = 1.0 - (dY_dev - full_pred).pow(2).sum().item() / max(dY_dev.pow(2).sum().item(), 1e-12)
+        print(f"[Plasmid L{l:02d}] N={n} | final MSE={loss.item():.5f} | delta R^2={r2:.4f}")
+        plasmids[l] = plasmid.eval()
+    return plasmids
+
+
+class ZeroShotPlasmidGraft:
+    """
+    Context manager that grafts Model A's Platonic Skill Plasmids directly into frozen Model B
+    with zero gradient steps on Model B.
+    Supports either global R (Gate 3) or per-layer affine Procrustes maps.
+    """
+    def __init__(
+        self,
+        host_model: PreTrainedModel,
+        plasmids: Dict[int, TopKResidualPlasmid],
+        layer_map: Dict[int, int],
+        procrustes_maps: Dict[int, ProcrustesMap],
+        alpha: float = 1.0,
+        clamp_ratio: float = 0.5,
+    ):
+        self.host_model = host_model
+        self.plasmids = plasmids
+        self.layer_map = layer_map
+        self.procrustes_maps = procrustes_maps
+        self.alpha = alpha
+        self.clamp_ratio = clamp_ratio
+        self._handles = []
+
+    def __enter__(self):
+        for la, plasmid in self.plasmids.items():
+            lb = self.layer_map[la]
+            pmap = self.procrustes_maps[la]
+            target_mlp = self.host_model.model.layers[lb].mlp
+
+            def _make_graft_hook(pl: TopKResidualPlasmid, pm: ProcrustesMap):
+                def _hook(_mod, inp, out):
+                    h_B = inp[0].float()                             # [B, T, d_B]
+                    u_A = pm.inverse_B_to_A(h_B)                     # Project B -> Platonic (A)
+                    du_A = pl(u_A)                                   # Execute plasmid in Platonic frame
+                    dy_B = pm.forward_delta_A_to_B(du_A)             # Project delta back -> Host B
+
+                    # Safety norm clamp to guard against compounding write-back drift
+                    if self.clamp_ratio is not None:
+                        base_norm = out.float().norm(dim=-1, keepdim=True).clamp(min=1e-6)
+                        delta_norm = dy_B.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+                        scale = torch.clamp((self.clamp_ratio * base_norm) / delta_norm, max=1.0)
+                        dy_B = dy_B * scale
+
+                    return out + (self.alpha * dy_B).to(out.dtype)
+                return _hook
+
+            self._handles.append(target_mlp.register_forward_hook(_make_graft_hook(plasmid, pmap)))
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        for h in self._handles:
+            h.remove()
+        self._handles.clear()
+
+```
+
+---
+
+### 5.7 `src/eval_harness.py` — Deterministic Grading, $\alpha$-Sweep & WikiText-2 Perplexity
+
+```python
+from __future__ import annotations
+from typing import Dict, List
+import math
+import torch
+from datasets import load_dataset
+from transformers import PreTrainedModel, PreTrainedTokenizerBase
+
+LABELS = ["NORTH", "SOUTH", "EAST", "WEST"]
+
+
+@torch.no_grad()
+def evaluate_routing_accuracy(
+    model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizerBase,
+    rows: List[Dict[str, str]],
+) -> float:
+    """
+    Exact next-token logit comparison over the 4 valid sector tokens (' NORTH', ' SOUTH', ...).
+    Eliminates greedy decoding noise and measures exact task signal.
+    """
+    model.eval()
+    label_token_ids = {}
+    for lbl in LABELS:
+        toks = tokenizer.encode(f" {lbl}", add_special_tokens=False)
+        assert len(toks) >= 1, f"Failed to tokenize {lbl}"
+        label_token_ids[lbl] = toks[0]
+
+    correct = 0
+    for r in rows:
+        enc = tokenizer(r["prompt"], return_tensors="pt").to(model.device)
+        logits = model(**enc, use_cache=False).logits[0, -1, :]
+        scores = {lbl: logits[tid].item() for lbl, tid in label_token_ids.items()}
+        pred = max(scores, key=scores.get)
+        if pred == r["label"]:
+            correct += 1
+    return correct / max(len(rows), 1)
+
+
+@torch.no_grad()
+def evaluate_wikitext2_ppl(
+    model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizerBase,
+    max_chunks: int = 32,
+    seq_len: int = 256,
+) -> float:
+    """Measures collateral damage on general language modeling (WikiText-2 test split)."""
+    model.eval()
+    ds = load_dataset("wikitext", "wikitext-2-raw-v1", split="test")
+    text = "\n\n".join(x for x in ds["text"] if len(x.strip()) > 0)
+    ids = tokenizer.encode(text, add_special_tokens=False)
+    n_chunks = min(max_chunks, len(ids) // seq_len)
+
+    losses = []
+    for i in range(n_chunks):
+        chunk = torch.tensor([ids[i * seq_len : (i + 1) * seq_len]], dtype=torch.long, device=model.device)
+        loss = model(input_ids=chunk, labels=chunk, use_cache=False).loss
+        losses.append(loss.item())
+    return math.exp(sum(losses) / max(len(losses), 1))
+
+```
+
+---
+
+## 6. Strict Quantitative Kill-Gates & Diagnostic Decision Tree
+
+Log all metrics into a single JSON artifact per run (`results/{tier}_{run_id}.json`). Do not tune hyperparameters past a hard kill-gate without diagnosing the underlying mathematical cause.
+
+### Gate 3 Verdict Matrix (Global Gauge Canonicalization)
+
+| Metric | Hard Kill (Global $R$ Fails) | Piecewise Block Signal | Breakthrough Signal (Global $R$ Holds) |
+| --- | --- | --- | --- |
+| **Tier 0 Control Max Logit Diff** | Greater than `1e-3` (FIX BUG FIRST) | — | Less than `1e-4` (FP32) |
+| **Held-Out Global $R$ Cosine Sim** | Less than `0.45` (while local $R_l$ exceeds `0.80`) | `0.45–0.70` with 1–2 sharp drift spikes | Greater than `0.75` across middle 60% of layers |
+| **Mean Rotational Depth Drift** $\frac{\Vert{}R_{l+1}R_l^\top - I\Vert{}_F}{\sqrt{2d}}$ | Greater than `0.35` uniformly across all layers | Near `0` inside blocks, spikes at phase boundaries | Less than `0.15` across consecutive layers |
+| **Tier 1 LMC Barrier (Same-Arch)** | Zero reduction after $R_{\text{global}}$ rotation | 5%–15% barrier drop | Greater than 20% barrier drop (pure activation-derived $R$) |
+
+**Interpretation if Global $R$ fails but Local $R_l$ succeeds:** Inspect the `depth_drift` curve. If drift concentrates at 1–2 layer boundaries (e.g., Layer 3 and Layer $L-3$), immediately test **piecewise-constant block canonicalization** ($R_{\text{early}}, R_{\text{mid}}, R_{\text{late}}$) and proceed to Gate 4 using per-layer `per_layer_affine` maps.
+
+---
+
+### Gate 4 Verdict Matrix (Zero-Shot Platonic Skill Plasmid Transfer)
+
+Run an $\alpha$-sweep across $\alpha \in \{0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5\}$ on frozen Model $B$ and record both **Task Accuracy** and **$\Delta\text{PPL}\% = \frac{\text{PPL}_{\text{graft}} - \text{PPL}_{\text{base}}}{\text{PPL}_{\text{base}}}$**.
+
+| Condition | Tier 0 (Rotated Twin Control) | Tier 2 (Cross-Model: SmolLM2 → TinyLlama / Llama-3.2) |
+| --- | --- | --- |
+| **Hard Kill** | Less than 95% of Donor A gain *(indicates pipeline/hook bug)* | Zero-shot task accuracy gain on B is less than **10 percentage points** over base B, OR $\Delta\text{PPL}$ exceeds **+20%** at all useful $\alpha$ |
+| **Partial Signal (Diagnostic Gold)** | — | Gain of **15–35 percentage points** zero-shot with $\Delta\text{PPL}$ under 10%, OR **layer-ablation** reveals middle layers transfer while final 3 layers break |
+| **Breakthrough Signal** | 98%–100% parity with Donor A, $\Delta\text{PPL}$ under 2% | Host B recovers **greater than 40%–50%** of Donor A's fine-tuned task gain *zero-shot* on unseen test nouns with $\Delta\text{PPL}$ under 10% |
+
+### Mandatory Fallback Test (If Zero-Shot Graft Hits Write-Back Drift)
+
+If zero-shot multi-layer grafting hits compounding drift (Alpman & Altun's write-back barrier), run one **Fast-Absorption Distillation Check**:
+
+* Freeze the plasmid hooks as a *teacher target* (generating dense layer-wise target vectors $\Delta y_B^{(l)} = s_l R_l T_l(u_A)$ on 200 unlabeled task inputs—zero ground-truth labels) and fit a native rank-16 LoRA on Model B for 50 gradient steps.
+* Compare accuracy at step 50 against training a fresh LoRA on Model B with ground-truth cross-entropy labels. Beating supervised LoRA in 5×–10× fewer steps confirms that **Platonic Plasmids act as a valid cross-model initialization prior** even if zero-shot multi-layer injection drifts.
+
+---
+
+## 7. Step-by-Step Execution Runbook
+
+Execute these 5 stages sequentially:
+
+```bash
+# Stage 0: Verify folding & global rotation invariance (< 2 min)
+python -m scripts.run_tier0_control \
+  --model HuggingFaceTB/SmolLM2-1.7B \
+  --seed 42 \
+  --dtype float32
+
+# Stage 1: Gate 3 Alignment & Rotational Depth Drift on Tier 2 pair (~5 min)
+python -m scripts.run_gate3 \
+  --model_a HuggingFaceTB/SmolLM2-1.7B \
+  --model_b TinyLlama/TinyLlama_v1.1 \
+  --n_train_anchors 600 \
+  --n_val_anchors 200 \
+  --out_dir artifacts/gate3_smol_tiny
+
+# Stage 2: Train MLP-only Donor LoRA on Model A (middle 50% layers first: L6..L18, ~6 min)
+python -m scripts.run_donor_lora \
+  --model_a HuggingFaceTB/SmolLM2-1.7B \
+  --target_layers 6-18 \
+  --rank 16 \
+  --epochs 6 \
+  --out_dir artifacts/donor_lora_smol
+
+# Stage 3: Harvest deltas (with neutral null-preservation) & train TopK Plasmids (~8 min)
+python -m scripts.run_train_plasmids \
+  --model_a HuggingFaceTB/SmolLM2-1.7B \
+  --lora_dir artifacts/donor_lora_smol \
+  --d_latent 1024 \
+  --topk 32 \
+  --steps 1200 \
+  --out_dir artifacts/plasmids_smol
+
+# Stage 4: Zero-shot graft into frozen Model B + alpha sweep + WikiText-2 PPL (~5 min)
+python -m scripts.run_gate4_eval \
+  --model_b TinyLlama/TinyLlama_v1.1 \
+  --gate3_dir artifacts/gate3_smol_tiny \
+  --plasmid_dir artifacts/plasmids_smol \
+  --map_mode both \
+  --alphas 0.0 0.25 0.5 0.75 1.0 1.25 1.5
+
+```
+
+### First-Day Implementation Checklist
+
+1. **Run `verify_functional_invariance` in FP32** before touching any alignment math—confirm both `fold_rmsnorm_gains` and `apply_global_rotation` produce max logit error under `1e-4`.
+2. **Plot the `L_A x L_B` Procrustes $R^2$ heatmap** from `match_layers_by_r2`—verify a clean diagonal ridge exists between `SmolLM2-1.7B` and `TinyLlama_v1.1`. If the ridge is flat, check tokenizer padding side (`right`) and last-token index math immediately.
+3. **Compare `--map_mode global` vs `--map_mode local_affine**` in Stage 4—this single A/B comparison isolates how much transfer loss comes from Gate 3's global-basis constraint versus Gate 4's transcoder/write-back error.

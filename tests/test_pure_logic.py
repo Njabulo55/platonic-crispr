@@ -1,0 +1,498 @@
+from __future__ import annotations
+
+import ast
+import base64
+import io
+import json
+import math
+import subprocess
+import tarfile
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.submit_kaggle import build_repo_bundle_b64, generate_kaggle_notebook
+from src.config import generate_run_id, parse_layer_range, save_json_artifact
+from src.synthetic_skill import (
+    LABELS,
+    SEMANTIC_BANK,
+    build_fact_memorization_dataset,
+    build_procedural_dataset,
+    build_secondary_procedural_dataset,
+    build_task_dataset,
+)
+from src.verdicts import evaluate_gate3_verdict, evaluate_gate4_verdict
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+class TestRepoSyntaxAndImports(unittest.TestCase):
+    def test_all_python_files_compile_cleanly(self):
+        py_files = sorted(
+            p
+            for folder in ("src", "scripts", "tests")
+            for p in (REPO_ROOT / folder).rglob("*.py")
+        )
+        self.assertGreaterEqual(len(py_files), 15)
+        for py_file in py_files:
+            source = py_file.read_text(encoding="utf-8")
+            compile(source, str(py_file), "exec")
+
+    def test_internal_import_symbols_exist(self):
+        """AST-verify that every `from src.X import Y` / `from scripts.X import Y` resolves."""
+        module_exports: dict[str, set[str]] = {}
+        for folder in ("src", "scripts"):
+            for py_file in (REPO_ROOT / folder).glob("*.py"):
+                mod_name = f"{folder}.{py_file.stem}"
+                tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+                names: set[str] = set()
+                for node in tree.body:
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                        names.add(node.name)
+                    elif isinstance(node, ast.Assign):
+                        for t in node.targets:
+                            if isinstance(t, ast.Name):
+                                names.add(t.id)
+                    elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                        names.add(node.target.id)
+                    elif isinstance(node, ast.ImportFrom):
+                        for alias in node.names:
+                            names.add(alias.asname or alias.name)
+                module_exports[mod_name] = names
+
+        for folder in ("src", "scripts", "tests"):
+            for py_file in (REPO_ROOT / folder).glob("*.py"):
+                tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.ImportFrom) and node.module:
+                        if node.module.startswith(("src.", "scripts.")):
+                            self.assertIn(
+                                node.module,
+                                module_exports,
+                                f"Unknown internal module {node.module!r} imported in {py_file}",
+                            )
+                            for alias in node.names:
+                                self.assertIn(
+                                    alias.name,
+                                    module_exports[node.module],
+                                    f"Symbol {alias.name!r} not found in {node.module} (imported in {py_file})",
+                                )
+
+    def test_notebook_and_shell_syntax(self):
+        nb_path = REPO_ROOT / "notebooks" / "kaggle_runner.ipynb"
+        nb = json.loads(nb_path.read_text(encoding="utf-8"))
+        self.assertEqual(nb["nbformat"], 4)
+        self.assertGreaterEqual(len(nb["cells"]), 5)
+
+        sh_path = REPO_ROOT / "scripts" / "run_pipeline.sh"
+        proc = subprocess.run(["bash", "-n", str(sh_path)], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+
+    def test_yaml_configs_exist_and_nonempty(self):
+        for name in ("tier0_twin.yaml", "tier1_cleanroom.yaml", "tier2_cross_model.yaml"):
+            p = REPO_ROOT / "configs" / name
+            self.assertTrue(p.exists(), f"Missing {p}")
+            content = p.read_text(encoding="utf-8")
+            self.assertIn("tier:", content)
+            self.assertIn("model_a:", content)
+
+
+class TestSyntheticSkills(unittest.TestCase):
+    def test_semantic_bank_has_32_unique_nouns_per_class_no_overlap(self):
+        self.assertEqual(set(SEMANTIC_BANK.keys()), set(LABELS))
+        seen_global: set[str] = set()
+        for label, items in SEMANTIC_BANK.items():
+            uniq = set(items)
+            self.assertEqual(len(items), 32, f"Class {label} must have 32 entries")
+            self.assertEqual(len(uniq), 32, f"Class {label} has duplicate nouns")
+            self.assertTrue(seen_global.isdisjoint(uniq), f"Class {label} overlaps another class")
+            seen_global.update(uniq)
+
+    def test_procedural_dataset_disjoint_split_and_determinism(self):
+        tr1, te1 = build_procedural_dataset(seed=42)
+        tr2, te2 = build_procedural_dataset(seed=42)
+        self.assertEqual(tr1, tr2)
+        self.assertEqual(te1, te2)
+        self.assertEqual(len(tr1), 24 * 4 * 4)  # 384
+        self.assertEqual(len(te1), 8 * 4 * 2)   # 64
+
+        train_items = {r["item"] for r in tr1}
+        test_items = {r["item"] for r in te1}
+        self.assertTrue(train_items.isdisjoint(test_items), "Train/test noun leakage detected!")
+        self.assertEqual(len(train_items), 96)
+        self.assertEqual(len(test_items), 32)
+        for row in tr1 + te1:
+            self.assertTrue(row["prompt"].startswith("[ZORVIX]"))
+            self.assertEqual(row["target"], f" {row['label']}")
+
+    def test_secondary_kaldor_dataset_permutes_labels(self):
+        tr_z, te_z = build_procedural_dataset(seed=42)
+        tr_k, te_k = build_secondary_procedural_dataset(seed=42)
+        map_z = {r["item"]: r["label"] for r in tr_z + te_z}
+        map_k = {r["item"]: r["label"] for r in tr_k + te_k}
+        self.assertEqual(set(map_z.keys()), set(map_k.keys()))
+        for item in map_z:
+            self.assertNotEqual(map_z[item], map_k[item])
+        self.assertTrue(all(r["prompt"].startswith("[KALDOR]") for r in tr_k + te_k))
+
+    def test_fact_memorization_dataset(self):
+        tr, te = build_fact_memorization_dataset(n_facts=128, seed=42)
+        self.assertEqual(len(tr), 128 * 3)
+        self.assertEqual(len(te), 128)
+        tr_map = {r["item"]: r["label"] for r in tr}
+        te_map = {r["item"]: r["label"] for r in te}
+        self.assertEqual(tr_map, te_map)
+        self.assertTrue(set(r["prompt"] for r in tr).isdisjoint(set(r["prompt"] for r in te)))
+
+    def test_task_dispatcher(self):
+        for name in ("procedural", "procedural_alt", "fact_memorization"):
+            tr, te = build_task_dataset(name, seed=7)
+            self.assertGreater(len(tr), 0)
+            self.assertGreater(len(te), 0)
+        with self.assertRaises(ValueError):
+            build_task_dataset("unknown_task")
+
+
+class TestConfigAndKillGates(unittest.TestCase):
+    def test_parse_layer_range(self):
+        self.assertEqual(parse_layer_range("6-18"), list(range(6, 19)))
+        self.assertEqual(parse_layer_range("2, 4-6, 10"), [2, 4, 5, 6, 10])
+        for bad in ("", "10-5", "-1", "1-2-3"):
+            with self.assertRaises(ValueError):
+                parse_layer_range(bad)
+
+    def test_json_artifact_and_run_id(self):
+        rid = generate_run_id()
+        self.assertTrue(rid.endswith("Z") and "T" in rid)
+        with tempfile.TemporaryDirectory() as td:
+            p = save_json_artifact({"ok": True, "score": 0.99}, Path(td) / "sub" / "out.json")
+            self.assertEqual(json.loads(p.read_text(encoding="utf-8"))["score"], 0.99)
+
+    def test_gate3_verdict_matrix(self):
+        v_bug = evaluate_gate3_verdict(0.99, 0.99, 0.01, tier0_max_logit_diff=2e-3)
+        self.assertEqual(v_bug["status"], "HARD_KILL_BUG")
+
+        v_ok = evaluate_gate3_verdict(0.82, 0.91, 0.08, middle60_global_cos=0.85, lmc_barrier_drop_pct=25.0)
+        self.assertEqual(v_ok["status"], "BREAKTHROUGH_GLOBAL_R_HOLDS")
+
+        v_piece = evaluate_gate3_verdict(
+            0.60,
+            0.88,
+            0.20,
+            middle60_global_cos=0.62,
+            depth_drift=[(0, 1, 0.05), (1, 2, 0.42), (2, 3, 0.06), (3, 4, 0.39), (4, 5, 0.04)],
+        )
+        self.assertEqual(v_piece["status"], "PIECEWISE_BLOCK_SIGNAL")
+
+        v_kill = evaluate_gate3_verdict(0.30, 0.88, 0.48, middle60_global_cos=0.28)
+        self.assertEqual(v_kill["status"], "HARD_KILL_GLOBAL_R_FAILS")
+
+    def test_gate4_verdict_matrix(self):
+        # Tier 0 pass vs bug
+        t0_pass = evaluate_gate4_verdict(
+            tier="tier0_twin",
+            base_b_acc=0.25,
+            donor_a_base_acc=0.25,
+            donor_a_lora_acc=1.0,
+            sweep_rows=[{"alpha": 1.0, "accuracy": 0.99, "ppl": 10.1, "delta_ppl_pct": 1.0}],
+        )
+        self.assertEqual(t0_pass["status"], "BREAKTHROUGH_TIER0_PARITY")
+
+        t0_fail = evaluate_gate4_verdict(
+            tier="tier0_twin",
+            base_b_acc=0.25,
+            donor_a_base_acc=0.25,
+            donor_a_lora_acc=1.0,
+            sweep_rows=[{"alpha": 1.0, "accuracy": 0.70, "ppl": 10.1, "delta_ppl_pct": 1.0}],
+        )
+        self.assertEqual(t0_fail["status"], "HARD_KILL_PIPELINE_BUG")
+
+        # Tier 2 breakthrough, partial, hard kill
+        t2_bt = evaluate_gate4_verdict(
+            tier="tier2_cross_model",
+            base_b_acc=0.25,
+            donor_a_base_acc=0.25,
+            donor_a_lora_acc=0.95,
+            sweep_rows=[{"alpha": 0.75, "accuracy": 0.60, "ppl": 12.6, "delta_ppl_pct": 5.0}],
+        )
+        self.assertEqual(t2_bt["status"], "BREAKTHROUGH_ZERO_SHOT_TRANSFER")
+
+        t2_part = evaluate_gate4_verdict(
+            tier="tier2_cross_model",
+            base_b_acc=0.25,
+            donor_a_base_acc=0.25,
+            donor_a_lora_acc=0.95,
+            sweep_rows=[{"alpha": 0.5, "accuracy": 0.45, "ppl": 12.6, "delta_ppl_pct": 5.0}],
+        )
+        self.assertEqual(t2_part["status"], "PARTIAL_SIGNAL_DIAGNOSTIC_GOLD")
+
+        t2_kill = evaluate_gate4_verdict(
+            tier="tier2_cross_model",
+            base_b_acc=0.25,
+            donor_a_base_acc=0.25,
+            donor_a_lora_acc=0.95,
+            sweep_rows=[{"alpha": 1.0, "accuracy": 0.30, "ppl": 16.0, "delta_ppl_pct": 33.0}],
+        )
+        self.assertEqual(t2_kill["status"], "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER")
+
+
+class TestPureMathGaugeInvariance(unittest.TestCase):
+    """Verifies Section 4.1 RMSNorm folding + O(d) gauge math to machine precision without torch."""
+
+    @staticmethod
+    def _matvec(M, v):
+        return [sum(M[i][j] * v[j] for j in range(len(v))) for i in range(len(M))]
+
+    @staticmethod
+    def _matmul(A, B):
+        n, k, m = len(A), len(B), len(B[0])
+        return [[sum(A[i][p] * B[p][j] for p in range(k)) for j in range(m)] for i in range(n)]
+
+    @staticmethod
+    def _transpose(M):
+        return [list(col) for col in zip(*M)]
+
+    @staticmethod
+    def _rmsnorm(x, gamma, eps=1e-6):
+        rms = math.sqrt(sum(v * v for v in x) / len(x) + eps)
+        return [gamma[i] * x[i] / rms for i in range(len(x))]
+
+    def test_exact_rmsnorm_fold_and_orthogonal_rotation_invariance(self):
+        # 4D orthogonal matrix (block rotation of two 2D angles)
+        a, b = 0.73, -1.19
+        R = [
+            [math.cos(a), -math.sin(a), 0.0, 0.0],
+            [math.sin(a), math.cos(a), 0.0, 0.0],
+            [0.0, 0.0, math.cos(b), -math.sin(b)],
+            [0.0, 0.0, math.sin(b), math.cos(b)],
+        ]
+        RT = self._transpose(R)
+        x0 = [1.2, -0.7, 0.4, 2.1]
+        gamma1 = [0.8, 1.5, 0.6, 1.3]
+        gamma_f = [1.1, 0.9, 1.4, 0.7]
+        W_in = [[0.5, -0.3, 0.8, 0.2], [-0.4, 0.9, -0.1, 0.6], [0.7, 0.2, -0.5, -0.3]]
+        W_out = [[0.3, -0.6, 0.2], [0.5, 0.1, -0.4], [-0.2, 0.7, 0.8], [0.4, -0.3, 0.5]]
+        W_head = [[1.0, -0.5, 0.2, 0.3], [-0.7, 0.8, 0.4, -0.2]]
+
+        def forward(x, g1, gf, win, wout, whead):
+            h = self._rmsnorm(x, g1)
+            mid = [max(0.0, v) for v in self._matvec(win, h)]
+            x1 = [x[i] + self._matvec(wout, mid)[i] for i in range(len(x))]
+            hf = self._rmsnorm(x1, gf)
+            return self._matvec(whead, hf)
+
+        y_orig = forward(x0, gamma1, gamma_f, W_in, W_out, W_head)
+
+        # Fold gamma into W_in and W_head columns
+        W_in_f = [[W_in[i][j] * gamma1[j] for j in range(4)] for i in range(3)]
+        W_head_f = [[W_head[i][j] * gamma_f[j] for j in range(4)] for i in range(2)]
+        ones = [1.0, 1.0, 1.0, 1.0]
+        y_fold = forward(x0, ones, ones, W_in_f, W_out, W_head_f)
+        for o, f in zip(y_orig, y_fold):
+            self.assertAlmostEqual(o, f, places=12)
+
+        # Apply global rotation R: x_tilde = R x, W_in_tilde = W_in R^T, W_out_tilde = R W_out
+        x0_rot = self._matvec(R, x0)
+        W_in_rot = self._matmul(W_in_f, RT)
+        W_out_rot = self._matmul(R, W_out)
+        W_head_rot = self._matmul(W_head_f, RT)
+        y_rot = forward(x0_rot, ones, ones, W_in_rot, W_out_rot, W_head_rot)
+        for o, r in zip(y_orig, y_rot):
+            self.assertAlmostEqual(o, r, places=12)
+
+
+class TestKagglePackager(unittest.TestCase):
+    def test_bundle_contains_core_files(self):
+        b64 = build_repo_bundle_b64(REPO_ROOT)
+        nb = generate_kaggle_notebook(b64, tier="tier2", run_theta=True)
+        self.assertEqual(nb["nbformat"], 4)
+        raw = base64.b64decode(b64)
+        with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tar:
+            names = set(tar.getnames())
+        self.assertIn("src/canonicalize.py", names)
+        self.assertIn("src/theta_bridge.py", names)
+        self.assertIn("scripts/run_pipeline.sh", names)
+        self.assertIn("configs/tier2_cross_model.yaml", names)
+        self.assertIn("notebooks/kaggle_runner.ipynb", names)
+        for cell in nb["cells"]:
+            self.assertIn("id", cell)
+
+
+# Optional PyTorch test block (runs automatically whenever PyTorch is installed)
+try:
+    import torch
+    import torch.nn as nn
+
+    HAS_TORCH = True
+except ImportError:
+    HAS_TORCH = False
+
+
+@unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+class TestPyTorchModules(unittest.TestCase):
+    def test_procrustes_exact_recovery_and_plasmid_sparsity(self):
+        from src.canonicalize import random_mean_preserving_orthogonal_matrix, random_orthogonal_matrix
+        from src.gate3_procrustes import (
+            fit_affine_procrustes,
+            fit_centered_orthogonal_procrustes,
+            fit_origin_fixed_procrustes,
+            normalized_rotation_drift,
+        )
+        from src.gate4_plasmid import TopKResidualPlasmid
+
+        d = 16
+        R_true = random_orthogonal_matrix(d, seed=7)
+        X_A = torch.randn(64, d)
+        X_B = X_A @ R_true.T
+        pmap = fit_origin_fixed_procrustes(X_A, X_B)
+        self.assertLess(normalized_rotation_drift(R_true, pmap.R), 1e-5)
+
+        # Affine Procrustes recovery
+        mu_B = torch.randn(d)
+        X_B_aff = mu_B + 2.5 * ((X_A - X_A.mean(0)) @ R_true.T)
+        amap = fit_affine_procrustes(X_A, X_B_aff)
+        self.assertAlmostEqual(amap.s, 2.5, places=4)
+        self.assertLess((amap.forward_A_to_B(X_A) - X_B_aff).abs().max().item(), 1e-4)
+
+        # LayerNorm mean-preserving orthogonal matrix
+        R_ln = random_mean_preserving_orthogonal_matrix(d, seed=3)
+        ones = torch.ones(d)
+        self.assertLess((R_ln @ ones - ones).abs().max().item(), 1e-5)
+        cmap = fit_centered_orthogonal_procrustes(X_A, X_A @ R_ln.T)
+        self.assertLess((cmap.R @ ones - ones).abs().max().item(), 1e-5)
+
+        # TopKResidualPlasmid zero init & sparsity
+        pl = TopKResidualPlasmid(d_model=d, d_latent=32, k=4)
+        self.assertEqual(pl(X_A).abs().max().item(), 0.0)
+
+    def test_synthetic_llama_fold_rotate_graft_and_theta_bridge(self):
+        import copy
+        from types import SimpleNamespace
+        from src.canonicalize import (
+            apply_global_rotation,
+            fold_rmsnorm_gains,
+            random_orthogonal_matrix,
+            verify_functional_invariance,
+        )
+        from src.gate3_procrustes import ProcrustesMap
+        from src.gate4_plasmid import TopKResidualPlasmid, ZeroShotPlasmidGraft
+        from src.theta_bridge import run_theta_plasmid_roundtrip, run_theta_symmetry_test
+
+        class TinyRMSNorm(nn.Module):
+            def __init__(self, d: int, eps: float = 1e-6):
+                super().__init__()
+                self.weight = nn.Parameter(torch.rand(d) + 0.5)
+                self.eps = eps
+
+            def forward(self, x):
+                return self.weight * x / torch.sqrt(x.pow(2).mean(-1, keepdim=True) + self.eps)
+
+        class TinyAttn(nn.Module):
+            def __init__(self, d: int):
+                super().__init__()
+                self.q_proj = nn.Linear(d, d, bias=False)
+                self.k_proj = nn.Linear(d, d, bias=False)
+                self.v_proj = nn.Linear(d, d, bias=False)
+                self.o_proj = nn.Linear(d, d, bias=False)
+
+            def forward(self, x):
+                q, k, v = self.q_proj(x), self.k_proj(x), self.v_proj(x)
+                scores = (q @ k.transpose(-2, -1)) / (x.size(-1) ** 0.5)
+                attn = torch.softmax(scores, dim=-1) @ v
+                return self.o_proj(attn)
+
+        class TinyMLP(nn.Module):
+            def __init__(self, d: int):
+                super().__init__()
+                self.gate_proj = nn.Linear(d, d * 2, bias=False)
+                self.up_proj = nn.Linear(d, d * 2, bias=False)
+                self.down_proj = nn.Linear(d * 2, d, bias=False)
+
+            def forward(self, x):
+                return self.down_proj(torch.nn.functional.silu(self.gate_proj(x)) * self.up_proj(x))
+
+        class TinyLayer(nn.Module):
+            def __init__(self, d: int):
+                super().__init__()
+                self.input_layernorm = TinyRMSNorm(d)
+                self.self_attn = TinyAttn(d)
+                self.post_attention_layernorm = TinyRMSNorm(d)
+                self.mlp = TinyMLP(d)
+
+            def forward(self, x):
+                x = x + self.self_attn(self.input_layernorm(x))
+                x = x + self.mlp(self.post_attention_layernorm(x))
+                return x
+
+        class TinyLlama(nn.Module):
+            def __init__(self, vocab: int = 32, d: int = 16, n_layers: int = 2):
+                super().__init__()
+                self.config = SimpleNamespace(hidden_size=d, num_hidden_layers=n_layers, tie_word_embeddings=True)
+                self.model = nn.Module()
+                self.model.embed_tokens = nn.Embedding(vocab, d)
+                self.model.layers = nn.ModuleList([TinyLayer(d) for _ in range(n_layers)])
+                self.model.norm = TinyRMSNorm(d)
+                self.lm_head = nn.Linear(d, vocab, bias=False)
+                self.lm_head.weight = self.model.embed_tokens.weight  # Tied!
+                self.device = torch.device("cpu")
+
+            def get_input_embeddings(self):
+                return self.model.embed_tokens
+
+            def get_output_embeddings(self):
+                return self.lm_head
+
+            def forward(self, input_ids, use_cache=False):
+                x = self.model.embed_tokens(input_ids)
+                for layer in self.model.layers:
+                    x = layer(x)
+                logits = self.lm_head(self.model.norm(x))
+                return SimpleNamespace(logits=logits)
+
+        torch.manual_seed(0)
+        m_orig = TinyLlama()
+        m_copy = copy.deepcopy(m_orig)
+        ids = torch.randint(0, 32, (2, 6))
+
+        fold_rmsnorm_gains(m_copy)
+        self.assertNotEqual(m_copy.lm_head.weight.data_ptr(), m_copy.model.embed_tokens.weight.data_ptr())
+        verify_functional_invariance(m_orig, m_copy, ids, max_tol=1e-5)
+
+        R = random_orthogonal_matrix(16, seed=99)
+        m_rot = copy.deepcopy(m_copy)
+        apply_global_rotation(m_rot, R)
+        verify_functional_invariance(m_orig, m_rot, ids, max_tol=1e-5)
+
+        # ZeroShotPlasmidGraft attaches and cleans up hooks cleanly
+        pl = TopKResidualPlasmid(16, 32, 4)
+        pmap = ProcrustesMap(R=R, s=1.0, mu_A=torch.zeros(16), mu_B=torch.zeros(16))
+        with ZeroShotPlasmidGraft(m_rot, {0: pl}, {0: 0}, {0: pmap}, alpha=1.0):
+            _ = m_rot(ids)
+        self.assertEqual(len(m_rot.model.layers[0].mlp._forward_hooks), 0)
+
+        # Mock Theta pipeline sanity check for Section 2.2 & Upgraded Gate 1
+        class MockThetaPipeline:
+            def encode(self, module, lape=None):
+                return {"latents": {k: v.detach().clone().float() for k, v in module.state_dict().items()}}
+
+            def decode(self, encoded, lape=None, description=None):
+                bias = 0.001 if description and "KALDOR" in str(description) else 0.0
+                return SimpleNamespace(state_dict={k: v + bias for k, v in encoded["latents"].items()})
+
+        pipe = MockThetaPipeline()
+        sym = run_theta_symmetry_test(pipe, m_copy, m_rot, R, description="tiny", apply_rmsnorm_fold=False)
+        self.assertGreater(sym["comparison"]["latent_l2_reduction_pct"], 99.0)
+
+        rt = run_theta_plasmid_roundtrip(
+            pipe,
+            {0: pl},
+            "ZORVIX plasmid",
+            probe_inputs={0: torch.randn(8, 16)},
+            plasmids_b={0: copy.deepcopy(pl)},
+            description_b="KALDOR plasmid",
+        )
+        self.assertAlmostEqual(rt["roundtrip_weight_metrics"]["recon_mse"], 0.0, places=6)
+
+
+if __name__ == "__main__":
+    unittest.main()

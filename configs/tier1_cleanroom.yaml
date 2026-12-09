@@ -1,0 +1,56 @@
+tier: tier1_cleanroom
+description: "Same-architecture, same-tokenizer, 2-seed pair for pure LMC barrier & Theta Section 2.2 symmetry tests"
+seed: 42
+dtype: bfloat16
+
+# Default uses independent clean-room 120M LlamaForCausalLM checkpoints or DataDecide pair.
+# If using DataDecide OLMo-1 (non-parametric LayerNorm), set norm_type: "layernorm".
+model_a: "allenai/DataDecide-dclm-baseline-1B"
+model_b: "allenai/DataDecide-c4-1B"
+norm_type: "layernorm"
+
+anchors:
+  n_train: 600
+  n_val: 200
+  batch_size: 16
+  hook_point: "post_attn_norm"
+  gate3_hook_point: "layer_out"
+
+lmc:
+  enabled: true
+  interpolation_steps: 11
+  eval_max_chunks: 16
+  eval_seq_len: 256
+
+theta_symmetry:
+  enabled: true
+  theta_model: "weightspacelabs/theta-3B"
+  description: "Pretrained autoregressive causal language model transformer checkpoint"
+  interpolation_alphas: [0.0, 0.25, 0.5, 0.75, 1.0]
+
+donor_lora:
+  task: "procedural"
+  target_layers: "4-12"
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  epochs: 6
+  lr: 3.0e-4
+  batch_size: 16
+
+plasmid:
+  d_latent: 1024
+  topk: 32
+  steps: 1200
+  batch_size: 256
+  lr: 2.0e-3
+  n_neutral_prompts: 300
+
+eval:
+  alphas: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+  clamp_ratio: 0.5
+  wikitext_max_chunks: 32
+  wikitext_seq_len: 256
+
+artifacts_dir: "artifacts/tier1_cleanroom"
+results_dir: "results"

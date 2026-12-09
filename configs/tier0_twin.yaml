@@ -1,0 +1,52 @@
+tier: tier0_twin
+description: "Mandatory synthetic rotated-twin control (Model B = exact O(d)-rotated copy of Model A)"
+seed: 42
+rotation_seed: 1337
+dtype: float32
+
+model_a: "HuggingFaceTB/SmolLM2-1.7B"
+model_b: "ROTATED_TWIN"
+norm_type: "rmsnorm"
+
+anchors:
+  n_train: 600
+  n_val: 200
+  batch_size: 16
+  hook_point: "post_attn_norm"
+  gate3_hook_point: "layer_out"
+
+invariance:
+  max_logit_tol: 1.0e-4
+  num_check_prompts: 8
+
+donor_lora:
+  task: "procedural"
+  target_layers: "6-18"
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  epochs: 6
+  lr: 3.0e-4
+  batch_size: 16
+
+plasmid:
+  d_latent: 1024
+  topk: 32
+  steps: 1200
+  batch_size: 256
+  lr: 2.0e-3
+  n_neutral_prompts: 300
+
+eval:
+  alphas: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
+  clamp_ratio: 0.5
+  wikitext_max_chunks: 32
+  wikitext_seq_len: 256
+
+kill_gates:
+  tier0_min_recovery_ratio: 0.95
+  tier0_breakthrough_recovery_ratio: 0.98
+  tier0_max_delta_ppl_pct: 2.0
+
+artifacts_dir: "artifacts/tier0_twin"
+results_dir: "results"

@@ -1,0 +1,138 @@
+{
+  "tier": "tier0_twin",
+  "run_id": "20261209T023235Z",
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "dtype": "float32",
+  "seed": 42,
+  "rotation_seed": 1337,
+  "invariance": {
+    "fold_max_logit_diff": 9.107589721679688e-05,
+    "rotation_max_logit_diff": 0.00141143798828125,
+    "rotation_mean_abs_diff": 2.3225809854920954e-05,
+    "rotation_top1_agreement": 1.0,
+    "fold_tolerance": 0.0002,
+    "rotation_tolerance": 0.005,
+    "passed": true
+  },
+  "gate3": {
+    "r_true_recovery_frobenius_norm": 4e-06,
+    "mean_global_cos": 1.0,
+    "mean_local_cos": 0.7369,
+    "mean_drift": 0.2734,
+    "verdict": {
+      "status": "INCONCLUSIVE_WEAK_ALIGNMENT",
+      "recommended_next": "Verify tokenizer padding side ('right'), last-token index math, and R^2 diagonal ridge.",
+      "reasons": [
+        "Both global (1.0000) and local (0.7369) cosine below strong thresholds."
+      ]
+    }
+  },
+  "gate4_control": {
+    "base_a_acc": 0.0938,
+    "donor_a_lora_acc": 0.9688,
+    "base_b_acc": 0.0938,
+    "base_b_ppl": 13.7681,
+    "plasmid_train_stats": {
+      "6": {
+        "n_tokens": 12377,
+        "final_mse": 0.001291,
+        "delta_r2": 0.9736
+      },
+      "7": {
+        "n_tokens": 12377,
+        "final_mse": 0.001974,
+        "delta_r2": 0.9946
+      },
+      "8": {
+        "n_tokens": 12377,
+        "final_mse": 0.00383,
+        "delta_r2": 0.9869
+      },
+      "9": {
+        "n_tokens": 12377,
+        "final_mse": 0.003822,
+        "delta_r2": 0.9835
+      },
+      "10": {
+        "n_tokens": 12377,
+        "final_mse": 0.000703,
+        "delta_r2": 0.9829
+      },
+      "11": {
+        "n_tokens": 12377,
+        "final_mse": 0.001243,
+        "delta_r2": 0.9892
+      },
+      "12": {
+        "n_tokens": 12377,
+        "final_mse": 0.001747,
+        "delta_r2": 0.9909
+      },
+      "13": {
+        "n_tokens": 12377,
+        "final_mse": 0.000445,
+        "delta_r2": 0.9828
+      },
+      "14": {
+        "n_tokens": 12377,
+        "final_mse": 0.001144,
+        "delta_r2": 0.988
+      },
+      "15": {
+        "n_tokens": 12377,
+        "final_mse": 0.004247,
+        "delta_r2": 0.9892
+      },
+      "16": {
+        "n_tokens": 12377,
+        "final_mse": 0.004954,
+        "delta_r2": 0.9855
+      },
+      "17": {
+        "n_tokens": 12377,
+        "final_mse": 0.013406,
+        "delta_r2": 0.9881
+      },
+      "18": {
+        "n_tokens": 12377,
+        "final_mse": 0.017658,
+        "delta_r2": 0.9865
+      }
+    },
+    "alpha_sweep": [
+      {
+        "alpha": 0.0,
+        "accuracy": 0.0938,
+        "ppl": 13.7681,
+        "delta_ppl_pct": 0.0
+      },
+      {
+        "alpha": 0.5,
+        "accuracy": 0.8125,
+        "ppl": 13.7744,
+        "delta_ppl_pct": 0.05
+      },
+      {
+        "alpha": 1.0,
+        "accuracy": 0.9688,
+        "ppl": 13.7909,
+        "delta_ppl_pct": 0.17
+      },
+      {
+        "alpha": 1.25,
+        "accuracy": 0.9688,
+        "ppl": 13.7992,
+        "delta_ppl_pct": 0.23
+      }
+    ],
+    "verdict": {
+      "status": "BREAKTHROUGH_TIER0_PARITY",
+      "best_alpha": 1.0,
+      "best_accuracy": 0.9688,
+      "best_gain_pp": 87.5,
+      "recovery_ratio": 1.0001,
+      "delta_ppl_pct_at_best": 0.17,
+      "recommended_next": "Tier 0 control passed! Proceed to Tier 1 / Tier 2."
+    }
+  }
+}

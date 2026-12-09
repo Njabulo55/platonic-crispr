@@ -1,0 +1,195 @@
+from __future__ import annotations
+
+import argparse
+import base64
+import io
+import json
+import os
+import subprocess
+import sys
+import tarfile
+from pathlib import Path
+from typing import Dict, List
+
+
+INCLUDE_PATHS = ["src", "scripts", "configs", "notebooks", "tests", "requirements.txt", "pyproject.toml", "README.md"]
+
+
+def build_repo_bundle_b64(root: Path) -> str:
+    """Packs the repository source into a compact base64-encoded tar.gz archive for Kaggle execution."""
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        for rel in INCLUDE_PATHS:
+            full = root / rel
+            if not full.exists():
+                continue
+            tar.add(
+                full,
+                arcname=rel,
+                filter=lambda ti: None if "__pycache__" in ti.name or ti.name.endswith(".pyc") else ti,
+            )
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def generate_kaggle_notebook(bundle_b64: str, tier: str = "tier2", run_theta: bool = False) -> Dict:
+    """Builds a self-contained Kaggle GPU notebook that unpacks the repo and executes the pipeline."""
+    env_run_theta = "1" if run_theta else "0"
+    if tier == "tier0":
+        cmd = "python3 -m scripts.run_tier0_control --model HuggingFaceTB/SmolLM2-1.7B --seed 42 --dtype float32 --full_gate4"
+    elif tier == "tier1":
+        cmd = (
+            "python3 -m scripts.run_gate3 --tier tier1_cleanroom --norm_type layernorm "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --model_b allenai/DataDecide-c4-1B "
+            "--run_lmc --out_dir artifacts/gate3_tier1"
+        )
+    else:
+        cmd = f"SKIP_TIER0=1 RUN_THETA={env_run_theta} bash scripts/run_pipeline.sh"
+
+    install_extra = " && pip install -q wsl-theta" if run_theta else ""
+    cells: List[Dict] = [
+        {
+            "cell_type": "markdown",
+            "id": "cell-header",
+            "metadata": {},
+            "source": [
+                "# platonic-crispr: Gate 3 & Gate 4 Automated Kaggle GPU Runner\n",
+                f"Configured tier: `{tier}` | Theta stages enabled: `{run_theta}`\n",
+            ],
+        },
+        {
+            "cell_type": "code",
+            "id": "cell-extract",
+            "execution_count": None,
+            "metadata": {},
+            "outputs": [],
+            "source": [
+                "import base64, io, tarfile, pathlib, sys\n",
+                "root = pathlib.Path('/kaggle/working/platonic-crispr')\n",
+                "root.mkdir(parents=True, exist_ok=True)\n",
+                f"BUNDLE_B64 = '{bundle_b64}'\n",
+                "with tarfile.open(fileobj=io.BytesIO(base64.b64decode(BUNDLE_B64)), mode='r:gz') as tar:\n",
+                "    if sys.version_info >= (3, 12):\n",
+                "        tar.extractall(root, filter='data')\n",
+                "    else:\n",
+                "        tar.extractall(root)\n",
+                "print('Extracted platonic-crispr to', root)\n",
+            ],
+        },
+        {
+            "cell_type": "code",
+            "id": "cell-install",
+            "execution_count": None,
+            "metadata": {},
+            "outputs": [],
+            "source": [
+                "!pip uninstall -y -q torchao || true\n",
+                f"!pip install -q -r /kaggle/working/platonic-crispr/requirements.txt{install_extra}\n",
+                "!nvidia-smi\n",
+            ],
+        },
+        {
+            "cell_type": "code",
+            "id": "cell-run",
+            "execution_count": None,
+            "metadata": {},
+            "outputs": [],
+            "source": [
+                "%cd /kaggle/working/platonic-crispr\n",
+                "!PYTHONUNBUFFERED=1 python3 -m unittest discover -s tests -v 2>&1 | tee /kaggle/working/unittest.log\n",
+                f"!bash -lc 'set -o pipefail; PYTHONUNBUFFERED=1 {cmd} 2>&1 | tee /kaggle/working/run_output.log'\n",
+            ],
+        },
+        {
+            "cell_type": "code",
+            "id": "cell-export",
+            "execution_count": None,
+            "metadata": {},
+            "outputs": [],
+            "source": [
+                "import glob, json, shutil, pathlib\n",
+                "out_root = pathlib.Path('/kaggle/working')\n",
+                "for p in sorted(glob.glob('/kaggle/working/platonic-crispr/results/**/*.json', recursive=True)):\n",
+                "    shutil.copy2(p, out_root / pathlib.Path(p).name)\n",
+                "    print('===', p, '===')\n",
+                "    print(json.dumps(json.load(open(p)), indent=2)[:4000])\n",
+                "for p in sorted(glob.glob('/kaggle/working/platonic-crispr/artifacts/**/*.png', recursive=True)):\n",
+                "    shutil.copy2(p, out_root / pathlib.Path(p).name)\n",
+            ],
+        },
+    ]
+    return {
+        "cells": cells,
+        "metadata": {
+            "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+            "language_info": {"name": "python", "version": "3.11"},
+        },
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+
+
+def check_kaggle_credentials() -> bool:
+    """Return True if Kaggle credentials are available in env or ~/.kaggle/kaggle.json."""
+    if os.environ.get("KAGGLE_API_TOKEN"):
+        return True
+    if os.environ.get("KAGGLE_USERNAME") and (
+        os.environ.get("KAGGLE_KEY") or os.environ.get("KAGGLE_API_KEY")
+    ):
+        return True
+    kaggle_json = Path.home() / ".kaggle" / "kaggle.json"
+    return kaggle_json.exists()
+
+
+def parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Package and submit platonic-crispr experiments to Kaggle GPU")
+    p.add_argument("--username", type=str, default=os.environ.get("KAGGLE_USERNAME", ""))
+    p.add_argument("--slug", type=str, default="platonic-crispr-gate3-gate4")
+    p.add_argument("--tier", type=str, choices=["tier0", "tier1", "tier2"], default="tier2")
+    p.add_argument("--run_theta", action="store_true")
+    p.add_argument("--staging_dir", type=str, default="kaggle_build")
+    p.add_argument("--push", action="store_true", help="Invoke `kaggle kernels push` after staging")
+    return p.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    repo_root = Path(__file__).resolve().parent.parent
+    staging = repo_root / args.staging_dir
+    staging.mkdir(parents=True, exist_ok=True)
+
+    bundle = build_repo_bundle_b64(repo_root)
+    nb = generate_kaggle_notebook(bundle, tier=args.tier, run_theta=args.run_theta)
+    nb_path = staging / f"{args.slug}.ipynb"
+    nb_path.write_text(json.dumps(nb, indent=2), encoding="utf-8")
+
+    username = args.username or "<YOUR_KAGGLE_USERNAME>"
+    kernel_meta = {
+        "id": f"{username}/{args.slug}",
+        "title": f"Platonic CRISPR {args.tier.upper()} Experiment",
+        "code_file": nb_path.name,
+        "language": "python",
+        "kernel_type": "notebook",
+        "is_private": True,
+        "enable_gpu": True,
+        "enable_tpu": False,
+        "enable_internet": True,
+        "dataset_sources": [],
+        "competition_sources": [],
+        "kernel_sources": [],
+    }
+    meta_path = staging / "kernel-metadata.json"
+    meta_path.write_text(json.dumps(kernel_meta, indent=2), encoding="utf-8")
+    print(f"[Kaggle] Staged notebook and metadata in {staging}")
+
+    if args.push:
+        if not check_kaggle_credentials():
+            print(
+                "[Kaggle] Missing Kaggle credentials (set KAGGLE_USERNAME & KAGGLE_KEY or ~/.kaggle/kaggle.json).",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        subprocess.run(["kaggle", "kernels", "push", "-p", str(staging)], check=True)
+
+
+if __name__ == "__main__":
+    main()
