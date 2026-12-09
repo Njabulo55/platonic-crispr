@@ -98,3 +98,66 @@ def harvest_residual_states(
         tokenizer.padding_side = orig_padding_side
 
     return {l: torch.cat(buckets[l], dim=0) for l in range(n_layers)}
+
+
+@torch.no_grad()
+def harvest_dual_residual_states(
+    model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizerBase,
+    prompts: List[str],
+    batch_size: int = 32,
+    max_length: int = 96,
+) -> Tuple[Dict[int, torch.Tensor], Dict[int, torch.Tensor]]:
+    """
+    Captures BOTH 'layer_out' and 'post_attn_norm' last-token residual states in ONE
+    forward pass (2x faster than calling harvest_residual_states twice).
+    """
+    model.eval()
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    orig_padding_side = tokenizer.padding_side
+    tokenizer.padding_side = "right"
+
+    n_layers = model.config.num_hidden_layers
+    buckets_out: Dict[int, List[torch.Tensor]] = {l: [] for l in range(n_layers)}
+    buckets_mlp: Dict[int, List[torch.Tensor]] = {l: [] for l in range(n_layers)}
+    handles = []
+    current_last_idx: torch.Tensor | None = None
+
+    def _make_hook(target_buckets: Dict[int, List[torch.Tensor]], layer_idx: int):
+        def _hook(_mod, _inp, out):
+            h = out[0] if isinstance(out, tuple) else out
+            bsz = h.size(0)
+            assert current_last_idx is not None
+            idx = current_last_idx.to(h.device)
+            gathered = h[torch.arange(bsz, device=h.device), idx]
+            target_buckets[layer_idx].append(gathered.detach().float().cpu())
+
+        return _hook
+
+    for l, layer in enumerate(model.model.layers):
+        handles.append(layer.register_forward_hook(_make_hook(buckets_out, l)))
+        handles.append(layer.post_attention_layernorm.register_forward_hook(_make_hook(buckets_mlp, l)))
+
+    try:
+        for i in range(0, len(prompts), batch_size):
+            batch = prompts[i : i + batch_size]
+            enc = tokenizer(
+                batch,
+                return_tensors="pt",
+                padding=True,
+                truncation=True,
+                max_length=max_length,
+            )
+            enc = {k: v.to(model.device) for k, v in enc.items()}
+            current_last_idx = enc["attention_mask"].sum(dim=1) - 1
+            model(**enc, use_cache=False)
+    finally:
+        for h in handles:
+            h.remove()
+        tokenizer.padding_side = orig_padding_side
+
+    return (
+        {l: torch.cat(buckets_out[l], dim=0) for l in range(n_layers)},
+        {l: torch.cat(buckets_mlp[l], dim=0) for l in range(n_layers)},
+    )

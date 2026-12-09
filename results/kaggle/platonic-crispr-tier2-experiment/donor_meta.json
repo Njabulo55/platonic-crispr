@@ -1,0 +1,26 @@
+{
+  "model_a": "HuggingFaceTB/SmolLM2-1.7B",
+  "task": "procedural",
+  "norm_type": "rmsnorm",
+  "target_layers": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "rank": 16,
+  "epochs": 6,
+  "lr": 0.0003,
+  "seed": 42,
+  "base_test_accuracy": 0.0938,
+  "lora_test_accuracy": 0.9688
+}

@@ -63,18 +63,18 @@ def main() -> None:
 
     train_rows, test_rows = build_task_dataset(task=task, seed=args.seed)
 
-    print(f"[Stage 4] Loading frozen Host Model B: {args.model_b}")
+    print(f"[Stage 4] Loading frozen Host Model B: {args.model_b}", flush=True)
     tokenizer = AutoTokenizer.from_pretrained(args.model_b)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    host_model = AutoModelForCausalLM.from_pretrained(args.model_b, torch_dtype=dtype).to(device).eval()
+    host_model = AutoModelForCausalLM.from_pretrained(args.model_b, dtype=dtype).to(device).eval()
     if args.norm_type == "rmsnorm":
         fold_rmsnorm_gains(host_model)
 
     chunks = load_wikitext2_chunks(tokenizer, max_chunks=args.wikitext_chunks, seq_len=args.wikitext_seq_len)
     base_b_acc = evaluate_routing_accuracy(host_model, tokenizer, test_rows)
     base_b_ppl = evaluate_wikitext2_ppl(host_model, tokenizer, precomputed_chunks=chunks)
-    print(f"[Stage 4] Frozen Base Model B | acc={base_b_acc:.4f} | WikiText-2 PPL={base_b_ppl:.3f}")
+    print(f"[Stage 4] Frozen Base Model B | acc={base_b_acc:.4f} | WikiText-2 PPL={base_b_ppl:.3f}", flush=True)
 
     donor_base_acc = float(plasmid_meta.get("donor_base_test_accuracy", 0.25))
     donor_lora_acc = float(plasmid_meta.get("donor_lora_test_accuracy", 1.0))
@@ -83,7 +83,7 @@ def main() -> None:
     mode_reports: Dict[str, Any] = {}
 
     for mode in modes:
-        print(f"\n[Stage 4] === Running Zero-Shot Graft Sweep: map_mode={mode} ===")
+        print(f"\n[Stage 4] === Running Zero-Shot Graft Sweep: map_mode={mode} ===", flush=True)
         if mode == "global":
             gmap = gate3.get("post_attn_global_map", gate3["global_map"])
             pmaps_in = {la: gmap for la in plasmids.keys()}
@@ -116,7 +116,8 @@ def main() -> None:
             f"[Stage 4] [{mode}] Verdict={verdict['status']} | "
             f"best_alpha={verdict['best_alpha']} | best_acc={verdict['best_accuracy']:.4f} "
             f"({verdict['best_gain_pp']:+.2f} pp, recovery={verdict['recovery_ratio']:.3f}) | "
-            f"delta_PPL={verdict['delta_ppl_pct_at_best']:+.2f}%"
+            f"delta_PPL={verdict['delta_ppl_pct_at_best']:+.2f}%",
+            flush=True,
         )
 
         entry: Dict[str, Any] = {
@@ -131,6 +132,7 @@ def main() -> None:
                 plasmids=plasmids,
                 layer_map=layer_map,
                 procrustes_maps=pmaps_in,
+                procrustes_maps_out=pmaps_out,
                 alpha=verdict["best_alpha"],
                 clamp_ratio=args.clamp_ratio,
                 wikitext_chunks=chunks,
@@ -142,7 +144,7 @@ def main() -> None:
             mode == modes[-1] and verdict["status"] == "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER"
         )
         if should_fallback:
-            print(f"[Stage 4] [{mode}] Running Mandatory Fast-Absorption Distillation Check ({args.fallback_steps} steps)...")
+            print(f"[Stage 4] [{mode}] Running Mandatory Fast-Absorption Distillation Check ({args.fallback_steps} steps)...", flush=True)
             entry["fast_absorption_fallback"] = run_fast_absorption_distillation(
                 host_model=host_model,
                 tokenizer=tokenizer,

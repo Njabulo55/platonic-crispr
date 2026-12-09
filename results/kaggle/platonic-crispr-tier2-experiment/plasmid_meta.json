@@ -1,0 +1,94 @@
+{
+  "model_a": "HuggingFaceTB/SmolLM2-1.7B",
+  "lora_dir": "artifacts/donor_lora_smol",
+  "task": "procedural",
+  "target_layers": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "d_model": 2048,
+  "d_latent": 1024,
+  "topk": 32,
+  "steps": 1200,
+  "n_neutral_prompts": 300,
+  "donor_base_test_accuracy": 0.0938,
+  "donor_lora_test_accuracy": 0.9688,
+  "train_stats": {
+    "6": {
+      "n_tokens": 20220,
+      "final_mse": 0.002123,
+      "delta_r2": 0.9638
+    },
+    "7": {
+      "n_tokens": 20220,
+      "final_mse": 0.000834,
+      "delta_r2": 0.9919
+    },
+    "8": {
+      "n_tokens": 20220,
+      "final_mse": 0.004144,
+      "delta_r2": 0.9805
+    },
+    "9": {
+      "n_tokens": 20220,
+      "final_mse": 0.001564,
+      "delta_r2": 0.9807
+    },
+    "10": {
+      "n_tokens": 20220,
+      "final_mse": 0.000972,
+      "delta_r2": 0.9747
+    },
+    "11": {
+      "n_tokens": 20220,
+      "final_mse": 0.000967,
+      "delta_r2": 0.9861
+    },
+    "12": {
+      "n_tokens": 20220,
+      "final_mse": 0.000908,
+      "delta_r2": 0.9893
+    },
+    "13": {
+      "n_tokens": 20220,
+      "final_mse": 0.000477,
+      "delta_r2": 0.9823
+    },
+    "14": {
+      "n_tokens": 20220,
+      "final_mse": 0.000977,
+      "delta_r2": 0.9852
+    },
+    "15": {
+      "n_tokens": 20220,
+      "final_mse": 0.003603,
+      "delta_r2": 0.9877
+    },
+    "16": {
+      "n_tokens": 20220,
+      "final_mse": 0.003575,
+      "delta_r2": 0.9818
+    },
+    "17": {
+      "n_tokens": 20220,
+      "final_mse": 0.01296,
+      "delta_r2": 0.9855
+    },
+    "18": {
+      "n_tokens": 20220,
+      "final_mse": 0.0089,
+      "delta_r2": 0.9828
+    }
+  }
+}

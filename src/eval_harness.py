@@ -143,7 +143,8 @@ def run_alpha_sweep(
         }
         print(
             f"[Alpha={alpha:4.2f}] acc={row['accuracy']:.4f} | "
-            f"PPL={row['ppl']:.3f} ({row['delta_ppl_pct']:+.2f}%)"
+            f"PPL={row['ppl']:.3f} ({row['delta_ppl_pct']:+.2f}%)",
+            flush=True,
         )
         results.append(row)
     return results
@@ -160,6 +161,7 @@ def run_layer_ablation(
     clamp_ratio: Optional[float] = 0.5,
     wikitext_chunks: Optional[List[torch.Tensor]] = None,
     base_ppl: Optional[float] = None,
+    procrustes_maps_out: Optional[Dict[int, ProcrustesMap]] = None,
 ) -> Dict[str, Any]:
     """
     Tests layer subsets (all target layers, drop final 3 layers, first half, second half)
@@ -194,6 +196,7 @@ def run_layer_ablation(
             procrustes_maps=procrustes_maps,
             alpha=alpha,
             clamp_ratio=clamp_ratio,
+            procrustes_maps_out=procrustes_maps_out,
         ):
             acc = evaluate_routing_accuracy(host_model, tokenizer, eval_rows)
             ppl = evaluate_wikitext2_ppl(host_model, tokenizer, precomputed_chunks=chunks)

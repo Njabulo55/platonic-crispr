@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from src.anchors import harvest_residual_states, load_anchor_prompts
+from src.anchors import harvest_dual_residual_states, load_anchor_prompts
 from src.canonicalize import apply_global_rotation, fold_rmsnorm_gains
 from src.config import (
     generate_run_id,
@@ -26,14 +26,14 @@ from src.gate3_procrustes import (
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Stage 1: Gate 3 Alignment, R^2 Layer Matching & Rotational Depth Drift")
+    p = argparse.ArgumentParser(description="Stage 1: Gate 3 Alignment, CKA/R^2 Layer Matching & Rotational Depth Drift")
     p.add_argument("--model_a", type=str, default="HuggingFaceTB/SmolLM2-1.7B")
     p.add_argument("--model_b", type=str, default="TinyLlama/TinyLlama_v1.1")
     p.add_argument("--tier", type=str, default="tier2_cross_model")
     p.add_argument("--norm_type", type=str, choices=["rmsnorm", "layernorm"], default="rmsnorm")
-    p.add_argument("--n_train_anchors", type=int, default=600)
-    p.add_argument("--n_val_anchors", type=int, default=200)
-    p.add_argument("--batch_size", type=int, default=16)
+    p.add_argument("--n_train_anchors", type=int, default=2500)
+    p.add_argument("--n_val_anchors", type=int, default=300)
+    p.add_argument("--batch_size", type=int, default=32)
     p.add_argument("--piecewise_blocks", type=int, default=3)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--dtype", type=str, default="bfloat16")
@@ -54,7 +54,7 @@ def _maybe_plot_r2_heatmap(r2_mat: torch.Tensor, out_path: Path, title: str) -> 
     ax.set_xlabel("Model B Layer")
     ax.set_ylabel("Model A Layer")
     ax.set_title(title)
-    fig.colorbar(im, ax=ax, label="Held-out Affine Procrustes R^2")
+    fig.colorbar(im, ax=ax, label="Held-out Linear CKA Similarity")
     fig.tight_layout()
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
@@ -74,44 +74,46 @@ def main() -> None:
         n_val=args.n_val_anchors,
         seed=args.seed,
     )
-    print(f"[Gate 3] Loaded {len(train_prompts)} train / {len(val_prompts)} val SQuAD anchors.")
+    print(f"[Gate 3] Loaded {len(train_prompts)} train / {len(val_prompts)} val SQuAD anchors.", flush=True)
 
-    # Load and harvest Model A (then optionally keep or offload depending on LMC)
-    print(f"[Gate 3] Loading Model A: {args.model_a}")
+    # Load and harvest Model A (single pass captures both layer_out and post_attn_norm)
+    print(f"[Gate 3] Loading Model A: {args.model_a}", flush=True)
     tok_a = AutoTokenizer.from_pretrained(args.model_a)
-    model_a = AutoModelForCausalLM.from_pretrained(args.model_a, torch_dtype=dtype).to(device).eval()
+    model_a = AutoModelForCausalLM.from_pretrained(args.model_a, dtype=dtype).to(device).eval()
     if args.norm_type == "rmsnorm":
         fold_rmsnorm_gains(model_a)
 
-    a_layer_tr = harvest_residual_states(model_a, tok_a, train_prompts, batch_size=args.batch_size, hook_point="layer_out")
-    a_layer_va = harvest_residual_states(model_a, tok_a, val_prompts, batch_size=args.batch_size, hook_point="layer_out")
-    a_mlp_tr = harvest_residual_states(model_a, tok_a, train_prompts, batch_size=args.batch_size, hook_point="post_attn_norm")
-    a_mlp_va = harvest_residual_states(model_a, tok_a, val_prompts, batch_size=args.batch_size, hook_point="post_attn_norm")
+    a_layer_tr, a_mlp_tr = harvest_dual_residual_states(model_a, tok_a, train_prompts, batch_size=args.batch_size)
+    a_layer_va, a_mlp_va = harvest_dual_residual_states(model_a, tok_a, val_prompts, batch_size=args.batch_size)
 
     if not args.run_lmc:
         del model_a
         if device == "cuda":
             torch.cuda.empty_cache()
 
-    print(f"[Gate 3] Loading Model B: {args.model_b}")
+    print(f"[Gate 3] Loading Model B: {args.model_b}", flush=True)
     tok_b = AutoTokenizer.from_pretrained(args.model_b)
-    model_b = AutoModelForCausalLM.from_pretrained(args.model_b, torch_dtype=dtype).to(device).eval()
+    model_b = AutoModelForCausalLM.from_pretrained(args.model_b, dtype=dtype).to(device).eval()
     if args.norm_type == "rmsnorm":
         fold_rmsnorm_gains(model_b)
 
-    b_layer_tr = harvest_residual_states(model_b, tok_b, train_prompts, batch_size=args.batch_size, hook_point="layer_out")
-    b_layer_va = harvest_residual_states(model_b, tok_b, val_prompts, batch_size=args.batch_size, hook_point="layer_out")
-    b_mlp_tr = harvest_residual_states(model_b, tok_b, train_prompts, batch_size=args.batch_size, hook_point="post_attn_norm")
-    b_mlp_va = harvest_residual_states(model_b, tok_b, val_prompts, batch_size=args.batch_size, hook_point="post_attn_norm")
+    b_layer_tr, b_mlp_tr = harvest_dual_residual_states(model_b, tok_b, train_prompts, batch_size=args.batch_size)
+    b_layer_va, b_mlp_va = harvest_dual_residual_states(model_b, tok_b, val_prompts, batch_size=args.batch_size)
 
-    print("[Gate 3] Solving L_A x L_B held-out Procrustes R^2 layer correspondence...")
+    if not args.run_lmc:
+        del model_b
+        if device == "cuda":
+            torch.cuda.empty_cache()
+
+    print("[Gate 3] Solving L_A x L_B layer correspondence (Linear CKA)...", flush=True)
     layer_map, r2_mat = match_layers_by_r2(a_layer_tr, b_layer_tr, a_layer_va, b_layer_va)
     _maybe_plot_r2_heatmap(
         r2_mat,
         out_dir / "r2_heatmap.png",
-        f"Gate 3 R^2: {Path(args.model_a).name} -> {Path(args.model_b).name}",
+        f"Gate 3 CKA: {Path(args.model_a).name} -> {Path(args.model_b).name}",
     )
 
+    print("[Gate 3] Fitting layer_out Procrustes & depth drift diagnostics...", flush=True)
     diag_layer = run_gate3_diagnostics(
         a_layer_tr,
         b_layer_tr,
@@ -121,6 +123,7 @@ def main() -> None:
         norm_type=args.norm_type,
         piecewise_blocks=args.piecewise_blocks,
     )
+    print("[Gate 3] Fitting post_attn_norm Procrustes diagnostics...", flush=True)
     diag_mlp = run_gate3_diagnostics(
         a_mlp_tr,
         b_mlp_tr,

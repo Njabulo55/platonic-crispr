@@ -29,8 +29,8 @@ echo "============================================================"
 python3 -m scripts.run_gate3 \
   --model_a "${MODEL_A}" \
   --model_b "${MODEL_B}" \
-  --n_train_anchors 1000 \
-  --n_val_anchors 250 \
+  --n_train_anchors 2500 \
+  --n_val_anchors 300 \
   --batch_size 32 \
   --out_dir artifacts/gate3_smol_tiny
 

@@ -159,7 +159,7 @@ def train_plasmid_bank(
             r2 = 1.0 - (dY_dev - full_pred).pow(2).sum().item() / max(
                 dY_dev.pow(2).sum().item(), 1e-12
             )
-        print(f"[Plasmid L{l:02d}] N={n} | final MSE={final_loss:.5f} | delta R^2={r2:.4f}")
+        print(f"[Plasmid L{l:02d}] N={n} | final MSE={final_loss:.5f} | delta R^2={r2:.4f}", flush=True)
         if stats_out is not None:
             stats_out[l] = {
                 "n_tokens": int(n),
@@ -184,7 +184,10 @@ def save_plasmid_bank(
         "d_latent": first.d_latent,
         "k": first.k,
         "layers": sorted(int(l) for l in plasmids.keys()),
-        "state_dicts": {int(l): p.detach().cpu().state_dict() for l, p in plasmids.items()},
+        "state_dicts": {
+            int(l): {k: v.detach().cpu() for k, v in p.state_dict().items()}
+            for l, p in plasmids.items()
+        },
     }
     pt_path = out / "plasmid_bank.pt"
     torch.save(payload, pt_path)

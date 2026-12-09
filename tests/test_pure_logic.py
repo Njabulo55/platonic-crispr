@@ -336,9 +336,10 @@ class TestPyTorchModules(unittest.TestCase):
             fit_affine_procrustes,
             fit_centered_orthogonal_procrustes,
             fit_origin_fixed_procrustes,
+            match_layers_by_r2,
             normalized_rotation_drift,
         )
-        from src.gate4_plasmid import TopKResidualPlasmid
+        from src.gate4_plasmid import TopKResidualPlasmid, load_plasmid_bank, save_plasmid_bank
 
         d = 16
         R_true = random_orthogonal_matrix(d, seed=7)
@@ -361,9 +362,24 @@ class TestPyTorchModules(unittest.TestCase):
         cmap = fit_centered_orthogonal_procrustes(X_A, X_A @ R_ln.T)
         self.assertLess((cmap.R @ ones - ones).abs().max().item(), 1e-5)
 
-        # TopKResidualPlasmid zero init & sparsity
+        # TopKResidualPlasmid zero init, sparsity & save/load roundtrip
         pl = TopKResidualPlasmid(d_model=d, d_latent=32, k=4)
         self.assertEqual(pl(X_A).abs().max().item(), 0.0)
+        with tempfile.TemporaryDirectory() as td:
+            save_plasmid_bank({6: pl}, td, metadata={"task": "procedural"})
+            loaded, meta = load_plasmid_bank(td, device="cpu")
+            self.assertEqual(meta["task"], "procedural")
+            self.assertIn(6, loaded)
+            self.assertEqual(loaded[6](X_A).abs().max().item(), 0.0)
+
+        # Monotonic DTW layer matching covers 0..L_B-1 cleanly for cross-depth models
+        st_a = {i: torch.randn(32, d) for i in range(6)}
+        st_b = {j: st_a[min(j, 5)] @ R_true.T for j in range(4)}
+        lmap, sim = match_layers_by_r2(st_a, st_b, st_a, st_b)
+        self.assertEqual(lmap[0], 0)
+        self.assertEqual(lmap[5], 3)
+        self.assertEqual(set(lmap.values()), {0, 1, 2, 3})
+        self.assertEqual(tuple(sim.shape), (6, 4))
 
     def test_synthetic_llama_fold_rotate_graft_and_theta_bridge(self):
         import copy

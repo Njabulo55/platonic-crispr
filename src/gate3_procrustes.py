@@ -64,16 +64,29 @@ def mean_center_rows(X: torch.Tensor) -> torch.Tensor:
     return X - X.mean(dim=-1, keepdim=True)
 
 
-def fit_origin_fixed_procrustes(X_A: torch.Tensor, X_B: torch.Tensor) -> ProcrustesMap:
+def _fast_svd_cpu(M_dev: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """
+    Run SVD on CPU LAPACK (multi-threaded gesdd) instead of CUDA cuSOLVER gesvd,
+    which is 15-30x slower for dense 2048x2048 matrices on Tesla T4 (SM75).
+    """
+    return torch.linalg.svd(M_dev.detach().cpu(), full_matrices=False)
+
+
+def fit_origin_fixed_procrustes(
+    X_A: torch.Tensor,
+    X_B: torch.Tensor,
+    fast_fp32: bool = False,
+) -> ProcrustesMap:
     """
     Weight-foldable Orthogonal Procrustes: min_{R in O(d)} ||X_B - X_A R^T||_F^2.
     Inputs should be RMS-normalized if pooling across layers.
     """
-    svd_dev = torch.device("cuda") if torch.cuda.is_available() else X_A.device
-    A64 = X_A.to(device=svd_dev, dtype=torch.float64)
-    B64 = X_B.to(device=svd_dev, dtype=torch.float64)
-    M = B64.T @ A64
-    U, _, Vt = torch.linalg.svd(M, full_matrices=False)
+    mm_dev = torch.device("cuda") if torch.cuda.is_available() else X_A.device
+    calc_dtype = torch.float32 if fast_fp32 else torch.float64
+    A_d = X_A.to(device=mm_dev, dtype=torch.float32 if mm_dev.type == "cuda" else calc_dtype)
+    B_d = X_B.to(device=mm_dev, dtype=torch.float32 if mm_dev.type == "cuda" else calc_dtype)
+    M = (B_d.T @ A_d).to(device="cpu", dtype=calc_dtype)
+    U, _, Vt = _fast_svd_cpu(M)
     R = (U @ Vt).to(device="cpu", dtype=torch.float32)
     return ProcrustesMap(
         R=R,
@@ -90,14 +103,13 @@ def fit_centered_orthogonal_procrustes(X_A: torch.Tensor, X_B: torch.Tensor) -> 
     """
     d = X_A.size(-1)
     assert X_B.size(-1) == d, "Centered LayerNorm Procrustes requires equal hidden dims."
-    svd_dev = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
-    B = helmert_orthonormal_basis(d, device="cpu").to(svd_dev)  # [d, d-1]
-    A_sub = mean_center_rows(X_A.to(device=svd_dev, dtype=torch.float64)) @ B  # [N, d-1]
-    B_sub = mean_center_rows(X_B.to(device=svd_dev, dtype=torch.float64)) @ B  # [N, d-1]
+    B = helmert_orthonormal_basis(d, device="cpu")  # [d, d-1]
+    A_sub = mean_center_rows(X_A.to(device="cpu", dtype=torch.float64)) @ B  # [N, d-1]
+    B_sub = mean_center_rows(X_B.to(device="cpu", dtype=torch.float64)) @ B  # [N, d-1]
     M = B_sub.T @ A_sub
-    U, _, Vt = torch.linalg.svd(M, full_matrices=False)
+    U, _, Vt = _fast_svd_cpu(M)
     Q_sub = U @ Vt  # [d-1, d-1]
-    ones = torch.ones((d, d), device=svd_dev, dtype=torch.float64) / float(d)
+    ones = torch.ones((d, d), device="cpu", dtype=torch.float64) / float(d)
     R = (ones + B @ Q_sub @ B.T).to(device="cpu", dtype=torch.float32)
     return ProcrustesMap(
         R=R,
@@ -115,15 +127,16 @@ def fit_affine_procrustes(
     """
     Plato's Key affine-isotropic Procrustes: z_B_hat = mu_B + s * R @ (z_A - mu_A).
     """
-    svd_dev = torch.device("cuda") if torch.cuda.is_available() else X_A.device
-    calc_dtype = torch.float32 if (fast_fp32 and svd_dev.type == "cuda") else torch.float64
-    A_d = X_A.to(device=svd_dev, dtype=calc_dtype)
-    B_d = X_B.to(device=svd_dev, dtype=calc_dtype)
+    mm_dev = torch.device("cuda") if torch.cuda.is_available() else X_A.device
+    calc_dtype = torch.float32 if fast_fp32 else torch.float64
+    mm_dtype = torch.float32 if mm_dev.type == "cuda" else calc_dtype
+    A_d = X_A.to(device=mm_dev, dtype=mm_dtype)
+    B_d = X_B.to(device=mm_dev, dtype=mm_dtype)
     mu_A = A_d.mean(dim=0)
     mu_B = B_d.mean(dim=0)
     Ac, Bc = A_d - mu_A, B_d - mu_B
-    M = Bc.T @ Ac
-    U, S, Vt = torch.linalg.svd(M, full_matrices=False)
+    M = (Bc.T @ Ac).to(device="cpu", dtype=calc_dtype)
+    U, S, Vt = _fast_svd_cpu(M)
     R = (U @ Vt).to(device="cpu", dtype=torch.float32)
     denom = Ac.pow(2).sum().item()
     s = float(S.sum().item() / max(denom, 1e-12))
@@ -199,6 +212,21 @@ def subspace_rotation_drift(
     return float(diff.norm(p="fro").item() / ((2.0 * m) ** 0.5))
 
 
+def linear_cka(X: torch.Tensor, Y: torch.Tensor) -> float:
+    """
+    Exact Linear CKA similarity between X [N, d_X] and Y [N, d_Y] (invariant to orthogonal
+    rotations and isotropic scaling; requires zero SVDs and runs in ~1ms on GPU).
+    """
+    Xc = X - X.mean(dim=0, keepdim=True)
+    Yc = Y - Y.mean(dim=0, keepdim=True)
+    cross = Yc.T @ Xc
+    hsic_xy = (cross * cross).sum()
+    gram_x = Xc.T @ Xc
+    gram_y = Yc.T @ Yc
+    denom = torch.sqrt((gram_x * gram_x).sum() * (gram_y * gram_y).sum()).clamp(min=1e-12)
+    return float((hsic_xy / denom).item())
+
+
 def match_layers_by_r2(
     states_A_tr: Dict[int, torch.Tensor],
     states_B_tr: Dict[int, torch.Tensor],
@@ -206,27 +234,64 @@ def match_layers_by_r2(
     states_B_va: Dict[int, torch.Tensor],
 ) -> Tuple[Dict[int, int], torch.Tensor]:
     """
-    Computes L_A x L_B held-out Procrustes R^2 matrix and returns monotonic best-match
-    layer correspondence A_layer -> B_layer.
+    Computes L_A x L_B orthogonal-invariant similarity matrix (Linear CKA on RMS-normalized
+    validation activations, immune to outlier-channel scale explosion and zero-SVD fast)
+    and returns monotonic best-match layer correspondence A_layer -> B_layer.
     """
     L_A, L_B = len(states_A_tr), len(states_B_tr)
-    r2_mat = torch.zeros((L_A, L_B), dtype=torch.float32)
+    dev = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+    A_norm = {la: rms_normalize_rows(states_A_va[la].to(dev, dtype=torch.float32)) for la in range(L_A)}
+    B_norm = {lb: rms_normalize_rows(states_B_va[lb].to(dev, dtype=torch.float32)) for lb in range(L_B)}
+
+    sim_mat = torch.zeros((L_A, L_B), dtype=torch.float32)
     for la in range(L_A):
         for lb in range(L_B):
-            pmap = fit_affine_procrustes(states_A_tr[la], states_B_tr[lb], fast_fp32=True)
-            pred = pmap.forward_A_to_B(states_A_va[la])
-            r2_mat[la, lb] = explained_variance_r2(states_B_va[lb], pred)
-        if (la + 1) % 4 == 0 or la == L_A - 1:
-            print(f"[Gate 3] R^2 grid progress: layer_A {la + 1}/{L_A} | max_r2={r2_mat[la].max().item():.4f}", flush=True)
+            sim_mat[la, lb] = linear_cka(A_norm[la], B_norm[lb])
+    print(
+        f"[Gate 3] Computed {L_A}x{L_B} Linear CKA layer matrix | "
+        f"mean_row_max_CKA={sim_mat.max(dim=1).values.mean().item():.4f}",
+        flush=True,
+    )
 
-    # Monotonic mapping via best match per A layer (clamped non-decreasing)
+    # Optimal monotonic alignment via Dynamic Programming (DTW) maximizing cumulative CKA
+    # from (0, 0) to (L_A - 1, L_B - 1) without greedy multi-layer collapse onto a single hub.
+    neg_inf = float("-inf")
+    dp = torch.full((L_A, L_B), neg_inf, dtype=torch.float64)
+    parent = torch.full((L_A, L_B), -1, dtype=torch.long)
+    dp[0, 0] = float(sim_mat[0, 0].item())
+
+    if L_A >= L_B:
+        # Advance lb by 0 or 1 at each step so every layer in B is smoothly covered
+        for la in range(1, L_A):
+            for lb in range(L_B):
+                best_val = dp[la - 1, lb].item()
+                best_prev = lb
+                if lb > 0 and dp[la - 1, lb - 1].item() > best_val:
+                    best_val = dp[la - 1, lb - 1].item()
+                    best_prev = lb - 1
+                if best_val > neg_inf:
+                    dp[la, lb] = best_val + float(sim_mat[la, lb].item())
+                    parent[la, lb] = best_prev
+    else:
+        # L_A < L_B: strictly increasing lb so each layer in A maps to a distinct depth in B
+        for la in range(1, L_A):
+            for lb in range(la, L_B):
+                prev_slice = dp[la - 1, :lb]
+                best_prev = int(torch.argmax(prev_slice).item())
+                best_val = prev_slice[best_prev].item()
+                if best_val > neg_inf:
+                    dp[la, lb] = best_val + float(sim_mat[la, lb].item())
+                    parent[la, lb] = best_prev
+
     mapping: Dict[int, int] = {}
-    prev_lb = 0
-    for la in range(L_A):
-        best_lb = int(torch.argmax(r2_mat[la, prev_lb:]).item()) + prev_lb
-        mapping[la] = best_lb
-        prev_lb = best_lb
-    return mapping, r2_mat
+    curr_lb = L_B - 1
+    for la in range(L_A - 1, -1, -1):
+        mapping[la] = curr_lb
+        prev_lb = int(parent[la, curr_lb].item())
+        if prev_lb >= 0:
+            curr_lb = prev_lb
+    mapping = {la: mapping[la] for la in range(L_A)}
+    return mapping, sim_mat
 
 
 def fit_piecewise_block_procrustes(
@@ -327,15 +392,23 @@ def run_gate3_diagnostics(
     per_layer_affine: Dict[int, ProcrustesMap] = {}
 
     stacked_A, stacked_B = [], []
-    for la, lb in sorted(layer_map.items()):
+    sorted_items = sorted(layer_map.items())
+    for idx_i, (la, lb) in enumerate(sorted_items):
         A_tr_n = prep(states_A_tr[la])
         B_tr_n = prep(states_B_tr[lb])
-        per_layer_fixed[la] = fitter(A_tr_n, B_tr_n)
-        per_layer_affine[la] = fit_affine_procrustes(states_A_tr[la], states_B_tr[lb])
+        per_layer_fixed[la] = (
+            fit_origin_fixed_procrustes(A_tr_n, B_tr_n, fast_fp32=True)
+            if norm_type == "rmsnorm"
+            else fitter(A_tr_n, B_tr_n)
+        )
+        per_layer_affine[la] = fit_affine_procrustes(states_A_tr[la], states_B_tr[lb], fast_fp32=True)
         stacked_A.append(A_tr_n)
         stacked_B.append(B_tr_n)
+        if (idx_i + 1) % 6 == 0 or idx_i + 1 == len(sorted_items):
+            print(f"[Gate 3] Fitted per-layer Procrustes {idx_i + 1}/{len(sorted_items)}", flush=True)
 
     global_map = fitter(torch.cat(stacked_A, dim=0), torch.cat(stacked_B, dim=0))
+    print("[Gate 3] Fitted global Procrustes map.", flush=True)
 
     metrics = []
     drift_scores: List[Tuple[int, int, float]] = []

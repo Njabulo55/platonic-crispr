@@ -1,0 +1,104 @@
+============================================================
+ Stage 1: Gate 3 Alignment & Rotational Depth Drift (Tier 2)
+============================================================
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/87599 [00:00<?, ? examples/s]Generating train split:  48%|████▊     | 42000/87599 [00:00<00:00, 339272.44 examples/s]Generating train split: 100%|██████████| 87599/87599 [00:00<00:00, 442002.56 examples/s]
+Generating validation split:   0%|          | 0/10570 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 10570/10570 [00:00<00:00, 589451.06 examples/s]
+[Gate 3] Loaded 2500 train / 300 val SQuAD anchors.
+[Gate 3] Loading Model A: HuggingFaceTB/SmolLM2-1.7B
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<01:11,  3.05it/s]Loading weights:  25%|██▌       | 55/218 [00:00<00:00, 165.39it/s]Loading weights:  40%|███▉      | 87/218 [00:00<00:00, 142.92it/s]Loading weights:  50%|█████     | 110/218 [00:00<00:00, 149.96it/s]Loading weights:  60%|██████    | 131/218 [00:01<00:00, 138.51it/s]Loading weights:  68%|██████▊   | 149/218 [00:01<00:00, 139.86it/s]Loading weights:  76%|███████▌  | 166/218 [00:01<00:00, 134.00it/s]Loading weights:  84%|████████▍ | 183/218 [00:01<00:00, 138.43it/s]Loading weights:  92%|█████████▏| 201/218 [00:01<00:00, 135.62it/s]Loading weights: 100%|██████████| 218/218 [00:01<00:00, 136.94it/s]
+[Gate 3] Loading Model B: TinyLlama/TinyLlama_v1.1
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   0%|          | 1/201 [00:00<00:41,  4.85it/s]Loading weights:  29%|██▉       | 58/201 [00:00<00:00, 211.78it/s]Loading weights:  42%|████▏     | 85/201 [00:00<00:00, 198.13it/s]Loading weights:  54%|█████▎    | 108/201 [00:00<00:00, 201.97it/s]Loading weights:  69%|██████▉   | 139/201 [00:00<00:00, 225.20it/s]Loading weights:  83%|████████▎ | 166/201 [00:00<00:00, 231.42it/s]Loading weights:  96%|█████████▌| 193/201 [00:00<00:00, 240.39it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 218.28it/s]
+[Gate 3] Solving L_A x L_B layer correspondence (Linear CKA)...
+[Gate 3] Computed 24x22 Linear CKA layer matrix | mean_row_max_CKA=0.7965
+[Gate 3] Fitting layer_out Procrustes & depth drift diagnostics...
+[Gate 3] Fitted per-layer Procrustes 6/24
+[Gate 3] Fitted per-layer Procrustes 12/24
+[Gate 3] Fitted per-layer Procrustes 18/24
+[Gate 3] Fitted per-layer Procrustes 24/24
+[Gate 3] Fitted global Procrustes map.
+[Gate 3] Fitting post_attn_norm Procrustes diagnostics...
+[Gate 3] Fitted per-layer Procrustes 6/24
+[Gate 3] Fitted per-layer Procrustes 12/24
+[Gate 3] Fitted per-layer Procrustes 18/24
+[Gate 3] Fitted per-layer Procrustes 24/24
+[Gate 3] Fitted global Procrustes map.
+[Gate 3] Verdict: PIECEWISE_BLOCK_SIGNAL | global_cos=0.5986, local_cos=0.6547, piecewise_cos=0.6072, mean_drift=0.7204
+[Gate 3] Artifacts saved to artifacts/gate3_smol_tiny and results/tier2_cross_model_gate3_20261209T224035Z.json
+============================================================
+ Stage 2: MLP-Only Donor LoRA on Model A (6-18)
+============================================================
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[Stage 2] Task=procedural | train=384, test=64 | layers=[6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<01:12,  2.98it/s]Loading weights:  22%|██▏       | 48/218 [00:00<00:01, 129.60it/s]Loading weights:  32%|███▏      | 69/218 [00:00<00:01, 137.15it/s]Loading weights:  40%|████      | 88/218 [00:00<00:00, 137.64it/s]Loading weights:  48%|████▊     | 105/218 [00:00<00:00, 135.73it/s]Loading weights:  56%|█████▌    | 121/218 [00:01<00:00, 131.28it/s]Loading weights:  63%|██████▎   | 138/218 [00:01<00:00, 133.36it/s]Loading weights:  72%|███████▏  | 156/218 [00:01<00:00, 131.87it/s]Loading weights:  80%|███████▉  | 174/218 [00:01<00:00, 135.64it/s]Loading weights:  87%|████████▋ | 190/218 [00:01<00:00, 141.10it/s]Loading weights:  94%|█████████▍| 205/218 [00:01<00:00, 135.11it/s]Loading weights: 100%|██████████| 218/218 [00:01<00:00, 130.14it/s]
+[Stage 2] Base Model A test accuracy: 0.0938
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=1.3445
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.0834
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0005
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0001
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0000
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0000
+[Stage 2] Donor LoRA test accuracy: 0.9688 (gain=+87.50 pp)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[Stage 2] Saved Donor LoRA adapter & metadata to artifacts/donor_lora_smol
+============================================================
+ Stage 3: Delta Harvesting & TopK Residual Plasmid Training
+============================================================
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights:   0%|          | 1/218 [00:00<00:55,  3.91it/s]Loading weights:  15%|█▍        | 32/218 [00:00<00:01, 110.03it/s]Loading weights:  22%|██▏       | 49/218 [00:00<00:01, 123.75it/s]Loading weights:  30%|███       | 66/218 [00:00<00:01, 125.17it/s]Loading weights:  39%|███▊      | 84/218 [00:00<00:00, 140.63it/s]Loading weights:  46%|████▌     | 100/218 [00:00<00:00, 142.08it/s]Loading weights:  53%|█████▎    | 116/218 [00:00<00:00, 132.42it/s]Loading weights:  60%|██████    | 131/218 [00:01<00:00, 130.22it/s]Loading weights:  67%|██████▋   | 147/218 [00:01<00:00, 133.56it/s]Loading weights:  76%|███████▌  | 165/218 [00:01<00:00, 124.52it/s]Loading weights:  84%|████████▍ | 183/218 [00:01<00:00, 132.76it/s]Loading weights:  92%|█████████▏| 201/218 [00:01<00:00, 131.06it/s]Loading weights: 100%|██████████| 218/218 [00:01<00:00, 128.97it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[Stage 3] Harvesting MLP deltas for 13 layers | task_prompts=384, neutral_null_prompts=300
+[Plasmid L06] N=20220 | final MSE=0.00212 | delta R^2=0.9638
+[Plasmid L07] N=20220 | final MSE=0.00083 | delta R^2=0.9919
+[Plasmid L08] N=20220 | final MSE=0.00414 | delta R^2=0.9805
+[Plasmid L09] N=20220 | final MSE=0.00156 | delta R^2=0.9807
+[Plasmid L10] N=20220 | final MSE=0.00097 | delta R^2=0.9747
+[Plasmid L11] N=20220 | final MSE=0.00097 | delta R^2=0.9861
+[Plasmid L12] N=20220 | final MSE=0.00091 | delta R^2=0.9893
+[Plasmid L13] N=20220 | final MSE=0.00048 | delta R^2=0.9823
+[Plasmid L14] N=20220 | final MSE=0.00098 | delta R^2=0.9852
+[Plasmid L15] N=20220 | final MSE=0.00360 | delta R^2=0.9877
+[Plasmid L16] N=20220 | final MSE=0.00358 | delta R^2=0.9818
+[Plasmid L17] N=20220 | final MSE=0.01296 | delta R^2=0.9855
+[Plasmid L18] N=20220 | final MSE=0.00890 | delta R^2=0.9828
+[Stage 3] Saved plasmid bank to artifacts/plasmids_smol/plasmid_bank.pt
+============================================================
+ Stage 4: Zero-Shot Graft into Frozen Model B + Alpha Sweep
+============================================================
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[Stage 4] Loading frozen Host Model B: TinyLlama/TinyLlama_v1.1
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  19%|█▉        | 39/201 [00:00<00:00, 389.82it/s]Loading weights:  39%|███▉      | 78/201 [00:00<00:00, 257.88it/s]Loading weights:  53%|█████▎    | 107/201 [00:00<00:00, 261.22it/s]Loading weights:  67%|██████▋   | 135/201 [00:00<00:00, 257.26it/s]Loading weights:  81%|████████  | 162/201 [00:00<00:00, 247.19it/s]Loading weights:  94%|█████████▎| 188/201 [00:00<00:00, 234.06it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 257.34it/s]
+Generating test split:   0%|          | 0/4358 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 4358/4358 [00:00<00:00, 339445.06 examples/s]
+Generating train split:   0%|          | 0/36718 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 36718/36718 [00:00<00:00, 619627.09 examples/s]
+Generating validation split:   0%|          | 0/3760 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 3760/3760 [00:00<00:00, 449355.57 examples/s]
+[Stage 4] Frozen Base Model B | acc=0.2031 | WikiText-2 PPL=14.897
+
+[Stage 4] === Running Zero-Shot Graft Sweep: map_mode=global ===
+[Alpha=0.00] acc=0.2031 | PPL=14.897 (+0.00%)
+[Alpha=0.25] acc=0.2031 | PPL=15.230 (+2.24%)
+[Alpha=0.50] acc=0.2188 | PPL=17.507 (+17.52%)
+[Alpha=0.75] acc=0.2031 | PPL=33.197 (+122.85%)
+[Alpha=1.00] acc=0.1406 | PPL=76.984 (+416.78%)
+[Alpha=1.25] acc=0.2500 | PPL=195.405 (+1211.73%)
+[Alpha=1.50] acc=0.2500 | PPL=715.863 (+4705.51%)
+[Stage 4] [global] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=0.5 | best_acc=0.2188 (+1.57 pp, recovery=0.018) | delta_PPL=+17.52%
+
+[Stage 4] === Running Zero-Shot Graft Sweep: map_mode=local_affine ===
+[Alpha=0.00] acc=0.2031 | PPL=14.897 (+0.00%)
+[Alpha=0.25] acc=0.2031 | PPL=14.899 (+0.01%)
+[Alpha=0.50] acc=0.2031 | PPL=14.900 (+0.02%)
+[Alpha=0.75] acc=0.2500 | PPL=14.903 (+0.04%)
+[Alpha=1.00] acc=0.2031 | PPL=14.907 (+0.07%)
+[Alpha=1.25] acc=0.2500 | PPL=14.911 (+0.09%)
+[Alpha=1.50] acc=0.2500 | PPL=14.914 (+0.12%)
+[Stage 4] [local_affine] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=0.75 | best_acc=0.2500 (+4.69 pp, recovery=0.054) | delta_PPL=+0.04%
+[Stage 4] [local_affine] Running Mandatory Fast-Absorption Distillation Check (50 steps)...
+[Donor LoRA] Epoch 1/2 | steps=48 | loss=4.9287
+[Donor LoRA] Epoch 2/2 | steps=50 | loss=5.0455
+
+[Stage 4] Full Gate 4 evaluation saved to results/tier2_cross_model_gate4_20261209T224859Z.json
+Pipeline complete. Inspect results/ for JSON verdict artifacts.
