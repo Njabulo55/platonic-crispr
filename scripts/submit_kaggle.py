@@ -134,14 +134,22 @@ def generate_kaggle_notebook(bundle_b64: str, tier: str = "tier2", run_theta: bo
             "--anchor_style content_prefix --use_mlp_median_rms_scale "
             "--preserve_pca_delta_norm --decision_token_only --skip_distillation --norm_type auto"
         )
+    elif tier == "theta_t1_t2":
+        cmd = (
+            "python3 -m scripts.run_theta_t1_t2 "
+            "--theta_model weightspacelabs/theta-3B --theta_fallback weightspacelabs/theta-1B "
+            "--theta_batch_size 2 --svd_rank 32 --target_rms 0.02 "
+            "--t1_embed_rows 4096 --t1_lm_head_chunk_rows 4096 "
+            "--n_train_anchors 2500 --n_val_anchors 300 --wikitext_chunks 16 --wikitext_seq_len 256"
+        )
     else:
         cmd = f"SKIP_TIER0=1 RUN_THETA={env_run_theta} bash scripts/run_pipeline.sh"
 
     install_extra = ""
-    if tier in ("tier1", "tier1a_gate4", "tier1a_direct_delta", "tier1b_tier2_direct_delta"):
+    if tier in ("tier1", "tier1a_gate4", "tier1a_direct_delta", "tier1b_tier2_direct_delta", "theta_t1_t2"):
         # Install ai2-olmo with --no-deps so numpy<2 constraint does not break Kaggle's Python 3.13 numpy>=2
         install_extra += " && pip install -q --no-deps ai2-olmo && pip install -q omegaconf cached-path"
-    if run_theta:
+    if run_theta or tier == "theta_t1_t2":
         install_extra += " && pip install -q wsl-theta"
     cells: List[Dict] = [
         {
@@ -251,6 +259,7 @@ def parse_args() -> argparse.Namespace:
             "tier1a_direct_delta",
             "tier1b_tier2_direct_delta",
             "tier2_refinement",
+            "theta_t1_t2",
             "tier2",
         ],
         default="tier2",

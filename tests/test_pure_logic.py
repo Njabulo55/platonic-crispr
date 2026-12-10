@@ -324,6 +324,13 @@ class TestKagglePackager(unittest.TestCase):
         self.assertIn("--preserve_pca_delta_norm", run_src)
         self.assertIn("--use_mlp_median_rms_scale", run_src)
 
+        nb_theta = generate_kaggle_notebook(b64, tier="theta_t1_t2", run_theta=True)
+        install_src = "".join(nb_theta["cells"][2]["source"])
+        theta_run_src = "".join(nb_theta["cells"][3]["source"])
+        self.assertIn("ai2-olmo", install_src)
+        self.assertIn("wsl-theta", install_src)
+        self.assertIn("scripts.run_theta_t1_t2", theta_run_src)
+
     def test_content_word_prefix_excludes_punctuation_and_stopwords(self):
         import re
         # Pure-logic test of regex & stopword filtering without importing datasets/torch
@@ -729,6 +736,84 @@ class TestPyTorchModules(unittest.TestCase):
             description_b="KALDOR plasmid",
         )
         self.assertAlmostEqual(rt["roundtrip_weight_metrics"]["recon_mse"], 0.0, places=6)
+
+        # Theta T2 SVD cassette packing, shared-basis linear composition, pooled 128-d distance & kill-gate
+        from src.theta_bridge import (
+            compute_delta_bank_rms,
+            compute_latent_distance,
+            evaluate_t2_theta_kill_gate,
+            linear_combine_encoded,
+            pack_deltas_to_svd_cassette,
+            pack_pair_to_shared_basis_svd_cassettes,
+            scale_delta_bank,
+            unpack_shared_basis_svd_to_deltas,
+            unpack_svd_cassette_to_deltas,
+        )
+
+        # Exact low-rank SVD cassette roundtrip
+        U1 = torch.randn(16, 4)
+        V1 = torch.randn(4, 32)
+        U2 = torch.randn(16, 4)
+        V2 = torch.randn(4, 32)
+        dw_z = {10: U1 @ V1, 11: U2 @ V2}
+        dw_k = {10: torch.randn(16, 4) @ torch.randn(4, 32), 11: torch.randn(16, 4) @ torch.randn(4, 32)}
+        svd_mod, svd_stats = pack_deltas_to_svd_cassette(dw_z, rank=4)
+        self.assertAlmostEqual(svd_stats["mean_svd_energy_retention"], 1.0, places=4)
+        dw_z_rec = unpack_svd_cassette_to_deltas(svd_mod.state_dict(), [10, 11])
+        for l in (10, 11):
+            self.assertLess((dw_z_rec[l] - dw_z[l]).abs().max().item(), 1e-4)
+
+        # Shared-basis linear cassette composition has ZERO bilinear cross-terms
+        sb_z, sb_k, basis_vt, sb_stats = pack_pair_to_shared_basis_svd_cassettes(dw_z, dw_k, rank=8)
+        self.assertGreater(sb_stats["mean_energy_retention_a"], 0.999)
+        self.assertGreater(sb_stats["mean_energy_retention_b"], 0.999)
+        ez = pipe.encode(sb_z)
+        ek = pipe.encode(sb_k)
+        emix = linear_combine_encoded(ez, ek, 0.75, 0.5)
+        rec_mix = unpack_shared_basis_svd_to_deltas(pipe.decode(emix).state_dict, basis_vt)
+        for l in (10, 11):
+            target = 0.75 * dw_z[l] + 0.5 * dw_k[l]
+            self.assertLess((rec_mix[l] - target).abs().max().item(), 1e-4)
+
+        # RMS scaling linearity
+        rms0 = compute_delta_bank_rms(dw_z)
+        scaled = scale_delta_bank(dw_z, 0.02 / rms0)
+        self.assertAlmostEqual(compute_delta_bank_rms(scaled), 0.02, places=5)
+
+        # 128-d mean-pooled latent distance metric
+        z1 = {"latents": [torch.randn(10, 128), torch.randn(6, 128)]}
+        z2 = {"latents": [z1["latents"][0].clone(), z1["latents"][1].clone()]}
+        ldist = compute_latent_distance(z1, z2)
+        self.assertEqual(ldist["pooled_latent_dim"], 128)
+        self.assertAlmostEqual(ldist["pooled_128d_cosine_sim"], 1.0, places=5)
+
+        # Kill-gate verdict branches
+        kg_pass = evaluate_t2_theta_kill_gate(0.25, 0.85, 0.75, 0.70, 5.0, 0.71, 4.5)
+        self.assertEqual(kg_pass["status"], "POSITIVE_SIGNAL_THETA_CRISPR_VALIDATED")
+        kg_part = evaluate_t2_theta_kill_gate(0.25, 0.85, 0.75, 0.70, 5.0, 0.50, 9.0)
+        self.assertEqual(kg_part["status"], "PARTIAL_ROUNDTRIP_ONLY_COMPOSITION_FALSIFIED")
+        kg_kill = evaluate_t2_theta_kill_gate(0.25, 0.85, 0.40, 0.70, 5.0, 0.40, 5.0)
+        self.assertEqual(kg_kill["status"], "HARD_KILL_THETA_ROUNDTRIP_COLLAPSE")
+
+        # Regression test: diffusers.BaseOutput-style dict-subclassing dataclass preserves .state_dict
+        import dataclasses
+        from collections import OrderedDict
+
+        @dataclasses.dataclass
+        class MockBaseOutput(OrderedDict):
+            latents: list
+            state_dict: dict
+
+            def __post_init__(self):
+                super().__init__(latents=self.latents, state_dict=self.state_dict)
+
+        out_a = MockBaseOutput(latents=[torch.ones(4, 8)], state_dict={"w": torch.zeros(2, 2)})
+        out_b = MockBaseOutput(latents=[torch.full((4, 8), 3.0)], state_dict={"w": torch.ones(2, 2)})
+        out_mid = linear_combine_encoded(out_a, out_b, 0.5, 0.5)
+        self.assertIsInstance(out_mid, MockBaseOutput)
+        self.assertTrue(hasattr(out_mid, "state_dict"))
+        self.assertAlmostEqual(float(out_mid.latents[0].mean().item()), 2.0, places=5)
+        self.assertAlmostEqual(float(out_mid.state_dict["w"].mean().item()), 0.0, places=5)
 
 
 if __name__ == "__main__":

@@ -16,9 +16,9 @@ export const ThetaBridgeView: React.FC<ThetaBridgeViewProps> = ({ onInspectFile 
   const thetaWindowWeights = 524288; // 2048 tokens * 256 weights/slice
   const windowsPerLayer = paramsPerPlasmid / thetaWindowWeights;
 
-  const cmdSym = `python3 -m scripts.run_theta_gate3_symmetry \\\n  --model_a HuggingFaceTB/SmolLM2-1.7B \\\n  --model_b TinyLlama/TinyLlama_v1.1 \\\n  --gate3_dir artifacts/gate3_smol_tiny \\\n  --theta_model weightspacelabs/theta-3B \\\n  --out_dir results/theta_gate3_symmetry`;
+  const cmdSym = `python3 -m scripts.run_theta_t1_t2 \\\n  --theta_model weightspacelabs/theta-3B \\\n  --fallback_theta_model weightspacelabs/theta-1B \\\n  --run_t1 --run_t2 \\\n  --svd_rank 32 \\\n  --out_dir results/theta_t1_t2`;
 
-  const cmdRoundtrip = `python3 -m scripts.run_theta_plasmid_roundtrip \\\n  --plasmid_dir_a artifacts/plasmids_smol \\\n  --plasmid_dir_b artifacts/plasmids_smol_kaldor \\\n  --theta_model weightspacelabs/theta-3B \\\n  --host_model HuggingFaceTB/SmolLM2-1.7B \\\n  --out_dir results/theta_plasmid_roundtrip`;
+  const cmdRoundtrip = `python3 -m scripts.submit_kaggle \\\n  --username <kaggle_user> \\\n  --tier theta_t1_t2 \\\n  --run_theta`;
 
   const copyText = async (key: string, val: string) => {
     try {
@@ -33,40 +33,45 @@ export const ThetaBridgeView: React.FC<ThetaBridgeViewProps> = ({ onInspectFile 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Weight Space Labs Theta Bridge</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Weight Space Labs Theta Bridge (T1 + T2)</h1>
         <p className="text-sm text-slate-600 mt-1 max-w-3xl">
           Two falsification experiments built on <code className="font-mono text-xs">wsl-theta</code>{' '}
-          (<code className="font-mono text-xs">WeightSpacePipeline.from_pretrained("weightspacelabs/theta-3B")</code>)
-          with LAPE positional encoding and 512-d AdaLN text description conditioning.
+          (<code className="font-mono text-xs">weightspacelabs/theta-3B</code> with automatic{' '}
+          <code className="font-mono text-xs">theta-1B</code> T4 VRAM fallback), strictly separating LLM
+          harvesting from Theta inference so 2× T4 15 GB cards stay cleanly inside VRAM limits.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Experiment A: Section 2.2 Symmetry Test */}
+        {/* Experiment T1: Outer-Gauge Canonicalization */}
         <section className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
           <div className="space-y-1">
-            <div className="text-xs font-mono text-slate-500">Gate 3 × Theta Section 2.2</div>
+            <div className="text-xs font-mono text-slate-500">Experiment T1 · Theta Section 2.2</div>
             <h2 className="text-lg font-semibold text-slate-900">
-              Does Global O(d) Canonicalization Collapse Theta Latent Distance?
+              Outer-Gauge Canonicalization (embed_tokens &amp; lm_head)
             </h2>
           </div>
 
           <p className="text-sm text-slate-600 leading-relaxed">
-            Theta deliberately omits permutation and rotational equivariance, betting that internet-scale
-            pretraining over 50k checkpoints absorbs weight symmetries. This test encodes two
-            independently trained RMSNorm models before and after applying Gate 3's exact RMSNorm
-            folding and global rotation <code className="font-mono text-xs">R^T</code> to Model B.
+            Encodes matched <code className="font-mono text-xs">DataDecide-dclm-1B</code>{' '}
+            <code className="font-mono text-xs">seed-default</code> vs.{' '}
+            <code className="font-mono text-xs">seed-large-aux-2</code> slices before and after
+            rotating Seed A into Seed B&apos;s frame via activation-fitted{' '}
+            <code className="font-mono text-xs">R_emb</code> and{' '}
+            <code className="font-mono text-xs">R_15</code> (zero internal neuron permutation ambiguity).
           </p>
 
           <dl className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100 text-xs">
             <div>
               <dt className="text-slate-500">Measured Signals</dt>
-              <dd className="text-slate-800 mt-1">Latent L2 &amp; cosine distance, reconstruction MSE, linear latent interpolation PPL</dd>
+              <dd className="text-slate-800 mt-1">
+                128-d latent cosine &amp; L2, recon MSE, decoded top-1 vocab retrieval, and z_0.5 midpoint WikiText-2 PPL on frozen Seed B.
+              </dd>
             </div>
             <div>
               <dt className="text-slate-500">Falsification Criterion</dt>
               <dd className="text-slate-800 mt-1">
-                If rotating B collapses latent distance (&gt;5% L2 drop), Plato's Key solves a symmetry barrier Theta did not absorb.
+                Directly measures whether Theta&apos;s 50k-model pretraining absorbed O(d) gauge symmetry or if Plato&apos;s Key unlocks cross-seed alignment.
               </dd>
             </div>
           </dl>
@@ -78,7 +83,7 @@ export const ThetaBridgeView: React.FC<ThetaBridgeViewProps> = ({ onInspectFile 
             <button
               type="button"
               onClick={() => copyText('sym', cmdSym)}
-              aria-label="Copy Theta Section 2.2 symmetry test command"
+              aria-label="Copy Theta T1 + T2 runner command"
               className="absolute top-3.5 right-2.5 p-1.5 rounded bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
             >
               {copiedKey === 'sym' ? (
@@ -91,45 +96,41 @@ export const ThetaBridgeView: React.FC<ThetaBridgeViewProps> = ({ onInspectFile 
 
           <button
             type="button"
-            onClick={() => onInspectFile('scripts/run_theta_gate3_symmetry.py')}
+            onClick={() => onInspectFile('scripts/run_theta_t1_t2.py')}
             className="inline-flex items-center gap-1.5 text-xs font-mono text-blue-600 hover:text-blue-800 cursor-pointer"
           >
             <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
-            Inspect scripts/run_theta_gate3_symmetry.py
+            Inspect scripts/run_theta_t1_t2.py
           </button>
         </section>
 
-        {/* Experiment B: Upgraded Gate 1 */}
+        {/* Experiment T2: Latent Skill-Cassette Roundtrip & Composition */}
         <section className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
           <div className="space-y-1">
-            <div className="text-xs font-mono text-slate-500">Upgraded Gate 1</div>
+            <div className="text-xs font-mono text-slate-500">Experiment T2 · AI CRISPR Loop</div>
             <h2 className="text-lg font-semibold text-slate-900">
-              Theta-3B Plasmid Roundtrip &amp; AdaLN Text-Conditioned Interpolation
+              Latent Skill-Cassette Roundtrip &amp; Composition
             </h2>
           </div>
 
           <p className="text-sm text-slate-600 leading-relaxed">
-            Before training any custom LoRA-VAE, pass Gate 4 <code className="font-mono text-xs">TopKResidualPlasmid</code>{' '}
-            modules directly through Theta-3B with LAPE and AdaLN task descriptions. Measures roundtrip
-            functional R² survival and tests steering between Plasmid 1 (<code className="font-mono text-xs">[ZORVIX]</code>)
-            and Plasmid 2 (<code className="font-mono text-xs">[KALDOR]</code>).
+            Passes verified permanent AlphaEdit updates (<code className="font-mono text-xs">ΔW_ff_out</code>{' '}
+            and compact zero-padding rank-32 SVD cassettes) from Tier 1A (<code className="font-mono text-xs">[ZORVIX]</code>,{' '}
+            <code className="font-mono text-xs">[KALDOR]</code>) and Tier 2 (<code className="font-mono text-xs">TinyLlama L18–21</code>)
+            through Theta, then compares latent composition vs. direct weight sum vs. joint null-space AlphaEdit.
           </p>
 
           <dl className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100 text-xs">
             <div>
-              <dt className="text-slate-500">AdaLN Conditioning Check</dt>
-              <dd className="text-slate-800 mt-1">Decodes z_A under description_B and sweeps lambda in [0.0, 0.25, 0.5, 0.75, 1.0].</dd>
+              <dt className="text-slate-500">Composition Controls (Tier 1A)</dt>
+              <dd className="text-slate-800 mt-1">
+                (a) ΔW_Z + ΔW_K direct sum, (b) D_θ(β₁ z_Z + β₂ z_K) latent sum/interp, (c) joint AlphaEdit with K_Z null-space protection.
+              </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Implementation Module</dt>
+              <dt className="text-slate-500">Rigorous Kill-Gate</dt>
               <dd className="text-slate-800 mt-1">
-                <button
-                  type="button"
-                  onClick={() => onInspectFile('src/theta_bridge.py')}
-                  className="font-mono text-blue-600 hover:underline cursor-pointer"
-                >
-                  src/theta_bridge.py
-                </button>
+                Positive signal only if latent composition matches/beats direct weight sum on the [ZORVIX]/[KALDOR] Pareto frontier without losing &gt;50% of unencoded gain.
               </dd>
             </div>
           </dl>
@@ -141,7 +142,7 @@ export const ThetaBridgeView: React.FC<ThetaBridgeViewProps> = ({ onInspectFile 
             <button
               type="button"
               onClick={() => copyText('rt', cmdRoundtrip)}
-              aria-label="Copy Theta plasmid roundtrip command"
+              aria-label="Copy Kaggle Theta T1 + T2 push command"
               className="absolute top-3.5 right-2.5 p-1.5 rounded bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
             >
               {copiedKey === 'rt' ? (
@@ -154,11 +155,11 @@ export const ThetaBridgeView: React.FC<ThetaBridgeViewProps> = ({ onInspectFile 
 
           <button
             type="button"
-            onClick={() => onInspectFile('scripts/run_theta_plasmid_roundtrip.py')}
+            onClick={() => onInspectFile('src/theta_bridge.py')}
             className="inline-flex items-center gap-1.5 text-xs font-mono text-blue-600 hover:text-blue-800 cursor-pointer"
           >
             <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
-            Inspect scripts/run_theta_plasmid_roundtrip.py
+            Inspect src/theta_bridge.py
           </button>
         </section>
       </div>

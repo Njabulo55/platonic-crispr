@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { Check, Copy, Play, Terminal } from 'lucide-react';
-import { MODEL_MATRIX, PIPELINE_STAGES } from '../data/experimentSpec';
+import {
+  MECHANISTIC_TAKEAWAYS,
+  MODEL_MATRIX,
+  PIPELINE_STAGES,
+  VERIFIED_LADDER,
+} from '../data/experimentSpec';
 
 export interface TestCaseResult {
   name: string;
@@ -126,6 +131,74 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               checks, kill-gate boundaries, and Kaggle bundle integrity.
             </p>
           )}
+        </div>
+      </section>
+
+      {/* Empirical Thesis Log: Verified Generalization Ladder */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold text-slate-900">
+            00. Thesis Log: Verified Generalization Ladder
+          </h2>
+          <span className="text-xs font-mono text-emerald-700">
+            All 3 tiers cleared · Theta T1 + T2 unlocked
+          </span>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-lg overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                <th className="py-3 px-4 whitespace-nowrap">Axis / Tier</th>
+                <th className="py-3 px-4 whitespace-nowrap">Model Pair &amp; Window</th>
+                <th className="py-3 px-4 whitespace-nowrap">Gate 3 Alignment</th>
+                <th className="py-3 px-4 whitespace-nowrap">Host Base → Oracle</th>
+                <th className="py-3 px-4 whitespace-nowrap">Zero-Label AlphaEdit</th>
+                <th className="py-3 px-4 whitespace-nowrap">Collateral (ΔPPL / Spurious)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {VERIFIED_LADDER.map((row) => (
+                <tr key={row.tier} className="hover:bg-slate-50/70 transition-colors">
+                  <td className="py-3.5 px-4 align-top">
+                    <div className="font-semibold text-slate-900 whitespace-nowrap">{row.tier}</div>
+                    <div className="text-xs text-slate-500 mt-0.5">{row.axis}</div>
+                  </td>
+                  <td className="py-3.5 px-4 font-mono text-xs text-slate-700 align-top">
+                    <div>{row.modelPair}</div>
+                    <div className="text-slate-500 mt-0.5">{row.window}</div>
+                  </td>
+                  <td className="py-3.5 px-4 font-mono text-xs text-slate-700 align-top">
+                    {row.gate3Alignment}
+                  </td>
+                  <td className="py-3.5 px-4 font-mono text-xs text-slate-800 align-top">
+                    {row.baseToOracle}
+                  </td>
+                  <td className="py-3.5 px-4 font-mono text-xs font-semibold text-emerald-800 align-top">
+                    {row.alphaEdit}
+                  </td>
+                  <td className="py-3.5 px-4 font-mono text-xs text-slate-600 align-top">
+                    {row.collateral}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="text-xs text-slate-500 leading-relaxed">
+          *Tier 1B used <code className="font-mono">step69369-seed-default</code> on both models
+          (raw <code className="font-mono">lm_head</code> cos 0.2239); run a{' '}
+          <code className="font-mono">dclm@default → c4@large-aux-2</code> control before paper finalization.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {MECHANISTIC_TAKEAWAYS.map((item) => (
+            <div key={item.title} className="bg-white border border-slate-200 rounded-lg p-4 space-y-1.5">
+              <h3 className="text-xs font-semibold text-slate-900">{item.title}</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">{item.detail}</p>
+            </div>
+          ))}
         </div>
       </section>
 

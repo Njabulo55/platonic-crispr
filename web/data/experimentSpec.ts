@@ -34,6 +34,72 @@ export const MODEL_MATRIX: ModelTierRow[] = [
   },
 ];
 
+export interface VerifiedLadderRow {
+  tier: string;
+  axis: string;
+  modelPair: string;
+  window: string;
+  gate3Alignment: string;
+  baseToOracle: string;
+  alphaEdit: string;
+  collateral: string;
+  status: 'passed' | 'verified';
+}
+
+export const VERIFIED_LADDER: VerifiedLadderRow[] = [
+  {
+    tier: 'Tier 1A',
+    axis: 'Same arch, same corpus, independent seed',
+    modelPair: 'DataDecide-dclm-1B (default → aux-2)',
+    window: 'L10–13',
+    gate3Alignment: 'CKA 0.9495 / PCA-256 R² +0.5732',
+    baseToOracle: '21.88% → 81.25% (global)',
+    alphaEdit: '81.25% (global, α=1.0; 94.53% sup ref)',
+    collateral: '+2.46% PPL / —',
+    status: 'verified',
+  },
+  {
+    tier: 'Tier 1B*',
+    axis: 'Same arch, cross-corpus (DCLM → C4)',
+    modelPair: 'DataDecide-dclm-1B → c4-1B',
+    window: 'L10–13',
+    gate3Alignment: 'CKA 0.9395 / PCA-256 R² +0.5563',
+    baseToOracle: '23.44% → 77.34% (late_stacked)',
+    alphaEdit: '66.41% (late_stacked, α=1.5; 96.09% sup ref)',
+    collateral: '+7.21% PPL / 0.00% SQuAD spurious',
+    status: 'verified',
+  },
+  {
+    tier: 'Tier 2',
+    axis: 'Cross-family, BPE → SP, 24L → 22L',
+    modelPair: 'SmolLM2-1.7B → TinyLlama-1.1B',
+    window: 'L20–23 → B 18–21',
+    gate3Alignment: 'CKA 0.7732 / PCA-256 R² +0.1461',
+    baseToOracle: '24.22% → 52.34% (local_affine)',
+    alphaEdit: '52.34% (local_affine, α=2.0; 78.12% sup ref)',
+    collateral: '+7.60% PPL (+3.93% @ 44.53%) / 0.00% spurious',
+    status: 'verified',
+  },
+];
+
+export const MECHANISTIC_TAKEAWAYS: Array<{ title: string; detail: string }> = [
+  {
+    title: 'Intrinsic cross-family scale asymmetry (~50×–75×)',
+    detail:
+      'SmolLM2 median per-token MLP output norms (204.9–1,828.7) dwarf TinyLlama (3.99–24.17). Content-word prefix anchors + median-RMS scaling (0.013–0.026) match Gate 3 scale estimates (0.021–0.026), eliminating the 15–18× overshoot and +2,372% PPL collapse seen under period-sink anchors.',
+  },
+  {
+    title: 'Per-layer local_affine wins cross-family (52.34% vs. 32.03%), reversing Tier 1B',
+    detail:
+      'Within one architecture, late layers share a quasi-static frame so stacking stabilizes O(2048); across distinct families (24L BPE → 22L SP), depth drift makes layer-specific local_affine essential. Full-rank orthogonal transport + median-RMS calibration beats PCA-256 (32.03%) because only 14%–17% of L20–22 task delta energy lies inside SQuAD top-256 PCs.',
+  },
+  {
+    title: '100% Oracle-to-AlphaEdit parity across independent families',
+    detail:
+      'Closed-form null-space AlphaEdit matched the Zero-Edit Oracle ceiling identically on both Tier 1A (81.25% vs 81.25%) and Tier 2 (52.34% vs 52.34%) with 0.00% spurious emissions on neutral SQuAD prose—showing zero compilation loss and isolating the remaining gap strictly to cross-family Procrustes alignment.',
+  },
+];
+
 export interface PipelineStage {
   index: string;
   title: string;

@@ -15,11 +15,15 @@ from src.gate4_plasmid import TopKResidualPlasmid
 def load_theta_pipeline(
     model_id: str = "weightspacelabs/theta-3B",
     device: str = "cuda",
+    fallback_model_id: Optional[str] = "weightspacelabs/theta-1B",
+    dtype: Optional[torch.dtype] = None,
 ):
     """
-    Loads Weight Space Labs Theta (`wsl-theta`) WeightSpacePipeline.
-    Raises a clear installation hint if `wsl-theta` is not installed.
+    Loads Weight Space Labs Theta (`wsl-theta`) WeightSpacePipeline with SM75 T4 FP16 safety
+    and optional OOM fallback to a smaller checkpoint (e.g., theta-1B).
     """
+    import gc
+
     try:
         from theta import WeightSpacePipeline
     except ImportError as exc:
@@ -28,10 +32,125 @@ def load_theta_pipeline(
             "Install it with: pip install wsl-theta"
         ) from exc
 
-    pipeline = WeightSpacePipeline.from_pretrained(model_id)
-    if hasattr(pipeline, "to"):
-        pipeline = pipeline.to(device)
-    return pipeline
+    use_cuda = str(device).startswith("cuda") and torch.cuda.is_available()
+    if dtype is None:
+        if use_cuda:
+            major, _ = torch.cuda.get_device_capability()
+            dtype = torch.bfloat16 if major >= 8 else torch.float16
+        else:
+            dtype = torch.float32
+    amp_dtype_str = "bfloat16" if dtype == torch.bfloat16 else "float16"
+
+    candidates = [model_id]
+    if fallback_model_id and fallback_model_id != model_id:
+        candidates.append(fallback_model_id)
+
+    last_err: Optional[Exception] = None
+    for cand in candidates:
+        try:
+            load_kwargs: Dict[str, Any] = {}
+            if use_cuda and dtype in (torch.float16, torch.bfloat16):
+                load_kwargs["torch_dtype"] = dtype
+                load_kwargs["use_amp"] = True
+                load_kwargs["amp_dtype"] = amp_dtype_str
+            pipeline = _call_with_supported_kwargs(
+                WeightSpacePipeline.from_pretrained,
+                cand,
+                **load_kwargs,
+            )
+            if hasattr(pipeline, "to"):
+                if use_cuda and dtype in (torch.float16, torch.bfloat16):
+                    try:
+                        pipeline = pipeline.to(device=device, dtype=dtype)
+                    except TypeError:
+                        pipeline = pipeline.to(device)
+                        if hasattr(pipeline, "model"):
+                            pipeline.model = pipeline.model.to(dtype=dtype)
+                else:
+                    pipeline = pipeline.to(device)
+            if hasattr(pipeline, "model") and hasattr(pipeline.model, "eval"):
+                pipeline.model.eval()
+            setattr(pipeline, "_loaded_model_id", cand)
+            setattr(pipeline, "_loaded_dtype", str(dtype))
+            return pipeline
+        except Exception as exc:
+            last_err = exc
+            print(f"[Theta] Failed loading {cand} on {device} ({type(exc).__name__}: {exc}); trying fallback...", flush=True)
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
+    raise RuntimeError(f"Could not load any Theta pipeline from {candidates}: {last_err}") from last_err
+
+
+def resolve_lape_for_module(
+    pipeline: Any,
+    module: nn.Module,
+    role_hints: Optional[Dict[str, str]] = None,
+) -> Tuple[Optional[Dict[str, torch.Tensor]], Dict[str, str]]:
+    """
+    Resolves 512-d LAPE vectors for every floating-point tensor in `module.state_dict()` using
+    Theta's bundled `lape.safetensors` store (zero extra GPU VRAM; never loads Qwen3-Embedding-8B).
+    Falls back cleanly to semantic store matching or zero vectors when keys are custom.
+    Returns (lape_dict_or_none, source_log_by_key).
+    """
+    resolver = getattr(pipeline, "lape_resolver", None)
+    if resolver is None:
+        return None, {}
+
+    signal_dims = getattr(pipeline, "config", {}).get("signal_dims", {})
+    lape_dim = int(signal_dims.get("lape", 512))
+    store = getattr(resolver, "store", None)
+    role_hints = role_hints or {}
+
+    index_keys: List[str] = []
+    if store is not None:
+        try:
+            index_keys = list(store.index.keys())
+        except Exception:
+            index_keys = []
+
+    def _semantic_candidates(key_hint: str) -> List[str]:
+        low = key_hint.lower()
+        if any(tok in low for tok in ("embed", "wte", "tok_emb")):
+            return ["embed_tokens", "word_embeddings", "wte", "embedding"]
+        if any(tok in low for tok in ("lm_head", "head", "classifier")):
+            return ["lm_head", "head.weight", "classifier.weight", "fc.weight"]
+        if any(tok in low for tok in ("down_proj", "ff_out", "c_proj", "fc2", "w2", "mlp")):
+            return ["down_proj.weight", "mlp", "fc2.weight", "out_proj.weight", "linear"]
+        return ["linear", "weight"]
+
+    lape_out: Dict[str, torch.Tensor] = {}
+    sources: Dict[str, str] = {}
+    sd = module.state_dict()
+    for key, val in sd.items():
+        if not torch.is_tensor(val) or not val.is_floating_point() or val.numel() == 0:
+            continue
+        exact_str = f"name: {key}, shape: {tuple(val.shape)}"
+        if store is not None and exact_str in store.index:
+            lape_out[key] = store.lookup([exact_str])[exact_str].detach().float().cpu()
+            sources[key] = f"exact_store:{exact_str}"
+            continue
+
+        matched_entry: Optional[str] = None
+        if index_keys:
+            hint_str = role_hints.get(key, key)
+            for needle in _semantic_candidates(hint_str):
+                hits = [entry for entry in index_keys if needle in entry.lower()]
+                if hits:
+                    matched_entry = hits[0]
+                    break
+            if matched_entry is None:
+                matched_entry = index_keys[0]
+
+        if store is not None and matched_entry is not None:
+            lape_out[key] = store.lookup([matched_entry])[matched_entry].detach().float().cpu()
+            sources[key] = f"semantic_store:{matched_entry}"
+        else:
+            lape_out[key] = torch.zeros(lape_dim, dtype=torch.float32)
+            sources[key] = "zero_fallback"
+
+    return lape_out, sources
 
 
 class PlasmidBankModule(nn.Module):
@@ -64,27 +183,62 @@ def _call_with_supported_kwargs(fn: Callable, *args, **kwargs):
     return fn(*args, **filtered)
 
 
+@torch.no_grad()
 def encode_module(
     pipeline: Any,
     module: nn.Module,
     lape: Optional[Dict[str, torch.Tensor]] = None,
+    batch_size: int = 2,
+    role_hints: Optional[Dict[str, str]] = None,
 ) -> Any:
-    """Encode an nn.Module into Theta's latent space with optional custom LAPE."""
-    return _call_with_supported_kwargs(pipeline.encode, module, lape=lape)
+    """Encode an nn.Module into Theta's latent space with automatic bundled-LAPE resolution."""
+    if lape is None and hasattr(pipeline, "lape_resolver"):
+        lape, _ = resolve_lape_for_module(pipeline, module, role_hints=role_hints)
+    return _call_with_supported_kwargs(pipeline.encode, module, lape=lape, batch_size=batch_size)
 
 
+@torch.no_grad()
 def decode_module(
     pipeline: Any,
     encoded: Any,
     lape: Optional[Dict[str, torch.Tensor]] = None,
     description: Optional[Any] = None,
+    batch_size: int = 2,
+    role_hints: Optional[Dict[str, str]] = None,
 ) -> Dict[str, torch.Tensor]:
     """Decode a Theta latent back to a PyTorch state_dict with optional LAPE & AdaLN description."""
+    # Real WeightSpacePipeline expects description to be a 1D Tensor (or None for zero-conditioning).
+    if hasattr(pipeline, "lape_resolver"):
+        if isinstance(description, str):
+            description = None
+        if lape is None and hasattr(encoded, "state_dict") and isinstance(encoded.state_dict, dict):
+            resolver = pipeline.lape_resolver
+            store = getattr(resolver, "store", None)
+            if store is not None:
+                class _DictProxy(nn.Module):
+                    def __init__(self, sd):
+                        super().__init__()
+                        self._sd = sd
+
+                    def state_dict(self, *a, **kw):
+                        return self._sd
+
+                lape, _ = resolve_lape_for_module(pipeline, _DictProxy(encoded.state_dict), role_hints=role_hints)
+            else:
+                signal_dims = getattr(pipeline, "config", {}).get("signal_dims", {})
+                lape_dim = int(signal_dims.get("lape", 512))
+                lape = {
+                    k: torch.zeros(lape_dim, dtype=torch.float32)
+                    for k, v in encoded.state_dict.items()
+                    if torch.is_tensor(v) and v.is_floating_point() and v.numel() > 0
+                }
+
     decoded = _call_with_supported_kwargs(
         pipeline.decode,
         encoded,
         lape=lape,
         description=description,
+        batch_size=batch_size,
     )
     if isinstance(decoded, dict):
         return decoded
@@ -133,45 +287,125 @@ def flatten_encoded_latent(encoded: Any) -> torch.Tensor:
     return torch.cat([t.cpu() for t in tensors], dim=0)
 
 
+def linear_combine_encoded(
+    encoded_a: Any,
+    encoded_b: Any,
+    beta_a: float,
+    beta_b: float,
+) -> Any:
+    """
+    Linearly combines two Theta encoded representations: beta_a * z_a + beta_b * z_b.
+    Preserves container/dataclass/BaseOutput structure (including `.state_dict` on Theta's
+    EncodedWeightSpace, which subclasses dict/BaseOutput) for passing directly into `pipeline.decode(...)`.
+    """
+    _LATENT_KEYS = ("latents", "z", "mean", "mu", "tokens", "hidden_states")
+
+    if isinstance(encoded_a, torch.Tensor) and isinstance(encoded_b, torch.Tensor):
+        if encoded_a.is_floating_point() and encoded_a.shape == encoded_b.shape:
+            return beta_a * encoded_a + beta_b * encoded_b.to(encoded_a.device, encoded_a.dtype)
+        return encoded_a
+
+    # Check dataclass BEFORE dict because diffusers.utils.BaseOutput subclasses OrderedDict AND is a dataclass.
+    if dataclasses.is_dataclass(encoded_a) and type(encoded_a) is type(encoded_b):
+        updates = {}
+        for field in dataclasses.fields(encoded_a):
+            if field.name in _LATENT_KEYS:
+                va = getattr(encoded_a, field.name)
+                vb = getattr(encoded_b, field.name)
+                if va is not None and vb is not None:
+                    updates[field.name] = linear_combine_encoded(va, vb, beta_a, beta_b)
+        try:
+            return dataclasses.replace(encoded_a, **updates)
+        except Exception:
+            cloned = copy.deepcopy(encoded_a)
+            for k, v in updates.items():
+                setattr(cloned, k, v)
+                if isinstance(cloned, dict):
+                    cloned[k] = v
+            return cloned
+
+    if type(encoded_a) is dict and type(encoded_b) is dict:
+        return {
+            k: linear_combine_encoded(encoded_a[k], encoded_b[k], beta_a, beta_b)
+            if k in encoded_b
+            else encoded_a[k]
+            for k in encoded_a
+        }
+
+    # Custom dict subclass (e.g. non-dataclass BaseOutput / AttrDict): preserve type & attributes
+    if isinstance(encoded_a, dict) and type(encoded_a) is type(encoded_b):
+        cloned = copy.deepcopy(encoded_a)
+        for attr in _LATENT_KEYS:
+            if attr in encoded_a and attr in encoded_b and encoded_a[attr] is not None and encoded_b[attr] is not None:
+                cloned[attr] = linear_combine_encoded(encoded_a[attr], encoded_b[attr], beta_a, beta_b)
+            elif hasattr(encoded_a, attr) and hasattr(encoded_b, attr):
+                va = getattr(encoded_a, attr)
+                vb = getattr(encoded_b, attr)
+                if va is not None and vb is not None:
+                    setattr(cloned, attr, linear_combine_encoded(va, vb, beta_a, beta_b))
+        return cloned
+
+    if isinstance(encoded_a, list) and isinstance(encoded_b, list):
+        return [linear_combine_encoded(x, y, beta_a, beta_b) for x, y in zip(encoded_a, encoded_b)]
+    if isinstance(encoded_a, tuple) and isinstance(encoded_b, tuple):
+        return tuple(linear_combine_encoded(x, y, beta_a, beta_b) for x, y in zip(encoded_a, encoded_b))
+
+    cloned = copy.deepcopy(encoded_a)
+    for attr in _LATENT_KEYS:
+        if hasattr(encoded_a, attr) and hasattr(encoded_b, attr):
+            va = getattr(encoded_a, attr)
+            vb = getattr(encoded_b, attr)
+            if va is not None and vb is not None:
+                setattr(cloned, attr, linear_combine_encoded(va, vb, beta_a, beta_b))
+    return cloned
+
+
 def interpolate_encoded(encoded_a: Any, encoded_b: Any, lam: float) -> Any:
     """
     Linearly interpolates two Theta encoded representations: (1 - lam) * a + lam * b.
     Preserves container/dataclass structure for passing directly into `pipeline.decode(...)`.
     """
-    if isinstance(encoded_a, torch.Tensor) and isinstance(encoded_b, torch.Tensor):
-        if encoded_a.is_floating_point() and encoded_a.shape == encoded_b.shape:
-            return (1.0 - lam) * encoded_a + lam * encoded_b.to(encoded_a.device, encoded_a.dtype)
-        return encoded_a
-    if isinstance(encoded_a, dict) and isinstance(encoded_b, dict):
-        return {
-            k: interpolate_encoded(encoded_a[k], encoded_b[k], lam) if k in encoded_b else encoded_a[k]
-            for k in encoded_a
-        }
-    if isinstance(encoded_a, list) and isinstance(encoded_b, list):
-        return [interpolate_encoded(x, y, lam) for x, y in zip(encoded_a, encoded_b)]
-    if isinstance(encoded_a, tuple) and isinstance(encoded_b, tuple):
-        return tuple(interpolate_encoded(x, y, lam) for x, y in zip(encoded_a, encoded_b))
-    if dataclasses.is_dataclass(encoded_a) and type(encoded_a) is type(encoded_b):
-        updates = {}
-        for field in dataclasses.fields(encoded_a):
-            va = getattr(encoded_a, field.name)
-            vb = getattr(encoded_b, field.name)
-            if field.name in ("latents", "z", "mean", "mu", "tokens", "hidden_states") or isinstance(
-                va, torch.Tensor
-            ):
-                updates[field.name] = interpolate_encoded(va, vb, lam)
-            else:
-                updates[field.name] = va
-        return dataclasses.replace(encoded_a, **updates)
-    # Generic object fallback: clone and interpolate common latent attributes
-    cloned = copy.deepcopy(encoded_a)
+    return linear_combine_encoded(encoded_a, encoded_b, 1.0 - lam, lam)
+
+
+def _extract_raw_latent_chunks(obj: Any) -> List[torch.Tensor]:
+    """Extracts floating-point latent tensors keeping their native shapes (e.g. [tokens, 128])."""
+    if isinstance(obj, torch.Tensor):
+        return [obj.detach().float().cpu()] if obj.is_floating_point() else []
     for attr in ("latents", "z", "mean", "mu", "tokens", "hidden_states"):
-        if hasattr(encoded_a, attr) and hasattr(encoded_b, attr):
-            va = getattr(encoded_a, attr)
-            vb = getattr(encoded_b, attr)
-            if va is not None and vb is not None:
-                setattr(cloned, attr, interpolate_encoded(va, vb, lam))
-    return cloned
+        if hasattr(obj, attr):
+            val = getattr(obj, attr)
+            if val is not None:
+                found = _extract_raw_latent_chunks(val)
+                if found:
+                    return found
+    if isinstance(obj, dict):
+        out: List[torch.Tensor] = []
+        for k in sorted(obj.keys(), key=str):
+            out.extend(_extract_raw_latent_chunks(obj[k]))
+        return out
+    if isinstance(obj, (list, tuple)):
+        out = []
+        for item in obj:
+            out.extend(_extract_raw_latent_chunks(item))
+        return out
+    return []
+
+
+def mean_pool_latent_128d(encoded: Any) -> Optional[torch.Tensor]:
+    """
+    Pools token-level Theta latents [n_tokens, d_lat] across all windows into a single
+    model-level vector [d_lat] (128-d for Theta-3B/1B). Returns None if shapes are heterogeneous.
+    """
+    chunks = _extract_raw_latent_chunks(encoded)
+    if not chunks:
+        return None
+    last_dims = {c.shape[-1] for c in chunks if c.ndim >= 2}
+    if len(last_dims) == 1:
+        d_lat = next(iter(last_dims))
+        rows = [c.reshape(-1, d_lat) for c in chunks if c.ndim >= 2]
+        return torch.cat(rows, dim=0).mean(dim=0)
+    return None
 
 
 def compute_state_dict_metrics(
@@ -213,8 +447,8 @@ def compute_state_dict_metrics(
     }
 
 
-def compute_latent_distance(enc_a: Any, enc_b: Any) -> Dict[str, float]:
-    """Measures L2 distance, normalized L2, and cosine similarity in Theta's latent space."""
+def compute_latent_distance(enc_a: Any, enc_b: Any) -> Dict[str, Any]:
+    """Measures token-level and 128-d mean-pooled L2 distance & cosine similarity in Theta's latent space."""
     za = flatten_encoded_latent(enc_a)
     zb = flatten_encoded_latent(enc_b)
     n = min(za.numel(), zb.numel())
@@ -224,11 +458,288 @@ def compute_latent_distance(enc_a: Any, enc_b: Any) -> Dict[str, float]:
     norm_a = float(za.norm(p=2).item())
     norm_b = float(zb.norm(p=2).item())
     cos = float(torch.nn.functional.cosine_similarity(za.unsqueeze(0), zb.unsqueeze(0)).item())
-    return {
+
+    out: Dict[str, Any] = {
         "latent_dim": int(n),
         "latent_l2": round(l2, 6),
         "latent_relative_l2": round(l2 / max(0.5 * (norm_a + norm_b), 1e-12), 6),
         "latent_cosine_sim": round(cos, 6),
+    }
+    pa = mean_pool_latent_128d(enc_a)
+    pb = mean_pool_latent_128d(enc_b)
+    if pa is not None and pb is not None and pa.shape == pb.shape:
+        p_diff = pa - pb
+        p_l2 = float(p_diff.norm(p=2).item())
+        p_cos = float(torch.nn.functional.cosine_similarity(pa.unsqueeze(0), pb.unsqueeze(0)).item())
+        out["pooled_latent_dim"] = int(pa.numel())
+        out["pooled_128d_l2"] = round(p_l2, 6)
+        out["pooled_128d_relative_l2"] = round(
+            p_l2 / max(0.5 * (float(pa.norm().item()) + float(pb.norm().item())), 1e-12), 6
+        )
+        out["pooled_128d_cosine_sim"] = round(p_cos, 6)
+    return out
+
+
+class SingleMatrixModule(nn.Module):
+    """Wraps a single 2D weight tensor (e.g. embed_tokens or lm_head slice) for Theta encoding."""
+
+    def __init__(self, weight: torch.Tensor, param_name: str = "weight"):
+        super().__init__()
+        self.param_name = param_name
+        self.register_parameter(param_name, nn.Parameter(weight.detach().float().cpu().clone()))
+
+    def get_matrix(self) -> torch.Tensor:
+        return getattr(self, self.param_name).detach().float().cpu()
+
+
+class RankKSVDCassetteModule(nn.Module):
+    """
+    Zero-padding Theta-optimal rank-K SVD skill cassette for AlphaEdit updates dW_l [d_out, d_in].
+    Stores left_t = (U_r * sqrt(S_r))^T [r, d_out] and right_t = sqrt(S_r) * V_r^T [r, d_in],
+    so every row has width d_out or d_in (exact multiple of Theta's 256-weight token width!)
+    and a full 4-layer rank-32 bank fits in just 2-3 Theta 524k-weight windows.
+    """
+
+    def __init__(self, factors_by_layer: Dict[int, Tuple[torch.Tensor, torch.Tensor]]):
+        super().__init__()
+        self.layer_indices = sorted(int(l) for l in factors_by_layer.keys())
+        self.layers = nn.ModuleDict()
+        for l in self.layer_indices:
+            left_t, right_t = factors_by_layer[l]
+            sub = nn.Module()
+            sub.register_parameter("left_t", nn.Parameter(left_t.detach().float().cpu().clone()))
+            sub.register_parameter("right_t", nn.Parameter(right_t.detach().float().cpu().clone()))
+            self.layers[f"layer_{l:02d}"] = sub
+
+
+class DenseDeltaBankModule(nn.Module):
+    """Wraps full dense AlphaEdit update matrices dW_l [d_out, d_in] across target layers."""
+
+    def __init__(self, deltas_by_layer: Dict[int, torch.Tensor]):
+        super().__init__()
+        self.layer_indices = sorted(int(l) for l in deltas_by_layer.keys())
+        self.layers = nn.ModuleDict()
+        for l in self.layer_indices:
+            sub = nn.Module()
+            sub.register_parameter(
+                "down_proj_delta",
+                nn.Parameter(deltas_by_layer[l].detach().float().cpu().clone()),
+            )
+            self.layers[f"layer_{l:02d}"] = sub
+
+
+def pack_deltas_to_svd_cassette(
+    deltas_by_layer: Dict[int, torch.Tensor],
+    rank: int = 32,
+) -> Tuple[RankKSVDCassetteModule, Dict[str, Any]]:
+    """
+    Factorizes each layer's dW [d_out, d_in] into rank-K SVD factors stored in Theta's
+    zero-padding row-major layout ([r, d_out] and [r, d_in]).
+    Returns (RankKSVDCassetteModule, truncation_stats).
+    """
+    factors: Dict[int, Tuple[torch.Tensor, torch.Tensor]] = {}
+    per_layer_stats: Dict[str, Dict[str, Any]] = {}
+    total_params = 0
+    total_tokens_est = 0
+    energy_vals: List[float] = []
+
+    for l in sorted(deltas_by_layer.keys()):
+        dw = deltas_by_layer[l].detach().float().cpu()
+        U, S, Vh = torch.linalg.svd(dw, full_matrices=False)
+        r = max(1, min(int(rank), int(S.numel())))
+        s_top = S[:r].clamp(min=0.0)
+        sq = torch.sqrt(s_top)
+        left_t = (U[:, :r] * sq.unsqueeze(0)).T.contiguous()       # [r, d_out]
+        right_t = (sq.unsqueeze(1) * Vh[:r, :]).contiguous()       # [r, d_in]
+        factors[int(l)] = (left_t, right_t)
+
+        tot_e = float(S.pow(2).sum().item())
+        kept_e = float(s_top.pow(2).sum().item())
+        e_frac = kept_e / max(tot_e, 1e-12)
+        energy_vals.append(e_frac)
+        n_p = int(left_t.numel() + right_t.numel())
+        total_params += n_p
+        tok_l = r * ((left_t.size(1) + 255) // 256 + (right_t.size(1) + 255) // 256)
+        total_tokens_est += tok_l
+        per_layer_stats[str(l)] = {
+            "orig_shape": list(dw.shape),
+            "rank": r,
+            "svd_energy_retention": round(e_frac, 6),
+            "left_t_rms": round(float(left_t.pow(2).mean().sqrt().item()), 6),
+            "right_t_rms": round(float(right_t.pow(2).mean().sqrt().item()), 6),
+            "theta_tokens": int(tok_l),
+        }
+
+    mod = RankKSVDCassetteModule(factors)
+    stats = {
+        "rank": int(rank),
+        "total_cassette_params": int(total_params),
+        "estimated_theta_tokens": int(total_tokens_est),
+        "estimated_theta_windows": round(total_tokens_est / 2048.0, 3),
+        "mean_svd_energy_retention": round(sum(energy_vals) / max(len(energy_vals), 1), 6),
+        "per_layer": per_layer_stats,
+    }
+    return mod, stats
+
+
+def unpack_svd_cassette_to_deltas(
+    state_dict: Dict[str, torch.Tensor],
+    layer_indices: List[int],
+) -> Dict[int, torch.Tensor]:
+    """Reconstructs dense dW_l = left_t^T @ right_t from a decoded RankKSVDCassetteModule state_dict."""
+    out: Dict[int, torch.Tensor] = {}
+    for l in layer_indices:
+        lk = f"layers.layer_{int(l):02d}.left_t"
+        rk = f"layers.layer_{int(l):02d}.right_t"
+        left_t = state_dict[lk].detach().float().cpu()
+        right_t = state_dict[rk].detach().float().cpu()
+        out[int(l)] = (left_t.T @ right_t).contiguous()
+    return out
+
+
+def unpack_dense_bank_to_deltas(
+    state_dict: Dict[str, torch.Tensor],
+    layer_indices: List[int],
+) -> Dict[int, torch.Tensor]:
+    """Extracts dense dW_l matrices from a decoded DenseDeltaBankModule state_dict."""
+    out: Dict[int, torch.Tensor] = {}
+    for l in layer_indices:
+        k = f"layers.layer_{int(l):02d}.down_proj_delta"
+        out[int(l)] = state_dict[k].detach().float().cpu().contiguous()
+    return out
+
+
+def compute_delta_bank_rms(deltas_by_layer: Dict[int, torch.Tensor]) -> float:
+    """Computes global RMS across all matrices in a layer-indexed delta bank."""
+    sq_sum = 0.0
+    n_el = 0
+    for t in deltas_by_layer.values():
+        tf = t.detach().float()
+        sq_sum += float(tf.pow(2).sum().item())
+        n_el += int(tf.numel())
+    return float((sq_sum / max(n_el, 1)) ** 0.5)
+
+
+def scale_delta_bank(
+    deltas_by_layer: Dict[int, torch.Tensor],
+    factor: float,
+) -> Dict[int, torch.Tensor]:
+    """Uniformly scales every delta matrix in a bank by a scalar `factor` (preserves linearity)."""
+    return {int(l): (t.detach().float().cpu() * float(factor)).contiguous() for l, t in deltas_by_layer.items()}
+
+
+class SharedBasisSVDCassetteModule(nn.Module):
+    """
+    Linear rank-K cassette on a fixed shared right-singular basis V_r [d_in, r].
+    Stores strictly the coefficient matrix coeff_t = (dW @ V_r)^T [r, d_out], so:
+      - Every row has width d_out (exact multiple of Theta's 256-weight token width, 0 padding!)
+      - Linear combination in Theta latent space D_theta(b1*z_Z + b2*z_K) reconstructs
+        (b1*dW_Z + b2*dW_K) linearly with ZERO bilinear SVD cross-terms.
+    """
+
+    def __init__(self, coeffs_by_layer: Dict[int, torch.Tensor]):
+        super().__init__()
+        self.layer_indices = sorted(int(l) for l in coeffs_by_layer.keys())
+        self.layers = nn.ModuleDict()
+        for l in self.layer_indices:
+            sub = nn.Module()
+            sub.register_parameter("coeff_t", nn.Parameter(coeffs_by_layer[l].detach().float().cpu().clone()))
+            self.layers[f"layer_{l:02d}"] = sub
+
+
+def pack_pair_to_shared_basis_svd_cassettes(
+    deltas_a: Dict[int, torch.Tensor],
+    deltas_b: Dict[int, torch.Tensor],
+    rank: int = 32,
+) -> Tuple[SharedBasisSVDCassetteModule, SharedBasisSVDCassetteModule, Dict[int, torch.Tensor], Dict[str, Any]]:
+    """
+    Builds a joint top-K right-singular basis V_r per layer from stacked [dW_A; dW_B],
+    and projects dW_A and dW_B into linear cassettes coeff_t_A [r, d_out] and coeff_t_B [r, d_out].
+    Reconstruct via: dW_hat = coeff_t^T @ V_r^T.
+    """
+    layers = sorted(set(deltas_a.keys()) & set(deltas_b.keys()))
+    coeffs_a: Dict[int, torch.Tensor] = {}
+    coeffs_b: Dict[int, torch.Tensor] = {}
+    basis_vt: Dict[int, torch.Tensor] = {}
+    ea_list: List[float] = []
+    eb_list: List[float] = []
+    for l in layers:
+        wa = deltas_a[l].detach().float().cpu()
+        wb = deltas_b[l].detach().float().cpu()
+        stacked = torch.cat([wa, wb], dim=0)  # [2*d_out, d_in]
+        _, _, Vh = torch.linalg.svd(stacked, full_matrices=False)
+        r = max(1, min(int(rank), int(Vh.size(0))))
+        Vr_t = Vh[:r, :].contiguous()  # [r, d_in]
+        ca_t = (wa @ Vr_t.T).T.contiguous()  # [r, d_out]
+        cb_t = (wb @ Vr_t.T).T.contiguous()  # [r, d_out]
+        coeffs_a[int(l)] = ca_t
+        coeffs_b[int(l)] = cb_t
+        basis_vt[int(l)] = Vr_t
+        ea_list.append(float((ca_t.T @ Vr_t).pow(2).sum().item() / max(wa.pow(2).sum().item(), 1e-12)))
+        eb_list.append(float((cb_t.T @ Vr_t).pow(2).sum().item() / max(wb.pow(2).sum().item(), 1e-12)))
+
+    stats = {
+        "rank": int(rank),
+        "mean_energy_retention_a": round(sum(ea_list) / max(len(ea_list), 1), 6),
+        "mean_energy_retention_b": round(sum(eb_list) / max(len(eb_list), 1), 6),
+    }
+    return SharedBasisSVDCassetteModule(coeffs_a), SharedBasisSVDCassetteModule(coeffs_b), basis_vt, stats
+
+
+def unpack_shared_basis_svd_to_deltas(
+    state_dict: Dict[str, torch.Tensor],
+    basis_vt: Dict[int, torch.Tensor],
+) -> Dict[int, torch.Tensor]:
+    """Reconstructs dense dW_l = coeff_t^T @ V_r^T from a decoded SharedBasisSVDCassetteModule."""
+    out: Dict[int, torch.Tensor] = {}
+    for l in sorted(basis_vt.keys()):
+        k = f"layers.layer_{int(l):02d}.coeff_t"
+        coeff_t = state_dict[k].detach().float().cpu()
+        out[int(l)] = (coeff_t.T @ basis_vt[l].detach().float().cpu()).contiguous()
+    return out
+
+
+def evaluate_t2_theta_kill_gate(
+    base_acc: float,
+    unencoded_alphaedit_acc: float,
+    roundtrip_acc: float,
+    direct_sum_mean_dual_acc: float,
+    direct_sum_delta_ppl_pct: float,
+    best_latent_comp_mean_dual_acc: float,
+    best_latent_comp_delta_ppl_pct: float,
+) -> Dict[str, Any]:
+    """
+    Rigorous Experiment T2 Kill-Gate:
+      1) Roundtrip survival: roundtrip gain >= 50% of unencoded AlphaEdit gain.
+      2) Latent composition Pareto check: best Theta latent composition D_theta(b1*z_Z + b2*z_K)
+         matches or beats direct weight-space addition (within -1.5 pp accuracy tolerance or strictly
+         better accuracy at equal/lower delta-PPL).
+    """
+    unenc_gain = max(unencoded_alphaedit_acc - base_acc, 1e-8)
+    rt_gain = roundtrip_acc - base_acc
+    rt_retention = rt_gain / unenc_gain
+    roundtrip_pass = bool(rt_retention >= 0.50)
+
+    acc_diff = best_latent_comp_mean_dual_acc - direct_sum_mean_dual_acc
+    ppl_diff = best_latent_comp_delta_ppl_pct - direct_sum_delta_ppl_pct
+    beats_or_matches_direct_sum = bool(
+        (acc_diff >= -0.015 and ppl_diff <= 2.0) or (acc_diff >= 0.02)
+    )
+
+    if roundtrip_pass and beats_or_matches_direct_sum:
+        status = "POSITIVE_SIGNAL_THETA_CRISPR_VALIDATED"
+    elif roundtrip_pass:
+        status = "PARTIAL_ROUNDTRIP_ONLY_COMPOSITION_FALSIFIED"
+    else:
+        status = "HARD_KILL_THETA_ROUNDTRIP_COLLAPSE"
+
+    return {
+        "status": status,
+        "roundtrip_gain_retention": round(float(rt_retention), 4),
+        "roundtrip_pass_ge_50pct": roundtrip_pass,
+        "latent_vs_direct_sum_acc_diff_pp": round(acc_diff * 100.0, 2),
+        "latent_vs_direct_sum_ppl_diff_pct": round(ppl_diff, 2),
+        "latent_matches_or_beats_direct_sum": beats_or_matches_direct_sum,
     }
 
 
