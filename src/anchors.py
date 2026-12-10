@@ -1,37 +1,133 @@
 from __future__ import annotations
 
+import re
 from typing import Dict, List, Tuple
+
 import torch
 from datasets import load_dataset
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
+
+from src.canonicalize import get_num_layers, get_transformer_blocks, is_hf_olmo
+
+
+def _extract_complete_sentence_snippet(ctx: str, min_chars: int = 70, max_chars: int = 260) -> str | None:
+    """
+    Extract 1-2 complete sentences ending strictly in a period (`.`), avoiding mid-word
+    or mid-sentence truncation so different tokenizers (BPE vs SentencePiece) always
+    pool the final token over the exact same semantic boundary.
+    """
+    text = " ".join(ctx.strip().split())
+    # Split on sentence-ending period followed by space + uppercase/digit or end-of-string
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])", text)
+    acc = ""
+    for sent in sentences:
+        sent = sent.strip()
+        if not sent:
+            continue
+        candidate = f"{acc} {sent}".strip() if acc else sent
+        if len(candidate) <= max_chars:
+            acc = candidate
+            if len(acc) >= min_chars and acc.endswith("."):
+                return acc
+        else:
+            break
+    if len(acc) >= min_chars and acc.endswith("."):
+        return acc
+    return None
+
+
+_CONTENT_STOPWORDS = frozenset(
+    {
+        "the", "and", "for", "that", "with", "from", "this", "were", "was", "are",
+        "has", "had", "have", "his", "her", "its", "but", "not", "which", "into",
+        "onto", "upon", "over", "also", "been", "they", "their", "them", "there",
+        "these", "those", "will", "would", "could", "should", "about", "after",
+        "before", "where", "when", "what", "who", "whom", "whose", "than", "then",
+        "such", "more", "most", "some", "many", "very", "only", "just", "other",
+        "being", "under", "between", "through", "during", "while", "because",
+    }
+)
+
+
+def _extract_content_word_prefix(
+    ctx: str,
+    target_chars: int,
+    min_chars: int = 50,
+    max_chars: int = 220,
+) -> str | None:
+    """
+    Extract a complete-word prefix ending strictly on an alphabetic content word
+    (never ending on punctuation such as `. , ; : ? ! " '` and never truncating
+    mid-word). This avoids both cross-tokenizer mid-word splits and punctuation-sink
+    collapse on `.` tokens in cross-family alignment.
+    """
+    text = " ".join(ctx.strip().split())
+    words = text.split(" ")
+    if len(words) < 8:
+        return None
+
+    acc = ""
+    candidates: List[str] = []
+    for w in words:
+        cand = f"{acc} {w}" if acc else w
+        if len(cand) > max_chars:
+            break
+        acc = cand
+        if len(acc) >= min_chars and re.fullmatch(r"[A-Za-z]{3,}", w):
+            if w.lower() not in _CONTENT_STOPWORDS:
+                candidates.append(acc)
+
+    if not candidates:
+        return None
+    # Pick the candidate closest to target_chars so anchor lengths and final words stay diverse
+    return min(candidates, key=lambda s: abs(len(s) - target_chars))
 
 
 def load_anchor_prompts(
     n_train: int = 600,
     n_val: int = 200,
     seed: int = 42,
+    anchor_style: str = "complete_sentence",
 ) -> Tuple[List[str], List[str]]:
     """
-    Loads diverse neutral prose snippets from SQuAD contexts (matching Plato's Key setup).
+    Loads diverse neutral prose anchors from SQuAD contexts.
+    anchor_style:
+      - 'complete_sentence': 1-2 complete sentences ending in '.'
+      - 'content_prefix': complete-word prefix ending strictly on an alphabetic content word
+        (excludes trailing punctuation to avoid cross-family '.' attention-sink collapse).
     Returns disjoint train (n_train) and held-out val (n_val) lists of prompt strings.
     """
+    import random
+
+    if anchor_style not in ("complete_sentence", "content_prefix"):
+        raise ValueError(f"Unsupported anchor_style={anchor_style!r}")
+
+    rng = random.Random(seed)
     ds = load_dataset("rajpurkar/squad", split="train").shuffle(seed=seed)
     seen: set[str] = set()
     prompts: List[str] = []
     for row in ds:
-        ctx = row["context"].strip()
-        # Take first 1-2 sentences (80-240 chars) for clean semantic last-token pooling
-        snippet = ctx[:240].rsplit(" ", 1)[0].strip()
-        if len(snippet) >= 80 and snippet not in seen:
+        if anchor_style == "content_prefix":
+            target_len = rng.randint(65, 205)
+            snippet = _extract_content_word_prefix(row["context"], target_chars=target_len)
+        else:
+            snippet = _extract_complete_sentence_snippet(row["context"])
+        if snippet is not None and snippet not in seen:
             seen.add(snippet)
             prompts.append(snippet)
         if len(prompts) >= n_train + n_val:
             break
     if len(prompts) < n_train + n_val:
         raise RuntimeError(
-            f"Requested {n_train + n_val} unique SQuAD anchor prompts, found only {len(prompts)}."
+            f"Requested {n_train + n_val} unique SQuAD ({anchor_style}) anchors, found only {len(prompts)}."
         )
     return prompts[:n_train], prompts[n_train : n_train + n_val]
+
+
+def _get_post_attn_norm_module(model: PreTrainedModel, block: torch.nn.Module) -> torch.nn.Module:
+    if is_hf_olmo(model):
+        return block.ff_norm
+    return block.post_attention_layernorm
 
 
 @torch.no_grad()
@@ -46,8 +142,9 @@ def harvest_residual_states(
     """
     Harvests last-non-pad-token activations across all layers.
     hook_point:
-      - 'post_attn_norm': exact input to layer.mlp (recommended for Gate 4 MLP plasmids)
+      - 'post_attn_norm': exact input to layer MLP (recommended for Gate 4 MLP transcoders)
       - 'layer_out': post-block residual stream (recommended for Gate 3 global drift)
+    Supports both standard HF Llama/Qwen and ai2-olmo (`hf_olmo`) models.
     Returns dict[layer_idx -> FloatTensor[N, d_model]] on CPU in float32.
     """
     if hook_point not in ("post_attn_norm", "layer_out"):
@@ -59,7 +156,8 @@ def harvest_residual_states(
     orig_padding_side = tokenizer.padding_side
     tokenizer.padding_side = "right"
 
-    n_layers = model.config.num_hidden_layers
+    n_layers = get_num_layers(model)
+    blocks = get_transformer_blocks(model)
     buckets: Dict[int, List[torch.Tensor]] = {l: [] for l in range(n_layers)}
     handles = []
     current_last_idx: torch.Tensor | None = None
@@ -75,8 +173,8 @@ def harvest_residual_states(
 
         return _hook
 
-    for l, layer in enumerate(model.model.layers):
-        target_mod = layer.post_attention_layernorm if hook_point == "post_attn_norm" else layer
+    for l, layer in enumerate(blocks):
+        target_mod = _get_post_attn_norm_module(model, layer) if hook_point == "post_attn_norm" else layer
         handles.append(target_mod.register_forward_hook(_make_hook(l)))
 
     try:
@@ -111,6 +209,7 @@ def harvest_dual_residual_states(
     """
     Captures BOTH 'layer_out' and 'post_attn_norm' last-token residual states in ONE
     forward pass (2x faster than calling harvest_residual_states twice).
+    Supports both standard HF Llama/Qwen and ai2-olmo (`hf_olmo`) models.
     """
     model.eval()
     if tokenizer.pad_token is None:
@@ -118,7 +217,8 @@ def harvest_dual_residual_states(
     orig_padding_side = tokenizer.padding_side
     tokenizer.padding_side = "right"
 
-    n_layers = model.config.num_hidden_layers
+    n_layers = get_num_layers(model)
+    blocks = get_transformer_blocks(model)
     buckets_out: Dict[int, List[torch.Tensor]] = {l: [] for l in range(n_layers)}
     buckets_mlp: Dict[int, List[torch.Tensor]] = {l: [] for l in range(n_layers)}
     handles = []
@@ -135,9 +235,9 @@ def harvest_dual_residual_states(
 
         return _hook
 
-    for l, layer in enumerate(model.model.layers):
+    for l, layer in enumerate(blocks):
         handles.append(layer.register_forward_hook(_make_hook(buckets_out, l)))
-        handles.append(layer.post_attention_layernorm.register_forward_hook(_make_hook(buckets_mlp, l)))
+        handles.append(_get_post_attn_norm_module(model, layer).register_forward_hook(_make_hook(buckets_mlp, l)))
 
     try:
         for i in range(0, len(prompts), batch_size):

@@ -1,0 +1,24 @@
+{
+  "model_a": "allenai/DataDecide-dclm-baseline-1B",
+  "revision": "step69369-seed-default",
+  "task": "procedural",
+  "norm_type": "rmsnorm",
+  "target_layers": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "rank": 16,
+  "epochs": 6,
+  "lr": 0.0003,
+  "seed": 42,
+  "base_test_accuracy": 0.25,
+  "lora_test_accuracy": 0.9609,
+  "start_loss": 5.6733,
+  "final_loss": 0.0
+}

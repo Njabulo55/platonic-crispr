@@ -1,12 +1,109 @@
 from __future__ import annotations
 
+from typing import Optional
+
 import torch
 import torch.nn as nn
-from transformers import PreTrainedModel
+from transformers import AutoModelForCausalLM, PreTrainedModel
+
+
+def is_hf_olmo(model: PreTrainedModel) -> bool:
+    """Detect ai2-olmo `hf_olmo.OLMoForCausalLM` wrapper structure."""
+    return (
+        hasattr(model, "model")
+        and hasattr(model.model, "transformer")
+        and hasattr(model.model.transformer, "blocks")
+    )
+
+
+def get_hidden_size(model: PreTrainedModel) -> int:
+    cfg = model.config
+    if hasattr(cfg, "hidden_size") and cfg.hidden_size is not None:
+        return int(cfg.hidden_size)
+    if hasattr(cfg, "d_model") and cfg.d_model is not None:
+        return int(cfg.d_model)
+    raise AttributeError(f"Cannot resolve hidden size from config {type(cfg).__name__}")
+
+
+def get_num_layers(model: PreTrainedModel) -> int:
+    cfg = model.config
+    if hasattr(cfg, "num_hidden_layers") and cfg.num_hidden_layers is not None:
+        return int(cfg.num_hidden_layers)
+    if hasattr(cfg, "n_layers") and cfg.n_layers is not None:
+        return int(cfg.n_layers)
+    return len(get_transformer_blocks(model))
+
+
+def get_transformer_blocks(model: PreTrainedModel) -> nn.ModuleList:
+    if is_hf_olmo(model):
+        return model.model.transformer.blocks
+    return model.model.layers
+
+
+def detect_norm_type(model: PreTrainedModel) -> str:
+    """
+    Auto-detect whether the checkpoint uses affine RMSNorm ('rmsnorm') or
+    non-parametric LayerNorm ('layernorm').
+    """
+    cfg = model.config
+    ln_type = getattr(cfg, "layer_norm_type", None)
+    if ln_type is not None:
+        ln_str = str(ln_type).lower()
+        if "rms" in ln_str:
+            return "rmsnorm"
+        return "layernorm"
+    return "rmsnorm"
+
+
+def load_causal_lm(
+    model_name_or_path: str,
+    dtype: torch.dtype,
+    revision: Optional[str] = None,
+) -> PreTrainedModel:
+    """
+    Unified HuggingFace causal LM loader supporting both standard Transformers models
+    (Llama/Qwen/SmolLM2/TinyLlama) and ai2-olmo (`hf_olmo` / DataDecide-1B) checkpoints.
+    """
+    try:
+        import hf_olmo  # noqa: F401  # Registers `hf_olmo` in AutoModelForCausalLM
+        from hf_olmo import OLMoForCausalLM
+
+        # Transformers v5 compatibility: OLMoForCausalLM does not call post_init()
+        # and defines a 0-arg no-op tie_weights(self), whereas v5 expects
+        # all_tied_weights_keys (dict) and tie_weights(self, *args, **kwargs).
+        if not hasattr(OLMoForCausalLM, "all_tied_weights_keys"):
+            OLMoForCausalLM.all_tied_weights_keys = {}
+        OLMoForCausalLM.tie_weights = lambda self, *args, **kwargs: None
+    except ImportError:
+        pass
+
+    kwargs = {}
+    if revision is not None:
+        kwargs["revision"] = revision
+
+    # Check if this is an hf_olmo model so we avoid flash_attention_2 on Turing T4 GPUs
+    is_olmo_hint = "datadecide" in model_name_or_path.lower() or "olmo" in model_name_or_path.lower()
+    if is_olmo_hint:
+        kwargs["attn_implementation"] = "sdpa"
+
+    try:
+        return AutoModelForCausalLM.from_pretrained(model_name_or_path, dtype=dtype, **kwargs)
+    except TypeError:
+        return AutoModelForCausalLM.from_pretrained(model_name_or_path, torch_dtype=dtype, **kwargs)
 
 
 def untie_lm_head(model: PreTrainedModel) -> None:
     """Break weight tying between embed_tokens and lm_head before folding final RMSNorm."""
+    if is_hf_olmo(model):
+        tr = model.model.transformer
+        wte = tr.wte
+        ff_out = getattr(tr, "ff_out", None)
+        if ff_out is not None and ff_out.weight.data_ptr() == wte.weight.data_ptr():
+            ff_out.weight = nn.Parameter(ff_out.weight.detach().clone())
+            if hasattr(model.config, "weight_tying"):
+                model.config.weight_tying = False
+        return
+
     out_emb = model.get_output_embeddings()
     in_emb = model.get_input_embeddings()
     if out_emb is None or in_emb is None:
@@ -23,8 +120,9 @@ def untie_lm_head(model: PreTrainedModel) -> None:
 @torch.no_grad()
 def fold_rmsnorm_gains(model: PreTrainedModel) -> None:
     """
-    In-place exact absorption of LlamaRMSNorm gamma weights into subsequent linear layers.
-    Assumes standard pre-RMSNorm LlamaForCausalLM / Qwen2ForCausalLM architecture.
+    In-place exact absorption of RMSNorm gamma weights into subsequent linear layers.
+    Supports both standard pre-RMSNorm Llama/Qwen architectures and ai2-olmo (`hf_olmo`)
+    checkpoints with `layer_norm_type="rms", layer_norm_with_affine=True`.
     Performs all scaling in float64 before casting back to original weight dtype.
     """
     untie_lm_head(model)
@@ -34,6 +132,25 @@ def fold_rmsnorm_gains(model: PreTrainedModel) -> None:
         w = linear.weight.data.to(torch.float64)
         g = gamma.detach().to(device=w.device, dtype=torch.float64)
         linear.weight.data.copy_((w * g.unsqueeze(0)).to(orig_dtype))
+
+    if is_hf_olmo(model):
+        tr = model.model.transformer
+        for block in tr.blocks:
+            if getattr(block.attn_norm, "weight", None) is not None:
+                gamma_in = block.attn_norm.weight.detach().clone()
+                _absorb_columns(block.att_proj, gamma_in)
+                block.attn_norm.weight.data.fill_(1.0)
+
+            if getattr(block.ff_norm, "weight", None) is not None:
+                gamma_ff = block.ff_norm.weight.detach().clone()
+                _absorb_columns(block.ff_proj, gamma_ff)
+                block.ff_norm.weight.data.fill_(1.0)
+
+        if getattr(tr.ln_f, "weight", None) is not None and getattr(tr, "ff_out", None) is not None:
+            gamma_f = tr.ln_f.weight.detach().clone()
+            _absorb_columns(tr.ff_out, gamma_f)
+            tr.ln_f.weight.data.fill_(1.0)
+        return
 
     for layer in model.model.layers:
         # 1. input_layernorm -> q_proj, k_proj, v_proj
@@ -58,26 +175,18 @@ def fold_rmsnorm_gains(model: PreTrainedModel) -> None:
 def apply_global_rotation(model: PreTrainedModel, R: torch.Tensor) -> None:
     """
     Applies global orthogonal gauge transformation x_tilde = R @ x (row: X_tilde = X @ R.T).
-    Requires fold_rmsnorm_gains(model) to have been run first for pre-RMSNorm models.
-    For non-parametric LayerNorm models (e.g., OLMo-1 / DataDecide), R must additionally
-    satisfy R @ 1 = 1 (mean-preserving orthogonal matrix).
+    Requires fold_rmsnorm_gains(model) to have been run first for affine RMSNorm models.
+    For non-parametric LayerNorm models, R must additionally satisfy R @ 1 = 1
+    (mean-preserving orthogonal matrix).
+    Supports both standard HF Llama/Qwen models and ai2-olmo (`hf_olmo`) models.
     R: [d_model, d_model] orthogonal matrix.
     """
-    d = model.config.hidden_size
+    d = get_hidden_size(model)
     assert R.shape == (d, d), f"Expected {(d, d)}, got {R.shape}"
     R64 = R.detach().to(dtype=torch.float64)
     eye = torch.eye(d, dtype=torch.float64, device=R64.device)
     ortho_err = torch.max(torch.abs(R64.T @ R64 - eye)).item()
     assert ortho_err < 1e-4, f"Matrix R is not orthogonal! max_err={ortho_err:.2e}"
-
-    # Ensure lm_head and embed_tokens are untied if needed (both transform by right-multiplying R.T,
-    # so technically tied weights transform identically—avoid double-rotating if still tied!)
-    is_tied = (
-        model.get_output_embeddings() is not None
-        and model.get_input_embeddings() is not None
-        and model.get_output_embeddings().weight.data_ptr()
-        == model.get_input_embeddings().weight.data_ptr()
-    )
 
     def _rot_in(weight: torch.Tensor) -> None:
         orig_dtype = weight.dtype
@@ -91,7 +200,29 @@ def apply_global_rotation(model: PreTrainedModel, R: torch.Tensor) -> None:
         if linear.bias is not None:
             linear.bias.data.copy_((R_dev @ linear.bias.data.to(torch.float64)).to(orig_dtype))
 
-    # Embeddings: E_tilde = E @ R.T
+    if is_hf_olmo(model):
+        tr = model.model.transformer
+        ff_out = getattr(tr, "ff_out", None)
+        is_tied = ff_out is not None and ff_out.weight.data_ptr() == tr.wte.weight.data_ptr()
+
+        _rot_in(tr.wte.weight)
+        for block in tr.blocks:
+            _rot_in(block.att_proj.weight)
+            _rot_out(block.attn_out)
+            _rot_in(block.ff_proj.weight)
+            _rot_out(block.ff_out)
+        if ff_out is not None and not is_tied:
+            _rot_in(ff_out.weight)
+        return
+
+    # Standard Llama / Qwen architecture
+    is_tied = (
+        model.get_output_embeddings() is not None
+        and model.get_input_embeddings() is not None
+        and model.get_output_embeddings().weight.data_ptr()
+        == model.get_input_embeddings().weight.data_ptr()
+    )
+
     _rot_in(model.model.embed_tokens.weight)
 
     for layer in model.model.layers:
@@ -126,7 +257,7 @@ def random_orthogonal_matrix(
 def center_projection_matrix(d: int, device: str = "cpu", dtype: torch.dtype = torch.float64) -> torch.Tensor:
     """
     Mean-centering projector H = I - (1/d) 1 1^T used for non-parametric LayerNorm models
-    (such as DataDecide / OLMo-1).
+    (such as OLMo-1).
     """
     eye = torch.eye(d, device=device, dtype=dtype)
     ones = torch.ones((d, d), device=device, dtype=dtype) / float(d)
@@ -141,22 +272,25 @@ def helmert_orthonormal_basis(d: int, device: str = "cpu") -> torch.Tensor:
     """
     e1 = torch.ones((d, 1), dtype=torch.float64, device=device) / (d**0.5)
     eye = torch.eye(d, dtype=torch.float64, device=device)
-    # Complete e1 to an orthonormal basis via QR
     M = torch.cat([e1, eye[:, 1:]], dim=1)
     Q, _ = torch.linalg.qr(M)
-    # Ensure column 0 aligns with e1 (up to sign) and columns 1..d-1 span 1^perp
     return Q[:, 1:]
 
 
-def random_mean_preserving_orthogonal_matrix(d: int, seed: int = 0, device: str = "cpu") -> torch.Tensor:
+def random_mean_preserving_orthogonal_matrix(
+    d: int,
+    seed: int = 0,
+    device: str = "cpu",
+    dtype: torch.dtype = torch.float32,
+) -> torch.Tensor:
     """
     Random orthogonal matrix R in O(d) satisfying R @ 1 = 1 (hence commuting with LayerNorm).
     """
     B = helmert_orthonormal_basis(d, device="cpu")  # [d, d-1]
-    Q_sub = random_orthogonal_matrix(d - 1, seed=seed, device="cpu").to(torch.float64)
+    Q_sub = random_orthogonal_matrix(d - 1, seed=seed, device="cpu", dtype=torch.float64)
     ones = torch.ones((d, d), dtype=torch.float64) / float(d)
     R = ones + B @ Q_sub @ B.T
-    return R.to(device=device, dtype=torch.float32)
+    return R.to(device=device, dtype=dtype)
 
 
 @torch.no_grad()
@@ -165,14 +299,21 @@ def verify_functional_invariance(
     model_after: PreTrainedModel,
     input_ids: torch.Tensor,
     max_tol: float = 1e-3,
+    attention_mask: Optional[torch.Tensor] = None,
 ) -> float:
     """Assert logits remain invariant after folding/rotation. Run in FP32 for strict check."""
     model_before.eval()
     model_after.eval()
     ids_before = input_ids.to(model_before.device)
     ids_after = input_ids.to(model_after.device)
-    logits_before = model_before(input_ids=ids_before, use_cache=False).logits.float().cpu()
-    logits_after = model_after(input_ids=ids_after, use_cache=False).logits.float().cpu()
-    max_diff = (logits_before - logits_after).abs().max().item()
+    kw_b = {"attention_mask": attention_mask.to(model_before.device)} if attention_mask is not None else {}
+    kw_a = {"attention_mask": attention_mask.to(model_after.device)} if attention_mask is not None else {}
+    logits_before = model_before(input_ids=ids_before, use_cache=False, **kw_b).logits.float().cpu()
+    logits_after = model_after(input_ids=ids_after, use_cache=False, **kw_a).logits.float().cpu()
+    if attention_mask is not None:
+        mask = attention_mask.bool().cpu()
+        max_diff = (logits_before[mask] - logits_after[mask]).abs().max().item()
+    else:
+        max_diff = (logits_before - logits_after).abs().max().item()
     assert max_diff < max_tol, f"Invariance FAILED: max logit diff = {max_diff:.4e} (tol={max_tol})"
     return max_diff

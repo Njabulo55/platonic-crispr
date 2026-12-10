@@ -1,0 +1,76 @@
+{
+  "model_a": "allenai/DataDecide-dclm-baseline-1B",
+  "revision": "step69369-seed-default",
+  "lora_dir": "artifacts/donor_lora_t1a_l6_13",
+  "task": "procedural",
+  "norm_type": "rmsnorm",
+  "target_layers": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "d_model": 2048,
+  "d_latent": 1024,
+  "topk": 32,
+  "steps": 1200,
+  "n_neutral_prompts": 300,
+  "donor_base_test_accuracy": 0.25,
+  "donor_lora_test_accuracy": 0.9609,
+  "donor_self_graft_control": {
+    "accuracy": 0.9609,
+    "recovery_ratio": 1.0001,
+    "passed_90pct_control": true,
+    "base_ppl": 20.2847,
+    "self_graft_ppl": 20.3604,
+    "delta_ppl_pct": 0.37,
+    "mean_rel_delta_task": 0.38123,
+    "mean_rel_delta_ppl": 0.01324
+  },
+  "train_stats": {
+    "6": {
+      "n_tokens": 14044,
+      "final_mse": 0.003261,
+      "delta_r2": 0.9782
+    },
+    "7": {
+      "n_tokens": 14044,
+      "final_mse": 0.00231,
+      "delta_r2": 0.981
+    },
+    "8": {
+      "n_tokens": 14044,
+      "final_mse": 0.00347,
+      "delta_r2": 0.9908
+    },
+    "9": {
+      "n_tokens": 14044,
+      "final_mse": 0.00455,
+      "delta_r2": 0.991
+    },
+    "10": {
+      "n_tokens": 14044,
+      "final_mse": 0.00207,
+      "delta_r2": 0.9769
+    },
+    "11": {
+      "n_tokens": 14044,
+      "final_mse": 0.009944,
+      "delta_r2": 0.9789
+    },
+    "12": {
+      "n_tokens": 14044,
+      "final_mse": 0.031813,
+      "delta_r2": 0.978
+    },
+    "13": {
+      "n_tokens": 14044,
+      "final_mse": 0.106369,
+      "delta_r2": 0.981
+    }
+  }
+}

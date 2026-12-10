@@ -114,7 +114,7 @@ class TestSyntheticSkills(unittest.TestCase):
         self.assertEqual(tr1, tr2)
         self.assertEqual(te1, te2)
         self.assertEqual(len(tr1), 24 * 4 * 4)  # 384
-        self.assertEqual(len(te1), 8 * 4 * 2)   # 64
+        self.assertEqual(len(te1), 8 * 4 * 4)   # 128
 
         train_items = {r["item"] for r in tr1}
         test_items = {r["item"] for r in te1}
@@ -317,6 +317,36 @@ class TestKagglePackager(unittest.TestCase):
         for cell in nb["cells"]:
             self.assertIn("id", cell)
 
+        nb_ref = generate_kaggle_notebook(b64, tier="tier2_refinement", run_theta=False)
+        run_src = "".join(nb_ref["cells"][3]["source"])
+        self.assertIn("--anchor_style content_prefix", run_src)
+        self.assertIn("--layer_map_mode proportional_1to1", run_src)
+        self.assertIn("--preserve_pca_delta_norm", run_src)
+        self.assertIn("--use_mlp_median_rms_scale", run_src)
+
+    def test_content_word_prefix_excludes_punctuation_and_stopwords(self):
+        import re
+        # Pure-logic test of regex & stopword filtering without importing datasets/torch
+        sample = (
+            "Architecturally, the school has a Catholic character. Atop the Main Building's gold dome "
+            "is a golden statue of the Virgin Mary. Immediately in front of the Main Building and facing it, "
+            "is a copper statue of Christ with arms upraised with the legend Venite Ad Me Omnes."
+        )
+        words = " ".join(sample.strip().split()).split(" ")
+        acc = ""
+        cands = []
+        for w in words:
+            cand = f"{acc} {w}" if acc else w
+            if len(cand) > 220:
+                break
+            acc = cand
+            if len(acc) >= 50 and re.fullmatch(r"[A-Za-z]{3,}", w) and w.lower() not in {"the", "and", "with"}:
+                cands.append(acc)
+        self.assertTrue(len(cands) > 3)
+        for c in cands:
+            self.assertFalse(c.endswith((".", ",", ";", ":", "?", "!", '"', "'")))
+            self.assertRegex(c.split()[-1], r"^[A-Za-z]{3,}$")
+
 
 # Optional PyTorch test block (runs automatically whenever PyTorch is installed)
 try:
@@ -348,12 +378,90 @@ class TestPyTorchModules(unittest.TestCase):
         pmap = fit_origin_fixed_procrustes(X_A, X_B)
         self.assertLess(normalized_rotation_drift(R_true, pmap.R), 1e-5)
 
-        # Affine Procrustes recovery
+        # Affine Procrustes recovery + Frobenius spread-matching vs LS shrinkage check
         mu_B = torch.randn(d)
         X_B_aff = mu_B + 2.5 * ((X_A - X_A.mean(0)) @ R_true.T)
         amap = fit_affine_procrustes(X_A, X_B_aff)
         self.assertAlmostEqual(amap.s, 2.5, places=4)
         self.assertLess((amap.forward_A_to_B(X_A) - X_B_aff).abs().max().item(), 1e-4)
+
+        # Noisy cross-model pair: spread-matching preserves target norm ratio, LS shrinks s
+        X_B_noisy = 0.4 * (X_A @ R_true.T) + 0.9165 * torch.randn_like(X_A)
+        amap_spread = fit_affine_procrustes(X_A, X_B_noisy, scale_mode="spread")
+        amap_ls = fit_affine_procrustes(X_A, X_B_noisy, scale_mode="ls")
+        self.assertGreater(amap_spread.s, amap_ls.s * 1.4)
+
+        # Outer-gauge weight cosine & top-1 retrieval check (including pre-Block-0 R_emb held-out split)
+        from src.gate3_procrustes import evaluate_outer_gauge_weight_alignment
+        from src.gate4_plasmid import compute_delta_alignment_diagnostics
+
+        E_A = torch.randn(40, d)
+        W_A = torch.randn(40, d)
+        heldout_idx = torch.arange(20, 40)
+        og = evaluate_outer_gauge_weight_alignment(
+            E_A=E_A,
+            E_B=E_A @ R_true.T,
+            W_head_A=W_A,
+            W_head_B=W_A @ R_true.T,
+            R_first=R_true,
+            R_last=R_true,
+            R_global=R_true,
+            R_emb=R_true,
+            heldout_embed_indices=heldout_idx,
+            retrieval_sample=40,
+        )
+        self.assertGreater(og["embed_tokens"]["rotated_R_layer0"]["mean_row_cos"], 0.9999)
+        self.assertAlmostEqual(og["embed_tokens"]["rotated_R_layer0"]["top1_token_retrieval"], 1.0, places=4)
+        self.assertGreater(og["embed_tokens"]["rotated_R_embed_pre_block0_heldout"]["mean_row_cos"], 0.9999)
+        self.assertAlmostEqual(
+            og["embed_tokens"]["rotated_R_embed_pre_block0_heldout"]["top1_token_retrieval"], 1.0, places=4
+        )
+        self.assertEqual(og["embed_tokens"]["heldout_vocab_count"], 20)
+        self.assertGreater(og["lm_head"]["rotated_R_last_layer"]["mean_row_cos"], 0.9999)
+        self.assertAlmostEqual(og["lm_head"]["rotated_R_last_layer"]["top1_token_retrieval"], 1.0, places=4)
+
+        # Direct-Delta alignment diagnostics + transpose guard + late_stacked check
+        donor_ds = [{10: torch.randn(1, d)} for _ in range(8)]
+        host_ds = [{10: 1.5 * (row[10] @ R_true.T)} for row in donor_ds]
+        pm_exact = fit_origin_fixed_procrustes(X_A, X_B)
+        pm_exact.s = 1.5
+        dalign = compute_delta_alignment_diagnostics(
+            donor_deltas_per_prompt=donor_ds,
+            host_sup_deltas_per_prompt=host_ds,
+            layer_map={10: 10},
+            per_layer_affine_out={10: pm_exact},
+            global_map_out={10: pm_exact},
+            late_stacked_map_out={10: pm_exact},
+        )
+        self.assertGreater(dalign["mean_decision_local_affine_cos"], 0.9999)
+        self.assertGreater(dalign["mean_decision_late_stacked_cos"], 0.9999)
+        self.assertGreater(dalign["mean_all_local_affine_cos"], 0.9999)
+        self.assertLess(abs(dalign["mean_decision_transpose_check_cos"]), 0.5)
+
+        # Gate 3 late_stacked_map + save/load roundtrip
+        from src.gate3_procrustes import load_gate3_artifacts, run_gate3_diagnostics, save_gate3_artifacts
+
+        st4_a = {l: torch.randn(32, d) for l in range(4)}
+        st4_b = {l: 1.5 * (st4_a[l] @ R_true.T) + 0.2 for l in range(4)}
+        g3_diag = run_gate3_diagnostics(st4_a, st4_b, st4_a, st4_b, {0: 0, 1: 1, 2: 2, 3: 3}, pca_k=8)
+        self.assertEqual(g3_diag["late_layers_a"], [2, 3])
+        self.assertGreater(g3_diag["late_half_centered_late_stacked_cos"], 0.999)
+        with tempfile.TemporaryDirectory() as td:
+            save_gate3_artifacts(td, {0: 0, 1: 1, 2: 2, 3: 3}, torch.eye(4), g3_diag)
+            g3_loaded = load_gate3_artifacts(td)
+            self.assertIn("late_stacked_map", g3_loaded)
+            self.assertEqual(g3_loaded["late_layers_a"], [2, 3])
+
+        # AlphaEdit closed-form null-space update: exact orthogonality to neutral subspace
+        from src.gate4_plasmid import solve_alphaedit_nullspace_update
+
+        K0 = torch.randn(16, 32)
+        Ks = torch.randn(12, 32)
+        dVs = torch.randn(12, d)
+        dW, ae_stats = solve_alphaedit_nullspace_update(K0, Ks, dVs, null_energy=0.99, ridge_frac=0.01)
+        self.assertEqual(tuple(dW.shape), (d, 32))
+        self.assertLess(ae_stats["null_orthogonality_err"], 1e-4)
+        self.assertGreater(ae_stats["skill_fit_r2"], 0.80)
 
         # LayerNorm mean-preserving orthogonal matrix
         R_ln = random_mean_preserving_orthogonal_matrix(d, seed=3)
@@ -372,6 +480,26 @@ class TestPyTorchModules(unittest.TestCase):
             self.assertIn(6, loaded)
             self.assertEqual(loaded[6](X_A).abs().max().item(), 0.0)
 
+        # PCA subspace Procrustes + exact O(d) and R@1=1 orthogonal lifting
+        from src.gate3_procrustes import centered_cosine_sim, fit_pca_subspace_procrustes
+
+        U_sig, _ = torch.linalg.qr(torch.randn(d, 6))
+        X_low_A = torch.randn(128, 6) @ U_sig.T + 0.02 * torch.randn(128, d)
+        X_low_B = X_low_A @ R_true.T
+        pca_rms = fit_pca_subspace_procrustes(
+            X_low_A, X_low_B, k=8, norm_type="rmsnorm", lift_to_full_orthogonal=True
+        )
+        R_lift = pca_rms["full_ortho_map"].R
+        self.assertLess((R_lift.T @ R_lift - torch.eye(d)).abs().max().item(), 1e-4)
+        self.assertGreater(centered_cosine_sim(X_low_B, pca_rms["lowrank_map"].forward_A_to_B(X_low_A)), 0.99)
+
+        pca_ln = fit_pca_subspace_procrustes(
+            X_low_A, X_low_A @ R_ln.T, k=8, norm_type="layernorm", lift_to_full_orthogonal=True
+        )
+        R_lift_ln = pca_ln["full_ortho_map"].R
+        self.assertLess((R_lift_ln.T @ R_lift_ln - torch.eye(d)).abs().max().item(), 1e-4)
+        self.assertLess((R_lift_ln @ ones - ones).abs().max().item(), 1e-4)
+
         # Monotonic DTW layer matching covers 0..L_B-1 cleanly for cross-depth models
         st_a = {i: torch.randn(32, d) for i in range(6)}
         st_b = {j: st_a[min(j, 5)] @ R_true.T for j in range(4)}
@@ -381,12 +509,41 @@ class TestPyTorchModules(unittest.TestCase):
         self.assertEqual(set(lmap.values()), {0, 1, 2, 3})
         self.assertEqual(tuple(sim.shape), (6, 4))
 
+        # Proportional 1-to-1 layer map for 24L -> 22L (SmolLM2 -> TinyLlama)
+        from src.gate3_procrustes import ProcrustesMap, build_proportional_layer_map
+
+        pmap24_22 = build_proportional_layer_map(24, 22)
+        self.assertEqual([pmap24_22[l] for l in range(18, 22)], [16, 17, 18, 19])
+        self.assertEqual([pmap24_22[l] for l in range(20, 24)], [18, 19, 20, 21])
+
+        # Norm-preserving low-rank PCA delta transport keeps exact s * ||dy_A||_2 norm
+        low_pm = ProcrustesMap(
+            R=pca_rms["lowrank_map"].R,
+            s=1.75,
+            mu_A=torch.zeros(d),
+            mu_B=torch.zeros(d),
+            preserve_norm=True,
+        )
+        dy_in = torch.randn(10, d)
+        dy_out = low_pm.forward_delta_A_to_B(dy_in)
+        self.assertLess((dy_out.norm(dim=-1) - 1.75 * dy_in.norm(dim=-1)).abs().max().item(), 1e-4)
+
+        # Median-RMS scale_mode resists massive single-token outliers
+        X_A_out = torch.randn(64, d)
+        X_B_out = 1.2 * (X_A_out @ R_true.T)
+        X_B_out[0] *= 200.0  # Massive outlier sink token
+        s_spread = fit_affine_procrustes(X_A_out, X_B_out, scale_mode="spread").s
+        s_median = fit_affine_procrustes(X_A_out, X_B_out, scale_mode="median_rms").s
+        self.assertGreater(s_spread, 10.0)
+        self.assertAlmostEqual(s_median, 1.2, delta=0.15)
+
     def test_synthetic_llama_fold_rotate_graft_and_theta_bridge(self):
         import copy
         from types import SimpleNamespace
         from src.canonicalize import (
             apply_global_rotation,
             fold_rmsnorm_gains,
+            random_mean_preserving_orthogonal_matrix,
             random_orthogonal_matrix,
             verify_functional_invariance,
         )
@@ -465,6 +622,48 @@ class TestPyTorchModules(unittest.TestCase):
                 logits = self.lm_head(self.model.norm(x))
                 return SimpleNamespace(logits=logits)
 
+        class TinySwiGLU(nn.Module):
+            def forward(self, x):
+                g, u = x.chunk(2, dim=-1)
+                return torch.nn.functional.silu(g) * u
+
+        class TinyOLMoBlock(nn.Module):
+            def __init__(self, d: int):
+                super().__init__()
+                self.attn_norm = TinyRMSNorm(d)
+                self.att_proj = nn.Linear(d, d * 3, bias=False)
+                self.attn_out = nn.Linear(d, d, bias=False)
+                self.ff_norm = TinyRMSNorm(d)
+                self.ff_proj = nn.Linear(d, d * 4, bias=False)
+                self.act = TinySwiGLU()
+                self.ff_out = nn.Linear(d * 2, d, bias=False)
+
+            def forward(self, x):
+                q, k, v = self.att_proj(self.attn_norm(x)).chunk(3, dim=-1)
+                scores = (q @ k.transpose(-2, -1)) / (x.size(-1) ** 0.5)
+                x = x + self.attn_out(torch.softmax(scores, dim=-1) @ v)
+                x = x + self.ff_out(self.act(self.ff_proj(self.ff_norm(x))))
+                return x, None
+
+        class TinyHFOLMo(nn.Module):
+            def __init__(self, vocab: int = 32, d: int = 16, n_layers: int = 2):
+                super().__init__()
+                self.config = SimpleNamespace(d_model=d, n_layers=n_layers, layer_norm_type="rms", weight_tying=False)
+                self.model = nn.Module()
+                self.model.transformer = nn.Module()
+                self.model.transformer.wte = nn.Embedding(vocab, d)
+                self.model.transformer.blocks = nn.ModuleList([TinyOLMoBlock(d) for _ in range(n_layers)])
+                self.model.transformer.ln_f = TinyRMSNorm(d)
+                self.model.transformer.ff_out = nn.Linear(d, vocab, bias=False)
+                self.device = torch.device("cpu")
+
+            def forward(self, input_ids, use_cache=False):
+                x = self.model.transformer.wte(input_ids)
+                for blk in self.model.transformer.blocks:
+                    x, _ = blk(x)
+                logits = self.model.transformer.ff_out(self.model.transformer.ln_f(x))
+                return SimpleNamespace(logits=logits)
+
         torch.manual_seed(0)
         m_orig = TinyLlama()
         m_copy = copy.deepcopy(m_orig)
@@ -479,12 +678,34 @@ class TestPyTorchModules(unittest.TestCase):
         apply_global_rotation(m_rot, R)
         verify_functional_invariance(m_orig, m_rot, ids, max_tol=1e-5)
 
-        # ZeroShotPlasmidGraft attaches and cleans up hooks cleanly
+        # Synthetic hf_olmo (DataDecide architecture) exact fold + O(d) & R@1=1 invariance
+        olmo_orig = TinyHFOLMo()
+        olmo_fold = copy.deepcopy(olmo_orig)
+        fold_rmsnorm_gains(olmo_fold)
+        verify_functional_invariance(olmo_orig, olmo_fold, ids, max_tol=1e-5)
+        olmo_rot = copy.deepcopy(olmo_fold)
+        apply_global_rotation(olmo_rot, random_mean_preserving_orthogonal_matrix(16, seed=5, dtype=torch.float64))
+        verify_functional_invariance(olmo_orig, olmo_rot, ids, max_tol=1e-5)
+
+        # Verify hf_olmo LoRA config explicitly targets blocks.{l}.ff_proj/ff_out and never transformer.ff_out
+        from src.train_donor_lora import build_mlp_lora_config
+
+        olmo_lora_cfg = build_mlp_lora_config(olmo_fold, target_layers=[1], r=4)
+        self.assertIn("blocks.1.ff_proj", olmo_lora_cfg.target_modules)
+        self.assertIn("blocks.1.ff_out", olmo_lora_cfg.target_modules)
+        self.assertNotIn("ff_out", olmo_lora_cfg.target_modules)
+
+        # ZeroShotPlasmidGraft attaches and cleans up hooks cleanly on BOTH Llama & hf_olmo
         pl = TopKResidualPlasmid(16, 32, 4)
         pmap = ProcrustesMap(R=R, s=1.0, mu_A=torch.zeros(16), mu_B=torch.zeros(16))
         with ZeroShotPlasmidGraft(m_rot, {0: pl}, {0: 0}, {0: pmap}, alpha=1.0):
             _ = m_rot(ids)
         self.assertEqual(len(m_rot.model.layers[0].mlp._forward_hooks), 0)
+
+        with ZeroShotPlasmidGraft(olmo_rot, {0: pl}, {0: 0}, {0: pmap}, alpha=1.0):
+            _ = olmo_rot(ids)
+        self.assertEqual(len(olmo_rot.model.transformer.blocks[0].ff_proj._forward_hooks), 0)
+        self.assertEqual(len(olmo_rot.model.transformer.blocks[0].ff_out._forward_hooks), 0)
 
         # Mock Theta pipeline sanity check for Section 2.2 & Upgraded Gate 1
         class MockThetaPipeline:

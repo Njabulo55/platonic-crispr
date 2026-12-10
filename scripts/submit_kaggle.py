@@ -38,14 +38,111 @@ def generate_kaggle_notebook(bundle_b64: str, tier: str = "tier2", run_theta: bo
         cmd = "python3 -m scripts.run_tier0_control --model HuggingFaceTB/SmolLM2-1.7B --seed 42 --dtype float32 --full_gate4"
     elif tier == "tier1":
         cmd = (
-            "python3 -m scripts.run_gate3 --tier tier1_cleanroom --norm_type layernorm "
-            "--model_a allenai/DataDecide-dclm-baseline-1B --model_b allenai/DataDecide-c4-1B "
-            "--run_lmc --out_dir artifacts/gate3_tier1"
+            "python3 -m scripts.run_tier0_control "
+            "--model allenai/DataDecide-dclm-baseline-1B --revision step69369-seed-default "
+            "--norm_type auto --dtype float32 --n_train_anchors 200 --n_val_anchors 64 && "
+            "python3 -m scripts.run_gate3 --tier tier1a_same_corpus_seeds --norm_type auto "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision_a step69369-seed-default "
+            "--model_b allenai/DataDecide-dclm-baseline-1B --revision_b step69369-seed-large-aux-2 "
+            "--n_train_anchors 2500 --n_val_anchors 300 --batch_size 32 --pca_k 256 "
+            "--run_lmc --out_dir artifacts/gate3_tier1a_seeds && "
+            "python3 -m scripts.run_gate3 --tier tier1b_cross_corpus --norm_type auto "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision_a step69369-seed-default "
+            "--model_b allenai/DataDecide-c4-1B --revision_b step69369-seed-default "
+            "--n_train_anchors 2500 --n_val_anchors 300 --batch_size 32 --pca_k 256 "
+            "--run_lmc --out_dir artifacts/gate3_tier1b_cross_corpus"
+        )
+    elif tier == "tier1a_gate4":
+        cmd = (
+            "python3 -m scripts.run_gate3 --tier tier1a_same_corpus_seeds --norm_type auto "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision_a step69369-seed-default "
+            "--model_b allenai/DataDecide-dclm-baseline-1B --revision_b step69369-seed-large-aux-2 "
+            "--n_train_anchors 2500 --n_val_anchors 300 --batch_size 32 --pca_k 256 "
+            "--out_dir artifacts/gate3_tier1a_seeds && "
+            "python3 -m scripts.run_donor_lora "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision step69369-seed-default "
+            "--target_layers 6-13 --norm_type auto --epochs 6 --out_dir artifacts/donor_lora_t1a_l6_13 && "
+            "python3 -m scripts.run_train_plasmids "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision step69369-seed-default "
+            "--lora_dir artifacts/donor_lora_t1a_l6_13 --norm_type auto --steps 1200 "
+            "--out_dir artifacts/plasmids_t1a_l6_13 && "
+            "python3 -m scripts.run_gate4_eval --tier tier1a_l6_13 "
+            "--model_b allenai/DataDecide-dclm-baseline-1B --revision_b step69369-seed-large-aux-2 "
+            "--gate3_dir artifacts/gate3_tier1a_seeds --plasmid_dir artifacts/plasmids_t1a_l6_13 "
+            "--map_mode all --norm_type auto --layer_ablation --run_alphaedit "
+            "--run_fallback_distillation --fallback_steps 50 && "
+            "python3 -m scripts.run_donor_lora "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision step69369-seed-default "
+            "--target_layers 10-13 --norm_type auto --epochs 6 --out_dir artifacts/donor_lora_t1a_l10_13 && "
+            "python3 -m scripts.run_train_plasmids "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision step69369-seed-default "
+            "--lora_dir artifacts/donor_lora_t1a_l10_13 --norm_type auto --steps 1200 "
+            "--out_dir artifacts/plasmids_t1a_l10_13 && "
+            "python3 -m scripts.run_gate4_eval --tier tier1a_l10_13 "
+            "--model_b allenai/DataDecide-dclm-baseline-1B --revision_b step69369-seed-large-aux-2 "
+            "--gate3_dir artifacts/gate3_tier1a_seeds --plasmid_dir artifacts/plasmids_t1a_l10_13 "
+            "--map_mode all --norm_type auto --layer_ablation --run_alphaedit "
+            "--run_fallback_distillation --fallback_steps 50"
+        )
+    elif tier == "tier1a_direct_delta":
+        cmd = (
+            "python3 -m scripts.run_gate3 --tier tier1a_same_corpus_seeds --norm_type auto "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision_a step69369-seed-default "
+            "--model_b allenai/DataDecide-dclm-baseline-1B --revision_b step69369-seed-large-aux-2 "
+            "--n_train_anchors 2500 --n_val_anchors 300 --batch_size 32 --pca_k 256 "
+            "--out_dir artifacts/gate3_tier1a_seeds && "
+            "python3 -m scripts.run_direct_delta_isolation --tier tier1a_direct_delta "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision_a step69369-seed-default "
+            "--model_b allenai/DataDecide-dclm-baseline-1B --revision_b step69369-seed-large-aux-2 "
+            "--gate3_dir artifacts/gate3_tier1a_seeds --windows 10-13 14-15 "
+            "--alphas 0.5 1.0 1.5 --distill_steps 50 --norm_type auto"
+        )
+    elif tier == "tier1b_tier2_direct_delta":
+        cmd = (
+            "python3 -m scripts.run_gate3 --tier tier1b_cross_corpus --norm_type auto "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision_a step69369-seed-default "
+            "--model_b allenai/DataDecide-c4-1B --revision_b step69369-seed-default "
+            "--n_train_anchors 2500 --n_val_anchors 300 --batch_size 32 --pca_k 256 "
+            "--out_dir artifacts/gate3_tier1b_cross_corpus && "
+            "python3 -m scripts.run_direct_delta_isolation --tier tier1b_direct_delta "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision_a step69369-seed-default "
+            "--model_b allenai/DataDecide-c4-1B --revision_b step69369-seed-default "
+            "--gate3_dir artifacts/gate3_tier1b_cross_corpus --windows 10-13 "
+            "--alphas 0.5 1.0 1.5 --decision_token_only --skip_distillation "
+            "--run_multiskill_composition --norm_type auto && "
+            "python3 -m scripts.run_gate3 --tier tier2_cross_model --norm_type auto "
+            "--model_a HuggingFaceTB/SmolLM2-1.7B --model_b TinyLlama/TinyLlama_v1.1 "
+            "--n_train_anchors 2500 --n_val_anchors 300 --batch_size 32 --pca_k 256 "
+            "--out_dir artifacts/gate3_tier2_smol_tiny && "
+            "python3 -m scripts.run_direct_delta_isolation --tier tier2_direct_delta "
+            "--model_a HuggingFaceTB/SmolLM2-1.7B --model_b TinyLlama/TinyLlama_v1.1 "
+            "--gate3_dir artifacts/gate3_tier2_smol_tiny --windows 15-18 20-23 "
+            "--alphas 0.5 1.0 1.5 --decision_token_only --skip_distillation "
+            "--run_multiskill_composition --norm_type auto"
+        )
+    elif tier == "tier2_refinement":
+        cmd = (
+            "python3 -m scripts.run_gate3 --tier tier2_refinement_gate3 --norm_type auto "
+            "--model_a HuggingFaceTB/SmolLM2-1.7B --model_b TinyLlama/TinyLlama_v1.1 "
+            "--anchor_style content_prefix --scale_mode median_rms --layer_map_mode proportional_1to1 "
+            "--n_train_anchors 2500 --n_val_anchors 300 --batch_size 32 --pca_k 256 "
+            "--out_dir artifacts/gate3_tier2_refined && "
+            "python3 -m scripts.run_direct_delta_isolation --tier tier2_refinement_dd "
+            "--model_a HuggingFaceTB/SmolLM2-1.7B --model_b TinyLlama/TinyLlama_v1.1 "
+            "--gate3_dir artifacts/gate3_tier2_refined --windows 18-21 20-23 "
+            "--alphas 0.5 1.0 1.5 2.0 2.5 --sup_steps 100 --sup_lr 5e-4 "
+            "--anchor_style content_prefix --use_mlp_median_rms_scale "
+            "--preserve_pca_delta_norm --decision_token_only --skip_distillation --norm_type auto"
         )
     else:
         cmd = f"SKIP_TIER0=1 RUN_THETA={env_run_theta} bash scripts/run_pipeline.sh"
 
-    install_extra = " && pip install -q wsl-theta" if run_theta else ""
+    install_extra = ""
+    if tier in ("tier1", "tier1a_gate4", "tier1a_direct_delta", "tier1b_tier2_direct_delta"):
+        # Install ai2-olmo with --no-deps so numpy<2 constraint does not break Kaggle's Python 3.13 numpy>=2
+        install_extra += " && pip install -q --no-deps ai2-olmo && pip install -q omegaconf cached-path"
+    if run_theta:
+        install_extra += " && pip install -q wsl-theta"
     cells: List[Dict] = [
         {
             "cell_type": "markdown",
@@ -96,7 +193,7 @@ def generate_kaggle_notebook(bundle_b64: str, tier: str = "tier2", run_theta: bo
             "source": [
                 "%cd /kaggle/working/platonic-crispr\n",
                 "!PYTHONUNBUFFERED=1 python3 -m unittest discover -s tests -v 2>&1 | tee /kaggle/working/unittest.log\n",
-                f"!bash -lc 'set -o pipefail; PYTHONUNBUFFERED=1 {cmd} 2>&1 | tee /kaggle/working/run_output.log'\n",
+                f"!bash -lc 'set -o pipefail; export PYTHONUNBUFFERED=1; {{ {cmd}; }} 2>&1 | tee /kaggle/working/run_output.log'\n",
             ],
         },
         {
@@ -144,7 +241,20 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Package and submit platonic-crispr experiments to Kaggle GPU")
     p.add_argument("--username", type=str, default=os.environ.get("KAGGLE_USERNAME", ""))
     p.add_argument("--slug", type=str, default="platonic-crispr-gate3-gate4")
-    p.add_argument("--tier", type=str, choices=["tier0", "tier1", "tier2"], default="tier2")
+    p.add_argument(
+        "--tier",
+        type=str,
+        choices=[
+            "tier0",
+            "tier1",
+            "tier1a_gate4",
+            "tier1a_direct_delta",
+            "tier1b_tier2_direct_delta",
+            "tier2_refinement",
+            "tier2",
+        ],
+        default="tier2",
+    )
     p.add_argument("--run_theta", action="store_true")
     p.add_argument("--staging_dir", type=str, default="kaggle_build")
     p.add_argument("--push", action="store_true", help="Invoke `kaggle kernels push` after staging")

@@ -1,0 +1,566 @@
+{
+  "tier": "tier1a_l10_13",
+  "run_id": "20261210T003454Z",
+  "model_b": "allenai/DataDecide-dclm-baseline-1B",
+  "revision_b": "step69369-seed-large-aux-2",
+  "norm_type": "rmsnorm",
+  "gate3_dir": "artifacts/gate3_tier1a_seeds",
+  "plasmid_dir": "artifacts/plasmids_t1a_l10_13",
+  "task": "procedural",
+  "n_test_examples": 128,
+  "target_layers": [
+    10,
+    11,
+    12,
+    13
+  ],
+  "donor_a_base_acc": 0.25,
+  "donor_a_lora_acc": 0.9531,
+  "donor_self_graft_control": {
+    "accuracy": 0.9531,
+    "recovery_ratio": 1.0,
+    "passed_90pct_control": true,
+    "base_ppl": 20.2847,
+    "self_graft_ppl": 20.4221,
+    "delta_ppl_pct": 0.68,
+    "mean_rel_delta_task": 0.47926,
+    "mean_rel_delta_ppl": 0.02035
+  },
+  "base_b_acc": 0.2188,
+  "base_b_ppl": 22.0104,
+  "clamp_ratio": 0.5,
+  "modes": {
+    "global": {
+      "alpha_sweep": [
+        {
+          "alpha": 0.0,
+          "accuracy": 0.2188,
+          "ppl": 22.0104,
+          "delta_ppl_pct": 0.0,
+          "mean_rel_delta_task": 0.0,
+          "mean_rel_delta_ppl": 0.0
+        },
+        {
+          "alpha": 0.25,
+          "accuracy": 0.2031,
+          "ppl": 22.0105,
+          "delta_ppl_pct": 0.0,
+          "mean_rel_delta_task": 0.03927,
+          "mean_rel_delta_ppl": 0.00641
+        },
+        {
+          "alpha": 0.5,
+          "accuracy": 0.2031,
+          "ppl": 22.0133,
+          "delta_ppl_pct": 0.01,
+          "mean_rel_delta_task": 0.07973,
+          "mean_rel_delta_ppl": 0.0128
+        },
+        {
+          "alpha": 0.75,
+          "accuracy": 0.2109,
+          "ppl": 22.0212,
+          "delta_ppl_pct": 0.05,
+          "mean_rel_delta_task": 0.12185,
+          "mean_rel_delta_ppl": 0.01919
+        },
+        {
+          "alpha": 1.0,
+          "accuracy": 0.2188,
+          "ppl": 22.0322,
+          "delta_ppl_pct": 0.1,
+          "mean_rel_delta_task": 0.16599,
+          "mean_rel_delta_ppl": 0.02559
+        },
+        {
+          "alpha": 1.25,
+          "accuracy": 0.2188,
+          "ppl": 22.0493,
+          "delta_ppl_pct": 0.18,
+          "mean_rel_delta_task": 0.21269,
+          "mean_rel_delta_ppl": 0.03202
+        },
+        {
+          "alpha": 1.5,
+          "accuracy": 0.2266,
+          "ppl": 22.0724,
+          "delta_ppl_pct": 0.28,
+          "mean_rel_delta_task": 0.26227,
+          "mean_rel_delta_ppl": 0.03848
+        }
+      ],
+      "verdict": {
+        "status": "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER",
+        "best_alpha": 1.5,
+        "best_accuracy": 0.2266,
+        "best_gain_pp": 0.78,
+        "recovery_ratio": 0.0112,
+        "delta_ppl_pct_at_best": 0.28,
+        "recommended_next": "Trigger mandatory Fast-Absorption Distillation Check (50-step unlabeled teacher LoRA vs supervised LoRA)."
+      },
+      "layer_ablation": {
+        "all_target_layers": {
+          "layers": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "accuracy": 0.2266,
+          "ppl": 22.0724,
+          "delta_ppl_pct": 0.28
+        },
+        "drop_last_3_layers": {
+          "layers": [
+            10
+          ],
+          "accuracy": 0.2109,
+          "ppl": 22.02,
+          "delta_ppl_pct": 0.04
+        },
+        "first_half_layers": {
+          "layers": [
+            10,
+            11
+          ],
+          "accuracy": 0.2109,
+          "ppl": 22.0437,
+          "delta_ppl_pct": 0.15
+        },
+        "second_half_layers": {
+          "layers": [
+            12,
+            13
+          ],
+          "accuracy": 0.2188,
+          "ppl": 22.028,
+          "delta_ppl_pct": 0.08
+        }
+      }
+    },
+    "local_affine": {
+      "alpha_sweep": [
+        {
+          "alpha": 0.0,
+          "accuracy": 0.2188,
+          "ppl": 22.0104,
+          "delta_ppl_pct": 0.0,
+          "mean_rel_delta_task": 0.0,
+          "mean_rel_delta_ppl": 0.0
+        },
+        {
+          "alpha": 0.25,
+          "accuracy": 0.2031,
+          "ppl": 22.0114,
+          "delta_ppl_pct": 0.0,
+          "mean_rel_delta_task": 0.01346,
+          "mean_rel_delta_ppl": 0.00308
+        },
+        {
+          "alpha": 0.5,
+          "accuracy": 0.2031,
+          "ppl": 22.0105,
+          "delta_ppl_pct": 0.0,
+          "mean_rel_delta_task": 0.02724,
+          "mean_rel_delta_ppl": 0.00617
+        },
+        {
+          "alpha": 0.75,
+          "accuracy": 0.2031,
+          "ppl": 22.0132,
+          "delta_ppl_pct": 0.01,
+          "mean_rel_delta_task": 0.04137,
+          "mean_rel_delta_ppl": 0.00926
+        },
+        {
+          "alpha": 1.0,
+          "accuracy": 0.2031,
+          "ppl": 22.0154,
+          "delta_ppl_pct": 0.02,
+          "mean_rel_delta_task": 0.05588,
+          "mean_rel_delta_ppl": 0.01235
+        },
+        {
+          "alpha": 1.25,
+          "accuracy": 0.1953,
+          "ppl": 22.0173,
+          "delta_ppl_pct": 0.03,
+          "mean_rel_delta_task": 0.07081,
+          "mean_rel_delta_ppl": 0.01544
+        },
+        {
+          "alpha": 1.5,
+          "accuracy": 0.2031,
+          "ppl": 22.0209,
+          "delta_ppl_pct": 0.05,
+          "mean_rel_delta_task": 0.08621,
+          "mean_rel_delta_ppl": 0.01853
+        }
+      ],
+      "verdict": {
+        "status": "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER",
+        "best_alpha": 0.25,
+        "best_accuracy": 0.2031,
+        "best_gain_pp": -1.56,
+        "recovery_ratio": -0.0223,
+        "delta_ppl_pct_at_best": 0.0,
+        "recommended_next": "Trigger mandatory Fast-Absorption Distillation Check (50-step unlabeled teacher LoRA vs supervised LoRA)."
+      },
+      "layer_ablation": {
+        "all_target_layers": {
+          "layers": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "accuracy": 0.2031,
+          "ppl": 22.0114,
+          "delta_ppl_pct": 0.0
+        },
+        "drop_last_3_layers": {
+          "layers": [
+            10
+          ],
+          "accuracy": 0.2031,
+          "ppl": 22.0098,
+          "delta_ppl_pct": -0.0
+        },
+        "first_half_layers": {
+          "layers": [
+            10,
+            11
+          ],
+          "accuracy": 0.2031,
+          "ppl": 22.0097,
+          "delta_ppl_pct": -0.0
+        },
+        "second_half_layers": {
+          "layers": [
+            12,
+            13
+          ],
+          "accuracy": 0.2188,
+          "ppl": 22.0107,
+          "delta_ppl_pct": 0.0
+        }
+      },
+      "alphaedit_compilation": {
+        "target_layers_b": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "n_neutral_tokens": 1024,
+        "n_skill_tokens": 1024,
+        "null_energy": 0.99,
+        "ridge_frac": 0.05,
+        "layer_compile_stats": {
+          "10": {
+            "null_rank_r": 918,
+            "null_key_retention": 0.8644,
+            "skill_fit_r2": 0.9983,
+            "benign_leak_ratio": 0.01355,
+            "null_orthogonality_err": 0.000118,
+            "dw_fro_norm": 7.249
+          },
+          "11": {
+            "null_rank_r": 912,
+            "null_key_retention": 0.8644,
+            "skill_fit_r2": 0.9965,
+            "benign_leak_ratio": 0.02122,
+            "null_orthogonality_err": 0.000107,
+            "dw_fro_norm": 6.5673
+          },
+          "12": {
+            "null_rank_r": 904,
+            "null_key_retention": 0.8776,
+            "skill_fit_r2": 0.9926,
+            "benign_leak_ratio": 0.03377,
+            "null_orthogonality_err": 9.9e-05,
+            "dw_fro_norm": 4.9114
+          },
+          "13": {
+            "null_rank_r": 893,
+            "null_key_retention": 0.8641,
+            "skill_fit_r2": 0.9906,
+            "benign_leak_ratio": 0.03971,
+            "null_orthogonality_err": 9.6e-05,
+            "dw_fro_norm": 6.4174
+          }
+        },
+        "alpha_sweep": [
+          {
+            "alpha": 0.25,
+            "accuracy": 0.2109,
+            "ppl": 22.0145,
+            "delta_ppl_pct": 0.02
+          },
+          {
+            "alpha": 0.5,
+            "accuracy": 0.2031,
+            "ppl": 22.0174,
+            "delta_ppl_pct": 0.03
+          },
+          {
+            "alpha": 0.75,
+            "accuracy": 0.2031,
+            "ppl": 22.0224,
+            "delta_ppl_pct": 0.05
+          },
+          {
+            "alpha": 1.0,
+            "accuracy": 0.2031,
+            "ppl": 22.0266,
+            "delta_ppl_pct": 0.07
+          },
+          {
+            "alpha": 1.25,
+            "accuracy": 0.2031,
+            "ppl": 22.0301,
+            "delta_ppl_pct": 0.09
+          },
+          {
+            "alpha": 1.5,
+            "accuracy": 0.1953,
+            "ppl": 22.037,
+            "delta_ppl_pct": 0.12
+          }
+        ],
+        "verdict": {
+          "status": "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER",
+          "best_alpha": 0.25,
+          "best_accuracy": 0.2109,
+          "best_gain_pp": -0.78,
+          "recovery_ratio": -0.0112,
+          "delta_ppl_pct_at_best": 0.02,
+          "recommended_next": "Trigger mandatory Fast-Absorption Distillation Check (50-step unlabeled teacher LoRA vs supervised LoRA)."
+        }
+      },
+      "fast_absorption_fallback": {
+        "steps": 50,
+        "unlabeled_prompt_count": 200,
+        "distilled_lora_accuracy": 0.2031,
+        "supervised_lora_accuracy": 0.8906,
+        "accuracy_advantage_pp": -68.75,
+        "final_distill_mse": 0.005383,
+        "supervised_start_loss": 5.8368,
+        "supervised_final_loss": 0.0375,
+        "confirms_initialization_prior": false
+      }
+    },
+    "local_pca256": {
+      "alpha_sweep": [
+        {
+          "alpha": 0.0,
+          "accuracy": 0.2188,
+          "ppl": 22.0104,
+          "delta_ppl_pct": 0.0,
+          "mean_rel_delta_task": 0.0,
+          "mean_rel_delta_ppl": 0.0
+        },
+        {
+          "alpha": 0.25,
+          "accuracy": 0.2188,
+          "ppl": 22.0103,
+          "delta_ppl_pct": -0.0,
+          "mean_rel_delta_task": 0.0015,
+          "mean_rel_delta_ppl": 0.00015
+        },
+        {
+          "alpha": 0.5,
+          "accuracy": 0.2109,
+          "ppl": 22.0103,
+          "delta_ppl_pct": -0.0,
+          "mean_rel_delta_task": 0.00299,
+          "mean_rel_delta_ppl": 0.0003
+        },
+        {
+          "alpha": 0.75,
+          "accuracy": 0.2031,
+          "ppl": 22.0101,
+          "delta_ppl_pct": -0.0,
+          "mean_rel_delta_task": 0.00449,
+          "mean_rel_delta_ppl": 0.00045
+        },
+        {
+          "alpha": 1.0,
+          "accuracy": 0.2031,
+          "ppl": 22.009,
+          "delta_ppl_pct": -0.01,
+          "mean_rel_delta_task": 0.00599,
+          "mean_rel_delta_ppl": 0.0006
+        },
+        {
+          "alpha": 1.25,
+          "accuracy": 0.2031,
+          "ppl": 22.009,
+          "delta_ppl_pct": -0.01,
+          "mean_rel_delta_task": 0.0075,
+          "mean_rel_delta_ppl": 0.00075
+        },
+        {
+          "alpha": 1.5,
+          "accuracy": 0.2031,
+          "ppl": 22.0105,
+          "delta_ppl_pct": 0.0,
+          "mean_rel_delta_task": 0.009,
+          "mean_rel_delta_ppl": 0.0009
+        }
+      ],
+      "verdict": {
+        "status": "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER",
+        "best_alpha": 0.25,
+        "best_accuracy": 0.2188,
+        "best_gain_pp": 0.0,
+        "recovery_ratio": 0.0001,
+        "delta_ppl_pct_at_best": -0.0,
+        "recommended_next": "Trigger mandatory Fast-Absorption Distillation Check (50-step unlabeled teacher LoRA vs supervised LoRA)."
+      },
+      "layer_ablation": {
+        "all_target_layers": {
+          "layers": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "accuracy": 0.2188,
+          "ppl": 22.0103,
+          "delta_ppl_pct": -0.0
+        },
+        "drop_last_3_layers": {
+          "layers": [
+            10
+          ],
+          "accuracy": 0.2188,
+          "ppl": 22.0096,
+          "delta_ppl_pct": -0.0
+        },
+        "first_half_layers": {
+          "layers": [
+            10,
+            11
+          ],
+          "accuracy": 0.2109,
+          "ppl": 22.0095,
+          "delta_ppl_pct": -0.0
+        },
+        "second_half_layers": {
+          "layers": [
+            12,
+            13
+          ],
+          "accuracy": 0.2188,
+          "ppl": 22.0103,
+          "delta_ppl_pct": -0.0
+        }
+      },
+      "alphaedit_compilation": {
+        "target_layers_b": [
+          10,
+          11,
+          12,
+          13
+        ],
+        "n_neutral_tokens": 1024,
+        "n_skill_tokens": 1024,
+        "null_energy": 0.99,
+        "ridge_frac": 0.05,
+        "layer_compile_stats": {
+          "10": {
+            "null_rank_r": 918,
+            "null_key_retention": 0.8644,
+            "skill_fit_r2": 0.998,
+            "benign_leak_ratio": 0.0162,
+            "null_orthogonality_err": 0.000113,
+            "dw_fro_norm": 1.1612
+          },
+          "11": {
+            "null_rank_r": 912,
+            "null_key_retention": 0.8644,
+            "skill_fit_r2": 0.9958,
+            "benign_leak_ratio": 0.02405,
+            "null_orthogonality_err": 0.000106,
+            "dw_fro_norm": 0.9796
+          },
+          "12": {
+            "null_rank_r": 904,
+            "null_key_retention": 0.8776,
+            "skill_fit_r2": 0.9939,
+            "benign_leak_ratio": 0.02975,
+            "null_orthogonality_err": 0.000101,
+            "dw_fro_norm": 0.5971
+          },
+          "13": {
+            "null_rank_r": 893,
+            "null_key_retention": 0.8641,
+            "skill_fit_r2": 0.9826,
+            "benign_leak_ratio": 0.05742,
+            "null_orthogonality_err": 0.000113,
+            "dw_fro_norm": 0.7387
+          }
+        },
+        "alpha_sweep": [
+          {
+            "alpha": 0.25,
+            "accuracy": 0.2188,
+            "ppl": 22.0103,
+            "delta_ppl_pct": -0.0
+          },
+          {
+            "alpha": 0.5,
+            "accuracy": 0.2031,
+            "ppl": 22.0101,
+            "delta_ppl_pct": -0.0
+          },
+          {
+            "alpha": 0.75,
+            "accuracy": 0.2031,
+            "ppl": 22.0105,
+            "delta_ppl_pct": 0.0
+          },
+          {
+            "alpha": 1.0,
+            "accuracy": 0.2031,
+            "ppl": 22.0111,
+            "delta_ppl_pct": 0.0
+          },
+          {
+            "alpha": 1.25,
+            "accuracy": 0.2031,
+            "ppl": 22.0113,
+            "delta_ppl_pct": 0.0
+          },
+          {
+            "alpha": 1.5,
+            "accuracy": 0.2031,
+            "ppl": 22.0111,
+            "delta_ppl_pct": 0.0
+          }
+        ],
+        "verdict": {
+          "status": "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER",
+          "best_alpha": 0.25,
+          "best_accuracy": 0.2188,
+          "best_gain_pp": 0.0,
+          "recovery_ratio": 0.0001,
+          "delta_ppl_pct_at_best": -0.0,
+          "recommended_next": "Trigger mandatory Fast-Absorption Distillation Check (50-step unlabeled teacher LoRA vs supervised LoRA)."
+        }
+      },
+      "fast_absorption_fallback": {
+        "steps": 50,
+        "unlabeled_prompt_count": 200,
+        "distilled_lora_accuracy": 0.2031,
+        "supervised_lora_accuracy": 0.8906,
+        "accuracy_advantage_pp": -68.75,
+        "final_distill_mse": 6.1e-05,
+        "supervised_start_loss": 5.8368,
+        "supervised_final_loss": 0.0375,
+        "confirms_initialization_prior": false
+      }
+    }
+  }
+}

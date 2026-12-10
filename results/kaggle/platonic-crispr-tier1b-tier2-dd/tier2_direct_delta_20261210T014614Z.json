@@ -1,0 +1,998 @@
+{
+  "tier": "tier2_direct_delta",
+  "run_id": "20261210T014614Z",
+  "model_a": "HuggingFaceTB/SmolLM2-1.7B",
+  "revision_a": null,
+  "model_b": "TinyLlama/TinyLlama_v1.1",
+  "revision_b": null,
+  "norm_type": "rmsnorm",
+  "task": "procedural",
+  "decision_token_only": true,
+  "n_test_examples": 128,
+  "base_a_acc": 0.1172,
+  "base_b_acc": 0.2422,
+  "base_b_ppl": 14.788,
+  "base_b_nontrigger_specificity": {
+    "stripped_trigger_4way_acc": 0.1562,
+    "stripped_trigger_label_prob_mass": 0.00629,
+    "neutral_squad_spurious_label_top1_rate": 0.0,
+    "neutral_squad_label_prob_mass": 0.00476
+  },
+  "windows": {
+    "L15-18": {
+      "target_layers_a": [
+        15,
+        16,
+        17,
+        18
+      ],
+      "target_layers_b": [
+        15,
+        16,
+        17,
+        18
+      ],
+      "donor_a_lora_acc": 0.9922,
+      "donor_self_oracle": {
+        "alpha": 1.0,
+        "accuracy": 0.8672,
+        "mean_logit_margin": 4.5311,
+        "mean_rel_delta_task": 1.11031
+      },
+      "host_b_supervised_50step": {
+        "accuracy": 0.2578,
+        "start_loss": 4.8338,
+        "final_loss": 1.1884
+      },
+      "delta_alignment_vs_host_sup": {
+        "mean_decision_raw_cos": -0.0178,
+        "mean_decision_local_affine_cos": 0.0149,
+        "mean_decision_late_stacked_cos": 0.041,
+        "mean_decision_global_cos": 0.0364,
+        "mean_decision_pca256_cos": 0.0284,
+        "mean_decision_transpose_check_cos": -0.0108,
+        "mean_dy_a_in_squad_pca256_energy_frac": 0.1733,
+        "mean_all_local_affine_cos": 0.0149,
+        "mean_all_late_stacked_cos": 0.041,
+        "mean_all_global_cos": 0.0364,
+        "per_layer": {
+          "15": {
+            "layer_B": 15,
+            "decision_token": {
+              "raw_unrotated_cos": -0.0378,
+              "local_affine_cos": 0.0061,
+              "late_stacked_cos": 0.0705,
+              "global_cos": 0.082,
+              "pca256_cos": 0.046,
+              "transpose_check_cos": -0.0653,
+              "norm_ratio_local_affine": 14.9511,
+              "dy_a_in_squad_pca256_energy_frac": 0.1648
+            },
+            "all_tokens": {
+              "raw_unrotated_cos": -0.0378,
+              "local_affine_cos": 0.0061,
+              "late_stacked_cos": 0.0705,
+              "global_cos": 0.082,
+              "pca256_cos": 0.046
+            }
+          },
+          "16": {
+            "layer_B": 16,
+            "decision_token": {
+              "raw_unrotated_cos": -0.0069,
+              "local_affine_cos": 0.003,
+              "late_stacked_cos": 0.0291,
+              "global_cos": 0.0143,
+              "pca256_cos": -0.0076,
+              "transpose_check_cos": -0.0037,
+              "norm_ratio_local_affine": 17.2305,
+              "dy_a_in_squad_pca256_energy_frac": 0.1693
+            },
+            "all_tokens": {
+              "raw_unrotated_cos": -0.0069,
+              "local_affine_cos": 0.003,
+              "late_stacked_cos": 0.0291,
+              "global_cos": 0.0143,
+              "pca256_cos": -0.0076
+            }
+          },
+          "17": {
+            "layer_B": 17,
+            "decision_token": {
+              "raw_unrotated_cos": -0.0304,
+              "local_affine_cos": 0.0294,
+              "late_stacked_cos": 0.0372,
+              "global_cos": 0.0266,
+              "pca256_cos": 0.044,
+              "transpose_check_cos": 0.012,
+              "norm_ratio_local_affine": 18.0712,
+              "dy_a_in_squad_pca256_energy_frac": 0.1867
+            },
+            "all_tokens": {
+              "raw_unrotated_cos": -0.0304,
+              "local_affine_cos": 0.0294,
+              "late_stacked_cos": 0.0372,
+              "global_cos": 0.0266,
+              "pca256_cos": 0.044
+            }
+          },
+          "18": {
+            "layer_B": 18,
+            "decision_token": {
+              "raw_unrotated_cos": 0.004,
+              "local_affine_cos": 0.0212,
+              "late_stacked_cos": 0.0273,
+              "global_cos": 0.0225,
+              "pca256_cos": 0.0314,
+              "transpose_check_cos": 0.0137,
+              "norm_ratio_local_affine": 18.164,
+              "dy_a_in_squad_pca256_energy_frac": 0.1722
+            },
+            "all_tokens": {
+              "raw_unrotated_cos": 0.004,
+              "local_affine_cos": 0.0212,
+              "late_stacked_cos": 0.0273,
+              "global_cos": 0.0225,
+              "pca256_cos": 0.0314
+            }
+          }
+        }
+      },
+      "zero_edit_oracle": {
+        "local_affine": {
+          "alpha_sweep": [
+            {
+              "alpha": 0.5,
+              "accuracy": 0.2344,
+              "mean_logit_margin": -1.2102,
+              "mean_rel_delta_task": 5.08426
+            },
+            {
+              "alpha": 1.0,
+              "accuracy": 0.2188,
+              "mean_logit_margin": -0.8574,
+              "mean_rel_delta_task": 9.63164
+            },
+            {
+              "alpha": 1.5,
+              "accuracy": 0.1953,
+              "mean_logit_margin": -0.7365,
+              "mean_rel_delta_task": 14.16609
+            }
+          ],
+          "best_alpha": 0.5,
+          "best_accuracy": 0.2344,
+          "best_gain_pp": -0.78,
+          "recovery_ratio": -0.0089
+        },
+        "global": {
+          "alpha_sweep": [
+            {
+              "alpha": 0.5,
+              "accuracy": 0.2578,
+              "mean_logit_margin": -1.0151,
+              "mean_rel_delta_task": 5.271
+            },
+            {
+              "alpha": 1.0,
+              "accuracy": 0.25,
+              "mean_logit_margin": -1.3238,
+              "mean_rel_delta_task": 10.31541
+            },
+            {
+              "alpha": 1.5,
+              "accuracy": 0.25,
+              "mean_logit_margin": -1.3601,
+              "mean_rel_delta_task": 15.35028
+            }
+          ],
+          "best_alpha": 0.5,
+          "best_accuracy": 0.2578,
+          "best_gain_pp": 1.56,
+          "recovery_ratio": 0.0178
+        },
+        "local_pca256": {
+          "alpha_sweep": [
+            {
+              "alpha": 0.5,
+              "accuracy": 0.2656,
+              "mean_logit_margin": -1.2583,
+              "mean_rel_delta_task": 2.38372
+            },
+            {
+              "alpha": 1.0,
+              "accuracy": 0.2812,
+              "mean_logit_margin": -0.9075,
+              "mean_rel_delta_task": 4.47132
+            },
+            {
+              "alpha": 1.5,
+              "accuracy": 0.25,
+              "mean_logit_margin": -0.7401,
+              "mean_rel_delta_task": 6.53384
+            }
+          ],
+          "best_alpha": 1.0,
+          "best_accuracy": 0.2812,
+          "best_gain_pp": 3.9,
+          "recovery_ratio": 0.0446
+        },
+        "late_stacked": {
+          "alpha_sweep": [
+            {
+              "alpha": 0.5,
+              "accuracy": 0.2812,
+              "mean_logit_margin": -0.8735,
+              "mean_rel_delta_task": 5.20267
+            },
+            {
+              "alpha": 1.0,
+              "accuracy": 0.2656,
+              "mean_logit_margin": -0.8085,
+              "mean_rel_delta_task": 10.13078
+            },
+            {
+              "alpha": 1.5,
+              "accuracy": 0.2734,
+              "mean_logit_margin": -0.7748,
+              "mean_rel_delta_task": 15.03663
+            }
+          ],
+          "best_alpha": 0.5,
+          "best_accuracy": 0.2812,
+          "best_gain_pp": 3.9,
+          "recovery_ratio": 0.0446
+        }
+      },
+      "direct_compiled_transfer": {
+        "local_affine": {
+          "alphaedit": {
+            "target_layers_b": [
+              15,
+              16,
+              17,
+              18
+            ],
+            "decision_token_only": true,
+            "n_neutral_tokens": 1024,
+            "n_skill_tokens": 384,
+            "layer_compile_stats": {
+              "15": {
+                "null_rank_r": 854,
+                "null_key_retention": 0.6888,
+                "skill_fit_r2": 0.9973,
+                "benign_leak_ratio": 0.02287,
+                "null_orthogonality_err": 0.000187,
+                "dw_fro_norm": 87.8589
+              },
+              "16": {
+                "null_rank_r": 851,
+                "null_key_retention": 0.7132,
+                "skill_fit_r2": 0.9981,
+                "benign_leak_ratio": 0.02758,
+                "null_orthogonality_err": 0.000201,
+                "dw_fro_norm": 80.8054
+              },
+              "17": {
+                "null_rank_r": 835,
+                "null_key_retention": 0.7114,
+                "skill_fit_r2": 0.9972,
+                "benign_leak_ratio": 0.04072,
+                "null_orthogonality_err": 0.000165,
+                "dw_fro_norm": 110.9607
+              },
+              "18": {
+                "null_rank_r": 840,
+                "null_key_retention": 0.6996,
+                "skill_fit_r2": 0.9957,
+                "benign_leak_ratio": 0.04924,
+                "null_orthogonality_err": 0.000174,
+                "dw_fro_norm": 150.9707
+              }
+            },
+            "alpha_sweep": [
+              {
+                "alpha": 0.5,
+                "accuracy": 0.2812,
+                "ppl": 20.5547,
+                "delta_ppl_pct": 39.0
+              },
+              {
+                "alpha": 1.0,
+                "accuracy": 0.25,
+                "ppl": 68.8103,
+                "delta_ppl_pct": 365.31
+              },
+              {
+                "alpha": 1.5,
+                "accuracy": 0.3203,
+                "ppl": 365.4972,
+                "delta_ppl_pct": 2371.58
+              }
+            ],
+            "nontrigger_specificity_at_best": {
+              "stripped_trigger_4way_acc": 0.2656,
+              "stripped_trigger_label_prob_mass": 8e-05,
+              "neutral_squad_spurious_label_top1_rate": 0.0,
+              "neutral_squad_label_prob_mass": 0.00499
+            },
+            "verdict": {
+              "status": "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER",
+              "best_alpha": 1.5,
+              "best_accuracy": 0.3203,
+              "best_gain_pp": 7.81,
+              "recovery_ratio": 0.0893,
+              "delta_ppl_pct_at_best": 2371.58,
+              "recommended_next": "Trigger mandatory Fast-Absorption Distillation Check (50-step unlabeled teacher LoRA vs supervised LoRA)."
+            }
+          }
+        },
+        "late_stacked": {
+          "alphaedit": {
+            "target_layers_b": [
+              15,
+              16,
+              17,
+              18
+            ],
+            "decision_token_only": true,
+            "n_neutral_tokens": 1024,
+            "n_skill_tokens": 384,
+            "layer_compile_stats": {
+              "15": {
+                "null_rank_r": 854,
+                "null_key_retention": 0.6888,
+                "skill_fit_r2": 0.9973,
+                "benign_leak_ratio": 0.02287,
+                "null_orthogonality_err": 0.000187,
+                "dw_fro_norm": 87.8589
+              },
+              "16": {
+                "null_rank_r": 851,
+                "null_key_retention": 0.7132,
+                "skill_fit_r2": 0.9981,
+                "benign_leak_ratio": 0.02758,
+                "null_orthogonality_err": 0.000201,
+                "dw_fro_norm": 80.8054
+              },
+              "17": {
+                "null_rank_r": 835,
+                "null_key_retention": 0.7114,
+                "skill_fit_r2": 0.9972,
+                "benign_leak_ratio": 0.04072,
+                "null_orthogonality_err": 0.000165,
+                "dw_fro_norm": 110.9607
+              },
+              "18": {
+                "null_rank_r": 840,
+                "null_key_retention": 0.6996,
+                "skill_fit_r2": 0.9957,
+                "benign_leak_ratio": 0.04924,
+                "null_orthogonality_err": 0.000174,
+                "dw_fro_norm": 150.9707
+              }
+            },
+            "alpha_sweep": [
+              {
+                "alpha": 0.5,
+                "accuracy": 0.2422,
+                "ppl": 22.4287,
+                "delta_ppl_pct": 51.67
+              },
+              {
+                "alpha": 1.0,
+                "accuracy": 0.2266,
+                "ppl": 86.8927,
+                "delta_ppl_pct": 487.59
+              },
+              {
+                "alpha": 1.5,
+                "accuracy": 0.2422,
+                "ppl": 536.8774,
+                "delta_ppl_pct": 3530.5
+              }
+            ],
+            "nontrigger_specificity_at_best": {
+              "stripped_trigger_4way_acc": 0.2109,
+              "stripped_trigger_label_prob_mass": 0.04657,
+              "neutral_squad_spurious_label_top1_rate": 0.0,
+              "neutral_squad_label_prob_mass": 0.00469
+            },
+            "verdict": {
+              "status": "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER",
+              "best_alpha": 0.5,
+              "best_accuracy": 0.2422,
+              "best_gain_pp": 0.0,
+              "recovery_ratio": 0.0,
+              "delta_ppl_pct_at_best": 51.67,
+              "recommended_next": "Trigger mandatory Fast-Absorption Distillation Check (50-step unlabeled teacher LoRA vs supervised LoRA)."
+            }
+          }
+        },
+        "global": {
+          "alphaedit": {
+            "target_layers_b": [
+              15,
+              16,
+              17,
+              18
+            ],
+            "decision_token_only": true,
+            "n_neutral_tokens": 1024,
+            "n_skill_tokens": 384,
+            "layer_compile_stats": {
+              "15": {
+                "null_rank_r": 854,
+                "null_key_retention": 0.6888,
+                "skill_fit_r2": 0.9973,
+                "benign_leak_ratio": 0.02287,
+                "null_orthogonality_err": 0.000187,
+                "dw_fro_norm": 87.8589
+              },
+              "16": {
+                "null_rank_r": 851,
+                "null_key_retention": 0.7132,
+                "skill_fit_r2": 0.9981,
+                "benign_leak_ratio": 0.02758,
+                "null_orthogonality_err": 0.000201,
+                "dw_fro_norm": 80.8054
+              },
+              "17": {
+                "null_rank_r": 835,
+                "null_key_retention": 0.7114,
+                "skill_fit_r2": 0.9972,
+                "benign_leak_ratio": 0.04072,
+                "null_orthogonality_err": 0.000165,
+                "dw_fro_norm": 110.9607
+              },
+              "18": {
+                "null_rank_r": 840,
+                "null_key_retention": 0.6996,
+                "skill_fit_r2": 0.9957,
+                "benign_leak_ratio": 0.04924,
+                "null_orthogonality_err": 0.000174,
+                "dw_fro_norm": 150.9707
+              }
+            },
+            "alpha_sweep": [
+              {
+                "alpha": 0.5,
+                "accuracy": 0.25,
+                "ppl": 21.2448,
+                "delta_ppl_pct": 43.66
+              },
+              {
+                "alpha": 1.0,
+                "accuracy": 0.3125,
+                "ppl": 74.4121,
+                "delta_ppl_pct": 403.19
+              },
+              {
+                "alpha": 1.5,
+                "accuracy": 0.2734,
+                "ppl": 449.2068,
+                "delta_ppl_pct": 2937.65
+              }
+            ],
+            "nontrigger_specificity_at_best": {
+              "stripped_trigger_4way_acc": 0.2422,
+              "stripped_trigger_label_prob_mass": 0.02386,
+              "neutral_squad_spurious_label_top1_rate": 0.0,
+              "neutral_squad_label_prob_mass": 0.00476
+            },
+            "verdict": {
+              "status": "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER",
+              "best_alpha": 1.0,
+              "best_accuracy": 0.3125,
+              "best_gain_pp": 7.03,
+              "recovery_ratio": 0.0804,
+              "delta_ppl_pct_at_best": 403.19,
+              "recommended_next": "Trigger mandatory Fast-Absorption Distillation Check (50-step unlabeled teacher LoRA vs supervised LoRA)."
+            }
+          }
+        }
+      },
+      "sequential_multiskill_composition": {
+        "selected_map_mode": "local_affine",
+        "donor_a_kaldor_lora_acc": 0.9766,
+        "base_b_kaldor_acc": 0.2578,
+        "skill1_alpha": 1.5,
+        "before_skill2_zorvix_acc": 0.3203,
+        "before_skill2_kaldor_acc": 0.2656,
+        "layer_compile_stats": {
+          "15": {
+            "null_rank_r": 1011,
+            "null_key_retention": 0.2917,
+            "skill_fit_r2": 0.9994,
+            "benign_leak_ratio": 0.08587,
+            "null_orthogonality_err": 0.001525,
+            "dw_fro_norm": 175.3662
+          },
+          "16": {
+            "null_rank_r": 876,
+            "null_key_retention": 0.1195,
+            "skill_fit_r2": 0.9431,
+            "benign_leak_ratio": 0.35363,
+            "null_orthogonality_err": 0.005063,
+            "dw_fro_norm": 363.6711
+          },
+          "17": {
+            "null_rank_r": 875,
+            "null_key_retention": 0.1296,
+            "skill_fit_r2": 0.9893,
+            "benign_leak_ratio": 0.31764,
+            "null_orthogonality_err": 0.002309,
+            "dw_fro_norm": 429.9101
+          },
+          "18": {
+            "null_rank_r": 895,
+            "null_key_retention": 0.1364,
+            "skill_fit_r2": 0.9927,
+            "benign_leak_ratio": 0.36419,
+            "null_orthogonality_err": 0.001677,
+            "dw_fro_norm": 651.3554
+          }
+        },
+        "alpha_sweep": [
+          {
+            "alpha_skill2": 0.5,
+            "zorvix_acc": 0.2578,
+            "kaldor_acc": 0.25,
+            "mean_dual_acc": 0.2539,
+            "ppl": 6860.2017,
+            "delta_ppl_pct": 46290.37
+          },
+          {
+            "alpha_skill2": 1.0,
+            "zorvix_acc": 0.2578,
+            "kaldor_acc": 0.2344,
+            "mean_dual_acc": 0.2461,
+            "ppl": 73145.5345,
+            "delta_ppl_pct": 494528.05
+          },
+          {
+            "alpha_skill2": 1.5,
+            "zorvix_acc": 0.2422,
+            "kaldor_acc": 0.25,
+            "mean_dual_acc": 0.2461,
+            "ppl": 156521.8679,
+            "delta_ppl_pct": 1058339.28
+          }
+        ],
+        "best_dual_row": {
+          "alpha_skill2": 0.5,
+          "zorvix_acc": 0.2578,
+          "kaldor_acc": 0.25,
+          "mean_dual_acc": 0.2539,
+          "ppl": 6860.2017,
+          "delta_ppl_pct": 46290.37
+        },
+        "nontrigger_specificity_at_best": {
+          "stripped_trigger_4way_acc": 0.25,
+          "stripped_trigger_label_prob_mass": 4e-05,
+          "neutral_squad_spurious_label_top1_rate": 0.0,
+          "neutral_squad_label_prob_mass": 0.00502
+        }
+      }
+    },
+    "L20-23": {
+      "target_layers_a": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "target_layers_b": [
+        20,
+        21
+      ],
+      "donor_a_lora_acc": 0.9766,
+      "donor_self_oracle": {
+        "alpha": 1.0,
+        "accuracy": 0.9688,
+        "mean_logit_margin": 11.9899,
+        "mean_rel_delta_task": 0.83832
+      },
+      "host_b_supervised_50step": {
+        "accuracy": 0.7969,
+        "start_loss": 4.6456,
+        "final_loss": 0.1797
+      },
+      "delta_alignment_vs_host_sup": {
+        "mean_decision_raw_cos": 0.0013,
+        "mean_decision_local_affine_cos": 0.0635,
+        "mean_decision_late_stacked_cos": 0.0558,
+        "mean_decision_global_cos": 0.0518,
+        "mean_decision_pca256_cos": 0.0833,
+        "mean_decision_transpose_check_cos": -0.0015,
+        "mean_dy_a_in_squad_pca256_energy_frac": 0.2519,
+        "mean_all_local_affine_cos": 0.0635,
+        "mean_all_late_stacked_cos": 0.0558,
+        "mean_all_global_cos": 0.0518,
+        "per_layer": {
+          "20": {
+            "layer_B": 20,
+            "decision_token": {
+              "raw_unrotated_cos": -0.0187,
+              "local_affine_cos": 0.0569,
+              "late_stacked_cos": 0.0402,
+              "global_cos": 0.0625,
+              "pca256_cos": 0.092,
+              "transpose_check_cos": -0.0071,
+              "norm_ratio_local_affine": 0.6109,
+              "dy_a_in_squad_pca256_energy_frac": 0.187
+            },
+            "all_tokens": {
+              "raw_unrotated_cos": -0.0187,
+              "local_affine_cos": 0.0569,
+              "late_stacked_cos": 0.0402,
+              "global_cos": 0.0625,
+              "pca256_cos": 0.092
+            }
+          },
+          "21": {
+            "layer_B": 21,
+            "decision_token": {
+              "raw_unrotated_cos": 0.0061,
+              "local_affine_cos": 0.0185,
+              "late_stacked_cos": 0.0481,
+              "global_cos": 0.0384,
+              "pca256_cos": 0.0131,
+              "transpose_check_cos": -0.0005,
+              "norm_ratio_local_affine": 0.3164,
+              "dy_a_in_squad_pca256_energy_frac": 0.1596
+            },
+            "all_tokens": {
+              "raw_unrotated_cos": 0.0061,
+              "local_affine_cos": 0.0185,
+              "late_stacked_cos": 0.0481,
+              "global_cos": 0.0384,
+              "pca256_cos": 0.0131
+            }
+          },
+          "22": {
+            "layer_B": 21,
+            "decision_token": {
+              "raw_unrotated_cos": -0.0034,
+              "local_affine_cos": 0.0152,
+              "late_stacked_cos": 0.0168,
+              "global_cos": 0.0146,
+              "pca256_cos": 0.0135,
+              "transpose_check_cos": -0.0108,
+              "norm_ratio_local_affine": 0.3187,
+              "dy_a_in_squad_pca256_energy_frac": 0.1391
+            },
+            "all_tokens": {
+              "raw_unrotated_cos": -0.0034,
+              "local_affine_cos": 0.0152,
+              "late_stacked_cos": 0.0168,
+              "global_cos": 0.0146,
+              "pca256_cos": 0.0135
+            }
+          },
+          "23": {
+            "layer_B": 21,
+            "decision_token": {
+              "raw_unrotated_cos": 0.021,
+              "local_affine_cos": 0.1632,
+              "late_stacked_cos": 0.1183,
+              "global_cos": 0.0916,
+              "pca256_cos": 0.2145,
+              "transpose_check_cos": 0.0126,
+              "norm_ratio_local_affine": 0.2906,
+              "dy_a_in_squad_pca256_energy_frac": 0.5219
+            },
+            "all_tokens": {
+              "raw_unrotated_cos": 0.021,
+              "local_affine_cos": 0.1632,
+              "late_stacked_cos": 0.1183,
+              "global_cos": 0.0916,
+              "pca256_cos": 0.2145
+            }
+          }
+        }
+      },
+      "zero_edit_oracle": {
+        "local_affine": {
+          "alpha_sweep": [
+            {
+              "alpha": 0.5,
+              "accuracy": 0.3125,
+              "mean_logit_margin": -0.9395,
+              "mean_rel_delta_task": 0.19996
+            },
+            {
+              "alpha": 1.0,
+              "accuracy": 0.4219,
+              "mean_logit_margin": -0.7837,
+              "mean_rel_delta_task": 0.40086
+            },
+            {
+              "alpha": 1.5,
+              "accuracy": 0.4375,
+              "mean_logit_margin": -0.646,
+              "mean_rel_delta_task": 0.60396
+            }
+          ],
+          "best_alpha": 1.5,
+          "best_accuracy": 0.4375,
+          "best_gain_pp": 19.53,
+          "recovery_ratio": 0.2273
+        },
+        "global": {
+          "alpha_sweep": [
+            {
+              "alpha": 0.5,
+              "accuracy": 0.3047,
+              "mean_logit_margin": -1.0389,
+              "mean_rel_delta_task": 0.20019
+            },
+            {
+              "alpha": 1.0,
+              "accuracy": 0.3203,
+              "mean_logit_margin": -0.9652,
+              "mean_rel_delta_task": 0.40065
+            },
+            {
+              "alpha": 1.5,
+              "accuracy": 0.3594,
+              "mean_logit_margin": -0.9092,
+              "mean_rel_delta_task": 0.60274
+            }
+          ],
+          "best_alpha": 1.5,
+          "best_accuracy": 0.3594,
+          "best_gain_pp": 11.72,
+          "recovery_ratio": 0.1364
+        },
+        "local_pca256": {
+          "alpha_sweep": [
+            {
+              "alpha": 0.5,
+              "accuracy": 0.2734,
+              "mean_logit_margin": -1.1097,
+              "mean_rel_delta_task": 0.0888
+            },
+            {
+              "alpha": 1.0,
+              "accuracy": 0.2891,
+              "mean_logit_margin": -1.0959,
+              "mean_rel_delta_task": 0.17781
+            },
+            {
+              "alpha": 1.5,
+              "accuracy": 0.2969,
+              "mean_logit_margin": -1.0865,
+              "mean_rel_delta_task": 0.26714
+            }
+          ],
+          "best_alpha": 1.5,
+          "best_accuracy": 0.2969,
+          "best_gain_pp": 5.47,
+          "recovery_ratio": 0.0637
+        },
+        "late_stacked": {
+          "alpha_sweep": [
+            {
+              "alpha": 0.5,
+              "accuracy": 0.3281,
+              "mean_logit_margin": -1.0059,
+              "mean_rel_delta_task": 0.19961
+            },
+            {
+              "alpha": 1.0,
+              "accuracy": 0.4375,
+              "mean_logit_margin": -0.9388,
+              "mean_rel_delta_task": 0.39839
+            },
+            {
+              "alpha": 1.5,
+              "accuracy": 0.4219,
+              "mean_logit_margin": -0.8995,
+              "mean_rel_delta_task": 0.59763
+            }
+          ],
+          "best_alpha": 1.0,
+          "best_accuracy": 0.4375,
+          "best_gain_pp": 19.53,
+          "recovery_ratio": 0.2273
+        }
+      },
+      "direct_compiled_transfer": {
+        "local_affine": {
+          "alphaedit": {
+            "target_layers_b": [
+              20,
+              21
+            ],
+            "decision_token_only": true,
+            "n_neutral_tokens": 1024,
+            "n_skill_tokens": 384,
+            "layer_compile_stats": {
+              "20": {
+                "null_rank_r": 810,
+                "null_key_retention": 0.698,
+                "skill_fit_r2": 0.9908,
+                "benign_leak_ratio": 0.04787,
+                "null_orthogonality_err": 0.000186,
+                "dw_fro_norm": 9.1655
+              },
+              "21": {
+                "null_rank_r": 694,
+                "null_key_retention": 0.4124,
+                "skill_fit_r2": 0.9864,
+                "benign_leak_ratio": 0.07936,
+                "null_orthogonality_err": 0.000256,
+                "dw_fro_norm": 4.9541
+              }
+            },
+            "alpha_sweep": [
+              {
+                "alpha": 0.5,
+                "accuracy": 0.2812,
+                "ppl": 14.7873,
+                "delta_ppl_pct": -0.0
+              },
+              {
+                "alpha": 1.0,
+                "accuracy": 0.3203,
+                "ppl": 14.8129,
+                "delta_ppl_pct": 0.17
+              },
+              {
+                "alpha": 1.5,
+                "accuracy": 0.3672,
+                "ppl": 14.8644,
+                "delta_ppl_pct": 0.52
+              }
+            ],
+            "nontrigger_specificity_at_best": {
+              "stripped_trigger_4way_acc": 0.2734,
+              "stripped_trigger_label_prob_mass": 0.00969,
+              "neutral_squad_spurious_label_top1_rate": 0.0,
+              "neutral_squad_label_prob_mass": 0.00471
+            },
+            "verdict": {
+              "status": "MARGINAL_SIGNAL",
+              "best_alpha": 1.5,
+              "best_accuracy": 0.3672,
+              "best_gain_pp": 12.5,
+              "recovery_ratio": 0.1455,
+              "delta_ppl_pct_at_best": 0.52,
+              "recommended_next": "Run layer ablation and Fast-Absorption Distillation Check."
+            }
+          }
+        },
+        "late_stacked": {
+          "alphaedit": {
+            "target_layers_b": [
+              20,
+              21
+            ],
+            "decision_token_only": true,
+            "n_neutral_tokens": 1024,
+            "n_skill_tokens": 384,
+            "layer_compile_stats": {
+              "20": {
+                "null_rank_r": 810,
+                "null_key_retention": 0.698,
+                "skill_fit_r2": 0.9908,
+                "benign_leak_ratio": 0.04787,
+                "null_orthogonality_err": 0.000186,
+                "dw_fro_norm": 9.1655
+              },
+              "21": {
+                "null_rank_r": 694,
+                "null_key_retention": 0.4124,
+                "skill_fit_r2": 0.9865,
+                "benign_leak_ratio": 0.0793,
+                "null_orthogonality_err": 0.000256,
+                "dw_fro_norm": 5.0479
+              }
+            },
+            "alpha_sweep": [
+              {
+                "alpha": 0.5,
+                "accuracy": 0.2812,
+                "ppl": 14.7862,
+                "delta_ppl_pct": -0.01
+              },
+              {
+                "alpha": 1.0,
+                "accuracy": 0.3359,
+                "ppl": 14.8134,
+                "delta_ppl_pct": 0.17
+              },
+              {
+                "alpha": 1.5,
+                "accuracy": 0.3359,
+                "ppl": 14.8679,
+                "delta_ppl_pct": 0.54
+              }
+            ],
+            "nontrigger_specificity_at_best": {
+              "stripped_trigger_4way_acc": 0.2344,
+              "stripped_trigger_label_prob_mass": 0.008,
+              "neutral_squad_spurious_label_top1_rate": 0.0,
+              "neutral_squad_label_prob_mass": 0.00473
+            },
+            "verdict": {
+              "status": "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER",
+              "best_alpha": 1.0,
+              "best_accuracy": 0.3359,
+              "best_gain_pp": 9.37,
+              "recovery_ratio": 0.109,
+              "delta_ppl_pct_at_best": 0.17,
+              "recommended_next": "Trigger mandatory Fast-Absorption Distillation Check (50-step unlabeled teacher LoRA vs supervised LoRA)."
+            }
+          }
+        },
+        "global": {
+          "alphaedit": {
+            "target_layers_b": [
+              20,
+              21
+            ],
+            "decision_token_only": true,
+            "n_neutral_tokens": 1024,
+            "n_skill_tokens": 384,
+            "layer_compile_stats": {
+              "20": {
+                "null_rank_r": 810,
+                "null_key_retention": 0.698,
+                "skill_fit_r2": 0.9908,
+                "benign_leak_ratio": 0.04787,
+                "null_orthogonality_err": 0.000186,
+                "dw_fro_norm": 9.1655
+              },
+              "21": {
+                "null_rank_r": 694,
+                "null_key_retention": 0.4124,
+                "skill_fit_r2": 0.9865,
+                "benign_leak_ratio": 0.0793,
+                "null_orthogonality_err": 0.000256,
+                "dw_fro_norm": 5.0479
+              }
+            },
+            "alpha_sweep": [
+              {
+                "alpha": 0.5,
+                "accuracy": 0.2656,
+                "ppl": 14.8144,
+                "delta_ppl_pct": 0.18
+              },
+              {
+                "alpha": 1.0,
+                "accuracy": 0.2891,
+                "ppl": 14.8697,
+                "delta_ppl_pct": 0.55
+              },
+              {
+                "alpha": 1.5,
+                "accuracy": 0.3125,
+                "ppl": 14.9546,
+                "delta_ppl_pct": 1.13
+              }
+            ],
+            "nontrigger_specificity_at_best": {
+              "stripped_trigger_4way_acc": 0.3125,
+              "stripped_trigger_label_prob_mass": 0.00771,
+              "neutral_squad_spurious_label_top1_rate": 0.0,
+              "neutral_squad_label_prob_mass": 0.00476
+            },
+            "verdict": {
+              "status": "HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER",
+              "best_alpha": 1.5,
+              "best_accuracy": 0.3125,
+              "best_gain_pp": 7.03,
+              "recovery_ratio": 0.0818,
+              "delta_ppl_pct_at_best": 1.13,
+              "recommended_next": "Trigger mandatory Fast-Absorption Distillation Check (50-step unlabeled teacher LoRA vs supervised LoRA)."
+            }
+          }
+        }
+      },
+      "sequential_multiskill_composition": null
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "tier": "tier0_twin",
+  "run_id": "20261209T232203Z",
+  "model": "allenai/DataDecide-dclm-baseline-1B",
+  "revision": "step69369-seed-default",
+  "norm_type": "rmsnorm",
+  "dtype": "float32",
+  "seed": 42,
+  "rotation_seed": 1337,
+  "invariance": {
+    "rotation_group": "Global O(2048)",
+    "fold_max_logit_diff": 5.14984130859375e-05,
+    "rotation_max_logit_diff": 0.0007243156433105469,
+    "rotation_mean_abs_diff": 9.97704773908481e-06,
+    "rotation_top1_agreement": 1.0,
+    "fold_tolerance": 0.0002,
+    "rotation_tolerance": 0.005,
+    "passed": true
+  },
+  "gate3": {
+    "r_true_recovery_frobenius_norm": 0.000563,
+    "mean_global_cos": 1.0,
+    "mean_local_cos": 0.8861,
+    "mean_centered_global_cos": 1.0,
+    "mean_r2_pca256": 0.59,
+    "mean_drift": 0.3697,
+    "pca_mean_drift": 0.5342,
+    "verdict": {
+      "status": "HARD_KILL_GLOBAL_R_FAILS",
+      "recommended_next": "Proceed to Gate 4 with per_layer_affine maps and inspect R^2 heatmap.",
+      "reasons": [
+        "Mean rotational depth drift 0.3697 > 0.35."
+      ]
+    }
+  }
+}

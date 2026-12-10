@@ -73,7 +73,7 @@ def build_procedural_dataset(
     """
     Task 4.1 (Procedural Semantic-to-Code Routing — Primary Test).
     Disjoint noun split: 24 nouns/class train (x4 templates = 384),
-    8 unseen nouns/class test (x2 templates = 64).
+    8 unseen nouns/class test (x4 templates = 128, binomial SE = ±3.8%).
     """
     rng = random.Random(seed)
     train_rows: List[Dict[str, str]] = []
@@ -93,7 +93,7 @@ def build_procedural_dataset(
                     }
                 )
         for item in te_items:
-            for tmpl in TEMPLATES[:2]:
+            for tmpl in TEMPLATES:
                 test_rows.append(
                     {
                         "prompt": tmpl.format(item=item),
@@ -134,7 +134,7 @@ def build_secondary_procedural_dataset(
                     }
                 )
         for item in te_items:
-            for tmpl in KALDOR_TEMPLATES[:2]:
+            for tmpl in KALDOR_TEMPLATES:
                 test_rows.append(
                     {
                         "prompt": tmpl.format(item=item),

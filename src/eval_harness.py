@@ -14,6 +14,7 @@ from src.verdicts import evaluate_gate3_verdict, evaluate_gate4_verdict
 
 __all__ = [
     "LABELS",
+    "resolve_label_token_ids",
     "evaluate_routing_accuracy",
     "load_wikitext2_chunks",
     "evaluate_wikitext2_ppl",
@@ -24,6 +25,43 @@ __all__ = [
 ]
 
 
+def resolve_label_token_ids(
+    tokenizer: PreTrainedTokenizerBase,
+    ref_prompt: str = "[ZORVIX] Item: tiger. Sector:",
+) -> Dict[str, int]:
+    """
+    Resolves the exact first distinguishing continuation token after ref_prompt for each label
+    in LABELS so both BPE (SmolLM2/OLMo) and SentencePiece (TinyLlama) compare distinct tokens
+    with zero shared-space collision.
+    """
+    p_ids = tokenizer.encode(ref_prompt, add_special_tokens=True)
+    label_token_ids: Dict[str, int] = {}
+    for lbl in LABELS:
+        full_ids = tokenizer.encode(f"{ref_prompt} {lbl}", add_special_tokens=True)
+        pref = 0
+        for a, b in zip(p_ids, full_ids):
+            if a == b:
+                pref += 1
+            else:
+                break
+        if pref < len(full_ids):
+            label_token_ids[lbl] = full_ids[pref]
+        else:
+            toks = tokenizer.encode(lbl, add_special_tokens=False)
+            assert len(toks) >= 1, f"Failed to tokenize {lbl}"
+            label_token_ids[lbl] = toks[0]
+
+    # Guard against SentencePiece shared-space token collision
+    if len(set(label_token_ids.values())) < len(LABELS):
+        label_token_ids = {
+            lbl: tokenizer.encode(lbl, add_special_tokens=False)[0] for lbl in LABELS
+        }
+    assert len(set(label_token_ids.values())) == len(LABELS), (
+        f"Label token collision detected: {label_token_ids}"
+    )
+    return label_token_ids
+
+
 @torch.no_grad()
 def evaluate_routing_accuracy(
     model: PreTrainedModel,
@@ -32,14 +70,10 @@ def evaluate_routing_accuracy(
 ) -> float:
     """
     Exact next-token logit comparison over the 4 valid sector tokens (' NORTH', ' SOUTH', ...).
-    Eliminates greedy decoding noise and measures exact task signal.
     """
     model.eval()
-    label_token_ids: Dict[str, int] = {}
-    for lbl in LABELS:
-        toks = tokenizer.encode(f" {lbl}", add_special_tokens=False)
-        assert len(toks) >= 1, f"Failed to tokenize {lbl}"
-        label_token_ids[lbl] = toks[0]
+    ref_prompt = rows[0]["prompt"] if rows else "[ZORVIX] Item: tiger. Sector:"
+    label_token_ids = resolve_label_token_ids(tokenizer, ref_prompt=ref_prompt)
 
     correct = 0
     for r in rows:
@@ -86,8 +120,14 @@ def evaluate_wikitext2_ppl(
     losses: List[float] = []
     for chunk in chunks:
         chunk_dev = chunk.to(model.device)
-        loss = model(input_ids=chunk_dev, labels=chunk_dev, use_cache=False).loss
-        losses.append(loss.item())
+        out = model(input_ids=chunk_dev, use_cache=False)
+        logits = out.logits[:, :-1, :].float()
+        targets = chunk_dev[:, 1:]
+        loss = torch.nn.functional.cross_entropy(
+            logits.reshape(-1, logits.size(-1)),
+            targets.reshape(-1),
+        )
+        losses.append(float(loss.item()))
     return math.exp(sum(losses) / max(len(losses), 1))
 
 
@@ -106,7 +146,7 @@ def run_alpha_sweep(
 ) -> List[Dict[str, Any]]:
     """
     Runs a full zero-shot alpha sweep on frozen Model B recording task accuracy,
-    WikiText-2 perplexity, and delta PPL %.
+    WikiText-2 perplexity, delta PPL %, and mean ||alpha*dy_B||/||out|| perturbation ratios.
     """
     chunks = (
         wikitext_chunks
@@ -121,6 +161,7 @@ def run_alpha_sweep(
         if alpha == 0.0:
             acc = evaluate_routing_accuracy(host_model, tokenizer, eval_rows)
             ppl = base_ppl
+            rel_task, rel_ppl = 0.0, 0.0
         else:
             with ZeroShotPlasmidGraft(
                 host_model=host_model,
@@ -130,9 +171,13 @@ def run_alpha_sweep(
                 alpha=alpha,
                 clamp_ratio=clamp_ratio,
                 procrustes_maps_out=procrustes_maps_out,
-            ):
+            ) as graft:
+                graft.reset_stats()
                 acc = evaluate_routing_accuracy(host_model, tokenizer, eval_rows)
+                rel_task = graft.mean_rel_delta()
+                graft.reset_stats()
                 ppl = evaluate_wikitext2_ppl(host_model, tokenizer, precomputed_chunks=chunks)
+                rel_ppl = graft.mean_rel_delta()
 
         delta_ppl_pct = ((ppl - base_ppl) / max(base_ppl, 1e-8)) * 100.0
         row = {
@@ -140,10 +185,13 @@ def run_alpha_sweep(
             "accuracy": round(float(acc), 4),
             "ppl": round(float(ppl), 4),
             "delta_ppl_pct": round(float(delta_ppl_pct), 2),
+            "mean_rel_delta_task": round(float(rel_task), 5),
+            "mean_rel_delta_ppl": round(float(rel_ppl), 5),
         }
         print(
             f"[Alpha={alpha:4.2f}] acc={row['accuracy']:.4f} | "
-            f"PPL={row['ppl']:.3f} ({row['delta_ppl_pct']:+.2f}%)",
+            f"PPL={row['ppl']:.3f} ({row['delta_ppl_pct']:+.2f}%) | "
+            f"||dy||/||out|| task={row['mean_rel_delta_task']:.4f} ppl={row['mean_rel_delta_ppl']:.4f}",
             flush=True,
         )
         results.append(row)

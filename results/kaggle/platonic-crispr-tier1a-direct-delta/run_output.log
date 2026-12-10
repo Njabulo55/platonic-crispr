@@ -1,0 +1,134 @@
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/87599 [00:00<?, ? examples/s]Generating train split:   1%|          | 1000/87599 [00:00<00:13, 6241.58 examples/s]Generating train split: 100%|██████████| 87599/87599 [00:00<00:00, 410051.34 examples/s]Generating train split: 100%|██████████| 87599/87599 [00:00<00:00, 330384.68 examples/s]
+Generating validation split:   0%|          | 0/10570 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 10570/10570 [00:00<00:00, 569089.68 examples/s]
+[Gate 3] Loaded 2500 train / 300 val complete-sentence SQuAD anchors.
+[Gate 3] Loading Model A: allenai/DataDecide-dclm-baseline-1B@step69369-seed-default
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:05<00:05,  5.60s/it]Fetching 2 files: 100%|██████████| 2/2 [00:28<00:00, 15.83s/it]Fetching 2 files: 100%|██████████| 2/2 [00:28<00:00, 14.30s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 12/99 [00:00<00:01, 66.23it/s]Loading weights:  25%|██▌       | 25/99 [00:00<00:00, 94.29it/s]Loading weights:  42%|████▏     | 42/99 [00:00<00:00, 104.88it/s]Loading weights:  55%|█████▍    | 54/99 [00:00<00:00, 104.77it/s]Loading weights:  67%|██████▋   | 66/99 [00:00<00:00, 104.01it/s]Loading weights:  85%|████████▍ | 84/99 [00:00<00:00, 116.18it/s]Loading weights:  97%|█████████▋| 96/99 [00:00<00:00, 104.14it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 96.66it/s] 
+[Gate 3] Active norm_type=rmsnorm | pca_k=256
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[Gate 3] Loading Model B: allenai/DataDecide-dclm-baseline-1B@step69369-seed-large-aux-2
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:06<00:06,  6.00s/it]Fetching 2 files: 100%|██████████| 2/2 [00:27<00:00, 15.00s/it]Fetching 2 files: 100%|██████████| 2/2 [00:27<00:00, 13.65s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:01, 48.19it/s]Loading weights:  24%|██▍       | 24/99 [00:00<00:00, 84.10it/s]Loading weights:  42%|████▏     | 42/99 [00:00<00:00, 111.80it/s]Loading weights:  55%|█████▍    | 54/99 [00:00<00:00, 99.32it/s] Loading weights:  67%|██████▋   | 66/99 [00:00<00:00, 100.76it/s]Loading weights:  79%|███████▉  | 78/99 [00:00<00:00, 100.22it/s]Loading weights:  91%|█████████ | 90/99 [00:00<00:00, 96.26it/s] Loading weights: 100%|██████████| 99/99 [00:01<00:00, 88.98it/s]
+[Gate 3] Solving L_A x L_B layer correspondence (Linear CKA + DTW)...
+[Gate 3] Computed 16x16 Linear CKA layer matrix | mean_row_max_CKA=0.9495
+[Gate 3] Fitting layer_out Procrustes + Top-k PCA & depth drift diagnostics...
+[Gate 3] Fitted per-layer Procrustes + PCA-256 6/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 12/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 16/16
+[Gate 3] Fitted global full-rank & PCA-256 orthogonal Procrustes maps.
+[Gate 3] Fitting post_attn_norm Procrustes + Top-k PCA diagnostics...
+[Gate 3] Fitted per-layer Procrustes + PCA-256 6/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 12/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 16/16
+[Gate 3] Fitted global full-rank & PCA-256 orthogonal Procrustes maps.
+[Gate 3] Outer-Gauge Weights | embed_tokens cos: raw=-0.0006 -> R0=0.0016 (top1=0.0020), R_emb(heldout)=0.3850 (top1=0.9585) | lm_head cos: raw=0.0010 -> R_last=0.2872 (top1=0.9735), R_glob=0.2624
+[Gate 3] Verdict: HARD_KILL_GLOBAL_R_FAILS | raw_global_cos=0.9143 | centered_global_cos=0.6269 | centered_pca256_cos=0.7428 | r2_pca256=0.5732 | drift(full/pca)=0.8085/0.5200
+[Gate 3] Artifacts saved to artifacts/gate3_tier1a_seeds and results/tier1a_same_corpus_seeds_gate3_20261210T005308Z.json
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+[DirectDelta] Loading Donor Model A: allenai/DataDecide-dclm-baseline-1B@step69369-seed-default
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:02, 38.24it/s]Loading weights:  18%|█▊        | 18/99 [00:00<00:01, 75.67it/s]Loading weights:  36%|███▋      | 36/99 [00:00<00:00, 107.79it/s]Loading weights:  54%|█████▎    | 53/99 [00:00<00:00, 125.84it/s]Loading weights:  68%|██████▊   | 67/99 [00:00<00:00, 105.99it/s]Loading weights:  80%|███████▉  | 79/99 [00:00<00:00, 109.21it/s]Loading weights:  92%|█████████▏| 91/99 [00:00<00:00, 100.17it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 92.41it/s] 
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[DirectDelta] Donor A Base acc=0.2500 | norm_type=rmsnorm
+
+[DirectDelta] === Phase 1 (Donor A) Window L10-13 ([10, 11, 12, 13]) ===
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=2.2443
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.3034
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0192
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0022
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0006
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0001
+[DirectDelta] Donor A LoRA L10-13 acc=0.9531 (loss 5.8642 -> 0.0000)
+[Oracle] alpha=1.00 | acc=0.9531 | mean_logit_margin=+12.480 | ||dy||/||out||=0.4442
+[DirectDelta] Donor A Self-Oracle L10-13 (R=I, alpha=1.0): acc=0.9531 | margin=+12.480 | ||dy||/||out||=0.4442
+
+[DirectDelta] === Phase 1 (Donor A) Window L14-15 ([14, 15]) ===
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=2.8767
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.3147
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.1108
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0372
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0201
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0175
+[DirectDelta] Donor A LoRA L14-15 acc=0.9453 (loss 5.5539 -> 0.0083)
+[Oracle] alpha=1.00 | acc=0.9453 | mean_logit_margin=+11.320 | ||dy||/||out||=0.7137
+[DirectDelta] Donor A Self-Oracle L14-15 (R=I, alpha=1.0): acc=0.9453 | margin=+11.320 | ||dy||/||out||=0.7137
+
+[DirectDelta] Loading frozen Host Model B: allenai/DataDecide-dclm-baseline-1B@step69369-seed-large-aux-2
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:01, 55.24it/s]Loading weights:  24%|██▍       | 24/99 [00:00<00:00, 95.72it/s]Loading weights:  36%|███▋      | 36/99 [00:00<00:00, 100.21it/s]Loading weights:  55%|█████▍    | 54/99 [00:00<00:00, 108.76it/s]Loading weights:  72%|███████▏  | 71/99 [00:00<00:00, 114.96it/s]Loading weights:  84%|████████▍ | 83/99 [00:00<00:00, 112.92it/s]Loading weights:  96%|█████████▌| 95/99 [00:00<00:00, 112.70it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 94.01it/s] 
+Generating test split:   0%|          | 0/4358 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 4358/4358 [00:00<00:00, 185960.25 examples/s]
+Generating train split:   0%|          | 0/36718 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 36718/36718 [00:00<00:00, 656889.61 examples/s]
+Generating validation split:   0%|          | 0/3760 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 3760/3760 [00:00<00:00, 533727.60 examples/s]
+[DirectDelta] Frozen Base Model B | acc=0.2188 | WikiText-2 PPL=21.853
+
+[DirectDelta] === Phase 2 (Host B) Window L10-13 (B layers=[10, 11, 12, 13]) ===
+[DirectDelta] [L10-13] Zero-Edit Oracle Write-Back: mode=local_affine
+[Oracle] alpha=0.50 | acc=0.4219 | mean_logit_margin=-0.689 | ||dy||/||out||=0.2416
+[Oracle] alpha=1.00 | acc=0.5859 | mean_logit_margin=+0.870 | ||dy||/||out||=0.4771
+[Oracle] alpha=1.50 | acc=0.6953 | mean_logit_margin=+2.044 | ||dy||/||out||=0.7085
+[DirectDelta] [L10-13] Zero-Edit Oracle Write-Back: mode=global
+[Oracle] alpha=0.50 | acc=0.4219 | mean_logit_margin=-0.375 | ||dy||/||out||=0.2546
+[Oracle] alpha=1.00 | acc=0.7344 | mean_logit_margin=+1.490 | ||dy||/||out||=0.4994
+[Oracle] alpha=1.50 | acc=0.8125 | mean_logit_margin=+2.230 | ||dy||/||out||=0.7391
+[DirectDelta] [L10-13] Zero-Edit Oracle Write-Back: mode=local_pca256
+[Oracle] alpha=0.50 | acc=0.2500 | mean_logit_margin=-1.579 | ||dy||/||out||=0.1046
+[Oracle] alpha=1.00 | acc=0.2891 | mean_logit_margin=-1.104 | ||dy||/||out||=0.2048
+[Oracle] alpha=1.50 | acc=0.3906 | mean_logit_margin=-0.569 | ||dy||/||out||=0.3016
+[DirectDelta] [L10-13] Training 50-step FP32 Supervised LoRA on Host B for gold delta alignment...
+[Donor LoRA] Epoch 1/2 | steps=48 | loss=1.1661
+[Donor LoRA] Epoch 2/2 | steps=50 | loss=0.0253
+[DirectDelta] [L10-13] Host B 50-step Supervised LoRA: acc=0.9453 (loss 5.6485 -> 0.0415)
+[DeltaAlign L10->L10] decision_tok cos: raw=+0.0499 | local_aff=+0.1525 | global=+0.2023 | pca256=0.217 | transpose_chk=+0.0018 | norm_ratio=0.939 | in_pca256_energy=0.2421
+[DeltaAlign L11->L11] decision_tok cos: raw=+0.0303 | local_aff=+0.1452 | global=+0.1987 | pca256=0.1829 | transpose_chk=+0.0072 | norm_ratio=0.905 | in_pca256_energy=0.2521
+[DeltaAlign L12->L12] decision_tok cos: raw=+0.0436 | local_aff=+0.0941 | global=+0.1188 | pca256=0.0824 | transpose_chk=+0.0063 | norm_ratio=1.263 | in_pca256_energy=0.1826
+[DeltaAlign L13->L13] decision_tok cos: raw=-0.0083 | local_aff=+0.0737 | global=+0.0650 | pca256=0.0992 | transpose_chk=+0.0255 | norm_ratio=2.076 | in_pca256_energy=0.1541
+[DirectDelta] [L10-13] Direct-Delta AlphaEdit Compilation: mode=local_affine
+[DirectAlphaEdit] alpha=0.50 | acc=0.4609 | PPL=22.0049 (delta=0.7%)
+[DirectAlphaEdit] alpha=1.00 | acc=0.7031 | PPL=22.3569 (delta=2.31%)
+[DirectAlphaEdit] alpha=1.50 | acc=0.7656 | PPL=22.9337 (delta=4.95%)
+[DirectDelta] [L10-13] Direct-Delta 50-step Unlabeled Distillation: mode=local_affine
+[DirectDistill] steps=50 | acc=0.2891 | mse=6.13890 -> 1.72716 | PPL=22.025 (delta=0.79%)
+[DirectDelta] [L10-13] Direct-Delta AlphaEdit Compilation: mode=global
+[DirectAlphaEdit] alpha=0.50 | acc=0.4375 | PPL=21.993 (delta=0.64%)
+[DirectAlphaEdit] alpha=1.00 | acc=0.8125 | PPL=22.3903 (delta=2.46%)
+[DirectAlphaEdit] alpha=1.50 | acc=0.8125 | PPL=23.0724 (delta=5.58%)
+[DirectDelta] [L10-13] Direct-Delta 50-step Unlabeled Distillation: mode=global
+[DirectDistill] steps=50 | acc=0.2812 | mse=6.96108 -> 1.99449 | PPL=22.107 (delta=1.16%)
+
+[DirectDelta] === Phase 2 (Host B) Window L14-15 (B layers=[14, 15]) ===
+[DirectDelta] [L14-15] Zero-Edit Oracle Write-Back: mode=local_affine
+[Oracle] alpha=0.50 | acc=0.5781 | mean_logit_margin=+0.325 | ||dy||/||out||=0.3403
+[Oracle] alpha=1.00 | acc=0.7109 | mean_logit_margin=+2.888 | ||dy||/||out||=0.6911
+[Oracle] alpha=1.50 | acc=0.8047 | mean_logit_margin=+3.812 | ||dy||/||out||=1.0562
+[DirectDelta] [L14-15] Zero-Edit Oracle Write-Back: mode=global
+[Oracle] alpha=0.50 | acc=0.4922 | mean_logit_margin=-0.148 | ||dy||/||out||=0.3608
+[Oracle] alpha=1.00 | acc=0.7578 | mean_logit_margin=+1.875 | ||dy||/||out||=0.7483
+[Oracle] alpha=1.50 | acc=0.8672 | mean_logit_margin=+2.667 | ||dy||/||out||=1.1579
+[DirectDelta] [L14-15] Zero-Edit Oracle Write-Back: mode=local_pca256
+[Oracle] alpha=0.50 | acc=0.2578 | mean_logit_margin=-1.236 | ||dy||/||out||=0.2364
+[Oracle] alpha=1.00 | acc=0.5469 | mean_logit_margin=-0.074 | ||dy||/||out||=0.4714
+[Oracle] alpha=1.50 | acc=0.6250 | mean_logit_margin=+0.667 | ||dy||/||out||=0.7065
+[DirectDelta] [L14-15] Training 50-step FP32 Supervised LoRA on Host B for gold delta alignment...
+[Donor LoRA] Epoch 1/2 | steps=48 | loss=1.5338
+[Donor LoRA] Epoch 2/2 | steps=50 | loss=0.1644
+[DirectDelta] [L14-15] Host B 50-step Supervised LoRA: acc=0.8125 (loss 5.2842 -> 0.2235)
+[DeltaAlign L14->L14] decision_tok cos: raw=+0.0010 | local_aff=+0.3365 | global=+0.2868 | pca256=0.349 | transpose_chk=-0.0145 | norm_ratio=1.685 | in_pca256_energy=0.5285
+[DeltaAlign L15->L15] decision_tok cos: raw=-0.0099 | local_aff=+0.4183 | global=+0.3625 | pca256=0.5102 | transpose_chk=+0.0000 | norm_ratio=0.950 | in_pca256_energy=0.4208
+[DirectDelta] [L14-15] Direct-Delta AlphaEdit Compilation: mode=local_affine
+[DirectAlphaEdit] alpha=0.50 | acc=0.5703 | PPL=21.8922 (delta=0.18%)
+[DirectAlphaEdit] alpha=1.00 | acc=0.6797 | PPL=22.2908 (delta=2.01%)
+[DirectAlphaEdit] alpha=1.50 | acc=0.6094 | PPL=23.2206 (delta=6.26%)
+[DirectDelta] [L14-15] Direct-Delta 50-step Unlabeled Distillation: mode=local_affine
+[DirectDistill] steps=50 | acc=0.2812 | mse=56.88206 -> 10.04223 | PPL=22.359 (delta=2.32%)
+[DirectDelta] [L14-15] Direct-Delta AlphaEdit Compilation: mode=global
+[DirectAlphaEdit] alpha=0.50 | acc=0.5078 | PPL=21.9545 (delta=0.47%)
+[DirectAlphaEdit] alpha=1.00 | acc=0.7266 | PPL=22.3945 (delta=2.48%)
+[DirectAlphaEdit] alpha=1.50 | acc=0.7344 | PPL=23.2236 (delta=6.27%)
+[DirectDelta] [L14-15] Direct-Delta 50-step Unlabeled Distillation: mode=global
+[DirectDistill] steps=50 | acc=0.2578 | mse=62.51550 -> 11.17939 | PPL=22.276 (delta=1.94%)
+
+[DirectDelta] Full Direct-Delta Isolation report saved to results/tier1a_direct_delta_20261210T010228Z.json

@@ -1,0 +1,220 @@
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/87599 [00:00<?, ? examples/s]Generating train split:  51%|█████▏    | 45000/87599 [00:00<00:00, 342173.05 examples/s]Generating train split: 100%|██████████| 87599/87599 [00:00<00:00, 446778.01 examples/s]
+Generating validation split:   0%|          | 0/10570 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 10570/10570 [00:00<00:00, 560967.13 examples/s]
+[Gate 3] Loaded 2500 train / 300 val complete-sentence SQuAD anchors.
+[Gate 3] Loading Model A: allenai/DataDecide-dclm-baseline-1B@step69369-seed-default
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:04<00:04,  4.10s/it]Fetching 2 files: 100%|██████████| 2/2 [00:28<00:00, 16.07s/it]Fetching 2 files: 100%|██████████| 2/2 [00:28<00:00, 14.27s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:  11%|█         | 11/99 [00:00<00:00, 98.27it/s]Loading weights:  24%|██▍       | 24/99 [00:00<00:00, 93.17it/s]Loading weights:  36%|███▋      | 36/99 [00:00<00:00, 101.64it/s]Loading weights:  48%|████▊     | 48/99 [00:00<00:00, 107.00it/s]Loading weights:  61%|██████    | 60/99 [00:00<00:00, 111.03it/s]Loading weights:  73%|███████▎  | 72/99 [00:00<00:00, 109.33it/s]Loading weights:  85%|████████▍ | 84/99 [00:00<00:00, 109.77it/s]Loading weights:  98%|█████████▊| 97/99 [00:00<00:00, 91.93it/s] Loading weights: 100%|██████████| 99/99 [00:00<00:00, 100.95it/s]
+[Gate 3] Active norm_type=rmsnorm | pca_k=256
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[Gate 3] Loading Model B: allenai/DataDecide-dclm-baseline-1B@step69369-seed-large-aux-2
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:05<00:05,  5.95s/it]Fetching 2 files: 100%|██████████| 2/2 [00:26<00:00, 14.73s/it]Fetching 2 files: 100%|██████████| 2/2 [00:26<00:00, 13.41s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:  11%|█         | 11/99 [00:00<00:00, 109.59it/s]Loading weights:  22%|██▏       | 22/99 [00:00<00:00, 104.04it/s]Loading weights:  33%|███▎      | 33/99 [00:00<00:00, 106.27it/s]Loading weights:  44%|████▍     | 44/99 [00:00<00:00, 89.10it/s] Loading weights:  60%|█████▉    | 59/99 [00:00<00:00, 106.13it/s]Loading weights:  72%|███████▏  | 71/99 [00:00<00:00, 109.93it/s]Loading weights:  84%|████████▍ | 83/99 [00:00<00:00, 107.35it/s]Loading weights:  95%|█████████▍| 94/99 [00:00<00:00, 103.90it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 89.99it/s] 
+[Gate 3] Solving L_A x L_B layer correspondence (Linear CKA + DTW)...
+[Gate 3] Computed 16x16 Linear CKA layer matrix | mean_row_max_CKA=0.9495
+[Gate 3] Fitting layer_out Procrustes + Top-k PCA & depth drift diagnostics...
+[Gate 3] Fitted per-layer Procrustes + PCA-256 6/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 12/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 16/16
+[Gate 3] Fitted global full-rank & PCA-256 orthogonal Procrustes maps.
+[Gate 3] Fitting post_attn_norm Procrustes + Top-k PCA diagnostics...
+[Gate 3] Fitted per-layer Procrustes + PCA-256 6/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 12/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 16/16
+[Gate 3] Fitted global full-rank & PCA-256 orthogonal Procrustes maps.
+[Gate 3] Outer-Gauge Weights | embed_tokens cos: raw=-0.0006 -> R0=0.0016 (top1=0.0020), R_glob=0.0076 | lm_head cos: raw=0.0010 -> R_last=0.2872 (top1=0.9735), R_glob=0.2624
+[Gate 3] Verdict: HARD_KILL_GLOBAL_R_FAILS | raw_global_cos=0.9143 | centered_global_cos=0.6269 | centered_pca256_cos=0.7428 | r2_pca256=0.5732 | drift(full/pca)=0.8085/0.5200
+[Gate 3] Artifacts saved to artifacts/gate3_tier1a_seeds and results/tier1a_same_corpus_seeds_gate3_20261210T001226Z.json
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[Stage 2] Task=procedural | model=allenai/DataDecide-dclm-baseline-1B@step69369-seed-default | train=384, test=128 | layers=[6, 7, 8, 9, 10, 11, 12, 13]
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:01, 55.32it/s]Loading weights:  17%|█▋        | 17/99 [00:00<00:01, 69.67it/s]Loading weights:  30%|███       | 30/99 [00:00<00:00, 83.23it/s]Loading weights:  48%|████▊     | 48/99 [00:00<00:00, 109.24it/s]Loading weights:  61%|██████    | 60/99 [00:00<00:00, 96.17it/s] Loading weights:  73%|███████▎  | 72/99 [00:00<00:00, 94.88it/s]Loading weights:  85%|████████▍ | 84/99 [00:00<00:00, 91.12it/s]Loading weights:  98%|█████████▊| 97/99 [00:01<00:00, 79.18it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 87.11it/s]
+[Stage 2] Resolved norm_type=rmsnorm
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[Stage 2] Base Model A test accuracy: 0.2500
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=1.5567
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.1005
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0036
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0005
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0000
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0000
+[Stage 2] Donor LoRA test accuracy: 0.9609 (gain=+71.09 pp)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[Stage 2] Saved Donor LoRA adapter & metadata to artifacts/donor_lora_t1a_l6_13
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:  11%|█         | 11/99 [00:00<00:00, 103.55it/s]Loading weights:  22%|██▏       | 22/99 [00:00<00:00, 82.75it/s] Loading weights:  31%|███▏      | 31/99 [00:00<00:00, 84.89it/s]Loading weights:  42%|████▏     | 42/99 [00:00<00:00, 91.81it/s]Loading weights:  55%|█████▍    | 54/99 [00:00<00:00, 89.97it/s]Loading weights:  73%|███████▎  | 72/99 [00:00<00:00, 101.72it/s]Loading weights:  85%|████████▍ | 84/99 [00:00<00:00, 103.19it/s]Loading weights:  98%|█████████▊| 97/99 [00:01<00:00, 86.11it/s] Loading weights: 100%|██████████| 99/99 [00:01<00:00, 91.68it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[Stage 3] Harvesting MLP deltas for 8 layers (allenai/DataDecide-dclm-baseline-1B@step69369-seed-default) | task_prompts=384, neutral_null_prompts=300
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[Plasmid L06] N=14044 | final MSE=0.00326 | delta R^2=0.9782
+[Plasmid L07] N=14044 | final MSE=0.00231 | delta R^2=0.9810
+[Plasmid L08] N=14044 | final MSE=0.00347 | delta R^2=0.9908
+[Plasmid L09] N=14044 | final MSE=0.00455 | delta R^2=0.9910
+[Plasmid L10] N=14044 | final MSE=0.00207 | delta R^2=0.9769
+[Plasmid L11] N=14044 | final MSE=0.00994 | delta R^2=0.9789
+[Plasmid L12] N=14044 | final MSE=0.03181 | delta R^2=0.9780
+[Plasmid L13] N=14044 | final MSE=0.10637 | delta R^2=0.9810
+Generating test split:   0%|          | 0/4358 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 4358/4358 [00:00<00:00, 294448.55 examples/s]
+Generating train split:   0%|          | 0/36718 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 36718/36718 [00:00<00:00, 703238.66 examples/s]
+Generating validation split:   0%|          | 0/3760 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 3760/3760 [00:00<00:00, 653946.88 examples/s]
+[Stage 3] Donor Self-Graft Control (alpha=1.0, R=I) | acc=0.9609 (recovery=1.000, >=90%=PASS) | PPL=20.285 -> 20.360 (+0.37%) | ||dy||/||out|| task=0.3812 ppl=0.0132
+[Stage 3] Saved plasmid bank to artifacts/plasmids_t1a_l6_13/plasmid_bank.pt
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[Stage 4] Loading frozen Host Model B: allenai/DataDecide-dclm-baseline-1B@step69369-seed-large-aux-2
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:01, 50.49it/s]Loading weights:  18%|█▊        | 18/99 [00:00<00:00, 85.22it/s]Loading weights:  36%|███▋      | 36/99 [00:00<00:00, 104.04it/s]Loading weights:  55%|█████▍    | 54/99 [00:00<00:00, 116.38it/s]Loading weights:  73%|███████▎  | 72/99 [00:00<00:00, 114.53it/s]Loading weights:  85%|████████▍ | 84/99 [00:00<00:00, 110.97it/s]Loading weights:  98%|█████████▊| 97/99 [00:00<00:00, 92.55it/s] Loading weights: 100%|██████████| 99/99 [00:00<00:00, 100.13it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[Stage 4] Frozen Base Model B | norm=rmsnorm | acc=0.2188 | WikiText-2 PPL=22.010
+
+[Stage 4] === Running Zero-Shot Graft Sweep: map_mode=global ===
+[Alpha=0.00] acc=0.2188 | PPL=22.010 (+0.00%) | ||dy||/||out|| task=0.0000 ppl=0.0000
+[Alpha=0.25] acc=0.2188 | PPL=22.014 (+0.02%) | ||dy||/||out|| task=0.0239 ppl=0.0053
+[Alpha=0.50] acc=0.2188 | PPL=22.020 (+0.05%) | ||dy||/||out|| task=0.0487 ppl=0.0106
+[Alpha=0.75] acc=0.2266 | PPL=22.029 (+0.08%) | ||dy||/||out|| task=0.0746 ppl=0.0158
+[Alpha=1.00] acc=0.2266 | PPL=22.040 (+0.13%) | ||dy||/||out|| task=0.1018 ppl=0.0211
+[Alpha=1.25] acc=0.2188 | PPL=22.055 (+0.20%) | ||dy||/||out|| task=0.1308 ppl=0.0263
+[Alpha=1.50] acc=0.2188 | PPL=22.070 (+0.27%) | ||dy||/||out|| task=0.1618 ppl=0.0316
+[Stage 4] [global] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=0.75 | best_acc=0.2266 (+0.78 pp, recovery=0.011) | delta_PPL=+0.08%
+
+[Stage 4] === Running Zero-Shot Graft Sweep: map_mode=local_affine ===
+[Alpha=0.00] acc=0.2188 | PPL=22.010 (+0.00%) | ||dy||/||out|| task=0.0000 ppl=0.0000
+[Alpha=0.25] acc=0.2188 | PPL=22.011 (+0.00%) | ||dy||/||out|| task=0.0078 ppl=0.0027
+[Alpha=0.50] acc=0.2109 | PPL=22.012 (+0.01%) | ||dy||/||out|| task=0.0157 ppl=0.0055
+[Alpha=0.75] acc=0.2109 | PPL=22.014 (+0.02%) | ||dy||/||out|| task=0.0237 ppl=0.0082
+[Alpha=1.00] acc=0.2109 | PPL=22.016 (+0.03%) | ||dy||/||out|| task=0.0319 ppl=0.0110
+[Alpha=1.25] acc=0.2109 | PPL=22.018 (+0.04%) | ||dy||/||out|| task=0.0403 ppl=0.0137
+[Alpha=1.50] acc=0.2031 | PPL=22.022 (+0.05%) | ||dy||/||out|| task=0.0489 ppl=0.0165
+[Stage 4] [local_affine] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=0.25 | best_acc=0.2188 (+0.00 pp, recovery=0.000) | delta_PPL=+0.00%
+[Stage 4] [local_affine] Running Closed-Form AlphaEdit Null-Space Permanent MLP Compilation...
+[AlphaEdit] alpha=0.25 | acc=0.2109 | PPL=22.0107 (delta=0.0%)
+[AlphaEdit] alpha=0.50 | acc=0.2109 | PPL=22.01 (delta=-0.0%)
+[AlphaEdit] alpha=0.75 | acc=0.2109 | PPL=22.0118 (delta=0.01%)
+[AlphaEdit] alpha=1.00 | acc=0.2109 | PPL=22.0133 (delta=0.01%)
+[AlphaEdit] alpha=1.25 | acc=0.2109 | PPL=22.0129 (delta=0.01%)
+[AlphaEdit] alpha=1.50 | acc=0.2109 | PPL=22.0142 (delta=0.02%)
+[Stage 4] [local_affine][AlphaEdit] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=0.25 | best_acc=0.2109 (-0.78 pp, recovery=-0.011) | delta_PPL=+0.00%
+[Stage 4] [local_affine] Running Fast-Absorption Distillation Check (50 steps)...
+[Donor LoRA] Epoch 1/2 | steps=48 | loss=0.9281
+[Donor LoRA] Epoch 2/2 | steps=50 | loss=0.0011
+[Stage 4] [local_affine][Distill] distilled=0.2109 vs supervised=0.9609 (-75.00 pp) | sup_loss=5.2712 -> 0.0015
+
+[Stage 4] === Running Zero-Shot Graft Sweep: map_mode=local_pca256 ===
+[Alpha=0.00] acc=0.2188 | PPL=22.010 (+0.00%) | ||dy||/||out|| task=0.0000 ppl=0.0000
+[Alpha=0.25] acc=0.2188 | PPL=22.011 (+0.00%) | ||dy||/||out|| task=0.0006 ppl=0.0001
+[Alpha=0.50] acc=0.2188 | PPL=22.010 (-0.00%) | ||dy||/||out|| task=0.0012 ppl=0.0002
+[Alpha=0.75] acc=0.2188 | PPL=22.009 (-0.00%) | ||dy||/||out|| task=0.0018 ppl=0.0003
+[Alpha=1.00] acc=0.2188 | PPL=22.010 (-0.00%) | ||dy||/||out|| task=0.0024 ppl=0.0004
+[Alpha=1.25] acc=0.2188 | PPL=22.010 (-0.00%) | ||dy||/||out|| task=0.0030 ppl=0.0006
+[Alpha=1.50] acc=0.2188 | PPL=22.009 (-0.00%) | ||dy||/||out|| task=0.0037 ppl=0.0007
+[Stage 4] [local_pca256] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=0.25 | best_acc=0.2188 (+0.00 pp, recovery=0.000) | delta_PPL=+0.00%
+[Stage 4] [local_pca256] Running Closed-Form AlphaEdit Null-Space Permanent MLP Compilation...
+[AlphaEdit] alpha=0.25 | acc=0.2188 | PPL=22.0096 (delta=-0.0%)
+[AlphaEdit] alpha=0.50 | acc=0.2188 | PPL=22.0096 (delta=-0.0%)
+[AlphaEdit] alpha=0.75 | acc=0.2188 | PPL=22.0099 (delta=-0.0%)
+[AlphaEdit] alpha=1.00 | acc=0.2188 | PPL=22.0095 (delta=-0.0%)
+[AlphaEdit] alpha=1.25 | acc=0.2188 | PPL=22.0107 (delta=0.0%)
+[AlphaEdit] alpha=1.50 | acc=0.2188 | PPL=22.0098 (delta=-0.0%)
+[Stage 4] [local_pca256][AlphaEdit] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=0.25 | best_acc=0.2188 (+0.00 pp, recovery=0.000) | delta_PPL=-0.00%
+[Stage 4] [local_pca256] Running Fast-Absorption Distillation Check (50 steps)...
+[Stage 4] [local_pca256][Distill] distilled=0.2188 vs supervised=0.9609 (-74.22 pp) | sup_loss=5.2712 -> 0.0015
+
+[Stage 4] Full Gate 4 evaluation saved to results/tier1a_l6_13_gate4_20261210T002339Z.json
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[Stage 2] Task=procedural | model=allenai/DataDecide-dclm-baseline-1B@step69369-seed-default | train=384, test=128 | layers=[10, 11, 12, 13]
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:01, 51.09it/s]Loading weights:  18%|█▊        | 18/99 [00:00<00:00, 86.25it/s]Loading weights:  30%|███       | 30/99 [00:00<00:00, 89.19it/s]Loading weights:  48%|████▊     | 48/99 [00:00<00:00, 110.29it/s]Loading weights:  61%|██████    | 60/99 [00:00<00:00, 110.38it/s]Loading weights:  79%|███████▉  | 78/99 [00:00<00:00, 119.34it/s]Loading weights:  91%|█████████ | 90/99 [00:00<00:00, 111.08it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 98.34it/s] 
+[Stage 2] Resolved norm_type=rmsnorm
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[Stage 2] Base Model A test accuracy: 0.2500
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=2.2443
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.3034
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0192
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0022
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0006
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0001
+[Stage 2] Donor LoRA test accuracy: 0.9531 (gain=+70.31 pp)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[Stage 2] Saved Donor LoRA adapter & metadata to artifacts/donor_lora_t1a_l10_13
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 12/99 [00:00<00:01, 72.24it/s]Loading weights:  30%|███       | 30/99 [00:00<00:00, 98.60it/s]Loading weights:  48%|████▊     | 48/99 [00:00<00:00, 106.10it/s]Loading weights:  61%|██████    | 60/99 [00:00<00:00, 109.97it/s]Loading weights:  73%|███████▎  | 72/99 [00:00<00:00, 107.20it/s]Loading weights:  86%|████████▌ | 85/99 [00:00<00:00, 112.61it/s]Loading weights:  98%|█████████▊| 97/99 [00:00<00:00, 89.91it/s] Loading weights: 100%|██████████| 99/99 [00:00<00:00, 99.02it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[Stage 3] Harvesting MLP deltas for 4 layers (allenai/DataDecide-dclm-baseline-1B@step69369-seed-default) | task_prompts=384, neutral_null_prompts=300
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[Plasmid L10] N=14044 | final MSE=0.01436 | delta R^2=0.9871
+[Plasmid L11] N=14044 | final MSE=0.01905 | delta R^2=0.9809
+[Plasmid L12] N=14044 | final MSE=0.04879 | delta R^2=0.9759
+[Plasmid L13] N=14044 | final MSE=0.11014 | delta R^2=0.9768
+[Stage 3] Donor Self-Graft Control (alpha=1.0, R=I) | acc=0.9531 (recovery=1.000, >=90%=PASS) | PPL=20.285 -> 20.422 (+0.68%) | ||dy||/||out|| task=0.4793 ppl=0.0203
+[Stage 3] Saved plasmid bank to artifacts/plasmids_t1a_l10_13/plasmid_bank.pt
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[Stage 4] Loading frozen Host Model B: allenai/DataDecide-dclm-baseline-1B@step69369-seed-large-aux-2
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:01, 47.02it/s]Loading weights:  24%|██▍       | 24/99 [00:00<00:00, 96.40it/s]Loading weights:  37%|███▋      | 37/99 [00:00<00:00, 108.44it/s]Loading weights:  48%|████▊     | 48/99 [00:00<00:00, 97.88it/s] Loading weights:  61%|██████    | 60/99 [00:00<00:00, 99.63it/s]Loading weights:  79%|███████▉  | 78/99 [00:00<00:00, 98.24it/s]Loading weights:  91%|█████████ | 90/99 [00:00<00:00, 98.69it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 91.83it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[Stage 4] Frozen Base Model B | norm=rmsnorm | acc=0.2188 | WikiText-2 PPL=22.010
+
+[Stage 4] === Running Zero-Shot Graft Sweep: map_mode=global ===
+[Alpha=0.00] acc=0.2188 | PPL=22.010 (+0.00%) | ||dy||/||out|| task=0.0000 ppl=0.0000
+[Alpha=0.25] acc=0.2031 | PPL=22.011 (+0.00%) | ||dy||/||out|| task=0.0393 ppl=0.0064
+[Alpha=0.50] acc=0.2031 | PPL=22.013 (+0.01%) | ||dy||/||out|| task=0.0797 ppl=0.0128
+[Alpha=0.75] acc=0.2109 | PPL=22.021 (+0.05%) | ||dy||/||out|| task=0.1218 ppl=0.0192
+[Alpha=1.00] acc=0.2188 | PPL=22.032 (+0.10%) | ||dy||/||out|| task=0.1660 ppl=0.0256
+[Alpha=1.25] acc=0.2188 | PPL=22.049 (+0.18%) | ||dy||/||out|| task=0.2127 ppl=0.0320
+[Alpha=1.50] acc=0.2266 | PPL=22.072 (+0.28%) | ||dy||/||out|| task=0.2623 ppl=0.0385
+[Stage 4] [global] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=1.5 | best_acc=0.2266 (+0.78 pp, recovery=0.011) | delta_PPL=+0.28%
+
+[Stage 4] === Running Zero-Shot Graft Sweep: map_mode=local_affine ===
+[Alpha=0.00] acc=0.2188 | PPL=22.010 (+0.00%) | ||dy||/||out|| task=0.0000 ppl=0.0000
+[Alpha=0.25] acc=0.2031 | PPL=22.011 (+0.00%) | ||dy||/||out|| task=0.0135 ppl=0.0031
+[Alpha=0.50] acc=0.2031 | PPL=22.011 (+0.00%) | ||dy||/||out|| task=0.0272 ppl=0.0062
+[Alpha=0.75] acc=0.2031 | PPL=22.013 (+0.01%) | ||dy||/||out|| task=0.0414 ppl=0.0093
+[Alpha=1.00] acc=0.2031 | PPL=22.015 (+0.02%) | ||dy||/||out|| task=0.0559 ppl=0.0123
+[Alpha=1.25] acc=0.1953 | PPL=22.017 (+0.03%) | ||dy||/||out|| task=0.0708 ppl=0.0154
+[Alpha=1.50] acc=0.2031 | PPL=22.021 (+0.05%) | ||dy||/||out|| task=0.0862 ppl=0.0185
+[Stage 4] [local_affine] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=0.25 | best_acc=0.2031 (-1.56 pp, recovery=-0.022) | delta_PPL=+0.00%
+[Stage 4] [local_affine] Running Closed-Form AlphaEdit Null-Space Permanent MLP Compilation...
+[AlphaEdit] alpha=0.25 | acc=0.2109 | PPL=22.0145 (delta=0.02%)
+[AlphaEdit] alpha=0.50 | acc=0.2031 | PPL=22.0174 (delta=0.03%)
+[AlphaEdit] alpha=0.75 | acc=0.2031 | PPL=22.0224 (delta=0.05%)
+[AlphaEdit] alpha=1.00 | acc=0.2031 | PPL=22.0266 (delta=0.07%)
+[AlphaEdit] alpha=1.25 | acc=0.2031 | PPL=22.0301 (delta=0.09%)
+[AlphaEdit] alpha=1.50 | acc=0.1953 | PPL=22.037 (delta=0.12%)
+[Stage 4] [local_affine][AlphaEdit] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=0.25 | best_acc=0.2109 (-0.78 pp, recovery=-0.011) | delta_PPL=+0.02%
+[Stage 4] [local_affine] Running Fast-Absorption Distillation Check (50 steps)...
+[Donor LoRA] Epoch 1/2 | steps=48 | loss=1.2322
+[Donor LoRA] Epoch 2/2 | steps=50 | loss=0.0247
+[Stage 4] [local_affine][Distill] distilled=0.2031 vs supervised=0.8906 (-68.75 pp) | sup_loss=5.8368 -> 0.0375
+
+[Stage 4] === Running Zero-Shot Graft Sweep: map_mode=local_pca256 ===
+[Alpha=0.00] acc=0.2188 | PPL=22.010 (+0.00%) | ||dy||/||out|| task=0.0000 ppl=0.0000
+[Alpha=0.25] acc=0.2188 | PPL=22.010 (-0.00%) | ||dy||/||out|| task=0.0015 ppl=0.0001
+[Alpha=0.50] acc=0.2109 | PPL=22.010 (-0.00%) | ||dy||/||out|| task=0.0030 ppl=0.0003
+[Alpha=0.75] acc=0.2031 | PPL=22.010 (-0.00%) | ||dy||/||out|| task=0.0045 ppl=0.0004
+[Alpha=1.00] acc=0.2031 | PPL=22.009 (-0.01%) | ||dy||/||out|| task=0.0060 ppl=0.0006
+[Alpha=1.25] acc=0.2031 | PPL=22.009 (-0.01%) | ||dy||/||out|| task=0.0075 ppl=0.0008
+[Alpha=1.50] acc=0.2031 | PPL=22.011 (+0.00%) | ||dy||/||out|| task=0.0090 ppl=0.0009
+[Stage 4] [local_pca256] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=0.25 | best_acc=0.2188 (+0.00 pp, recovery=0.000) | delta_PPL=-0.00%
+[Stage 4] [local_pca256] Running Closed-Form AlphaEdit Null-Space Permanent MLP Compilation...
+[AlphaEdit] alpha=0.25 | acc=0.2188 | PPL=22.0103 (delta=-0.0%)
+[AlphaEdit] alpha=0.50 | acc=0.2031 | PPL=22.0101 (delta=-0.0%)
+[AlphaEdit] alpha=0.75 | acc=0.2031 | PPL=22.0105 (delta=0.0%)
+[AlphaEdit] alpha=1.00 | acc=0.2031 | PPL=22.0111 (delta=0.0%)
+[AlphaEdit] alpha=1.25 | acc=0.2031 | PPL=22.0113 (delta=0.0%)
+[AlphaEdit] alpha=1.50 | acc=0.2031 | PPL=22.0111 (delta=0.0%)
+[Stage 4] [local_pca256][AlphaEdit] Verdict=HARD_KILL_ZERO_SHOT_WRITEBACK_BARRIER | best_alpha=0.25 | best_acc=0.2188 (+0.00 pp, recovery=0.000) | delta_PPL=-0.00%
+[Stage 4] [local_pca256] Running Fast-Absorption Distillation Check (50 steps)...
+[Stage 4] [local_pca256][Distill] distilled=0.2031 vs supervised=0.8906 (-68.75 pp) | sup_loss=5.8368 -> 0.0375
+
+[Stage 4] Full Gate 4 evaluation saved to results/tier1a_l10_13_gate4_20261210T003454Z.json

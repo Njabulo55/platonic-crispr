@@ -20,9 +20,21 @@ class PromptTargetDataset(Dataset):
         self.samples = []
         for r in rows:
             p_ids = tokenizer.encode(r["prompt"], add_special_tokens=True)
-            t_ids = tokenizer.encode(r["target"], add_special_tokens=False)
-            ids = (p_ids + t_ids)[:max_len]
-            labels = ([-100] * len(p_ids) + t_ids)[:max_len]
+            full_ids = tokenizer.encode(r["prompt"] + r["target"], add_special_tokens=True)
+            # Find longest common prefix so SentencePiece merges boundary tokens naturally
+            pref_len = 0
+            for a, b in zip(p_ids, full_ids):
+                if a == b:
+                    pref_len += 1
+                else:
+                    break
+            if pref_len >= len(full_ids):
+                t_ids = tokenizer.encode(r["target"].strip(), add_special_tokens=False)
+                ids = (p_ids + t_ids)[:max_len]
+                labels = ([-100] * len(p_ids) + t_ids)[:max_len]
+            else:
+                ids = full_ids[:max_len]
+                labels = ([-100] * pref_len + full_ids[pref_len:])[:max_len]
             self.samples.append((ids, labels))
         self.pad_id = (
             tokenizer.pad_token_id
@@ -52,6 +64,43 @@ def collate_prompt_target(batch, pad_id: int):
     )
 
 
+def build_mlp_lora_config(
+    base_model: PreTrainedModel,
+    target_layers: List[int],
+    r: int = 16,
+) -> LoraConfig:
+    """
+    Constructs an MLP-only LoraConfig restricted strictly to `target_layers`.
+    For ai2-olmo (`hf_olmo`), targets explicit block paths `blocks.{l}.ff_proj` and
+    `blocks.{l}.ff_out` so the output LM head (`transformer.ff_out`) is never matched.
+    """
+    from src.canonicalize import is_hf_olmo
+
+    if is_hf_olmo(base_model):
+        target_modules = [
+            f"blocks.{int(l)}.{proj}"
+            for l in target_layers
+            for proj in ("ff_proj", "ff_out")
+        ]
+        return LoraConfig(
+            r=r,
+            lora_alpha=r * 2,
+            lora_dropout=0.05,
+            bias="none",
+            task_type="CAUSAL_LM",
+            target_modules=target_modules,
+        )
+    return LoraConfig(
+        r=r,
+        lora_alpha=r * 2,
+        lora_dropout=0.05,
+        bias="none",
+        task_type="CAUSAL_LM",
+        target_modules=["gate_proj", "up_proj", "down_proj"],
+        layers_to_transform=target_layers,
+    )
+
+
 def train_mlp_donor_lora(
     base_model: PreTrainedModel,
     tokenizer: PreTrainedTokenizerBase,
@@ -62,24 +111,22 @@ def train_mlp_donor_lora(
     lr: float = 3e-4,
     batch_size: int = 16,
     max_steps: int | None = None,
+    loss_history_out: List[float] | None = None,
 ) -> PeftModel:
     """
     Trains an MLP-only LoRA restricted to `target_layers` (e.g., middle 50% of depth).
     Restricting to MLP ensures every layer delta is a pure token-wise R^d -> R^d map.
+    Supports both standard HF Llama/Qwen models and ai2-olmo (`hf_olmo`) models.
     """
-    lora_cfg = LoraConfig(
-        r=r,
-        lora_alpha=r * 2,
-        lora_dropout=0.05,
-        bias="none",
-        task_type="CAUSAL_LM",
-        target_modules=["gate_proj", "up_proj", "down_proj"],
-        layers_to_transform=target_layers,
-    )
+    lora_cfg = build_mlp_lora_config(base_model, target_layers=target_layers, r=r)
     peft_model = get_peft_model(base_model, lora_cfg)
+    trainable_params = []
     for p in peft_model.parameters():
-        if p.requires_grad and p.dtype != torch.float32:
-            p.data = p.data.float()
+        if p.requires_grad:
+            if p.dtype != torch.float32:
+                p.data = p.data.float()
+            trainable_params.append(p)
+    assert len(trainable_params) > 0, f"No LoRA parameters matched for target_layers={target_layers}"
     peft_model.train()
 
     ds = PromptTargetDataset(train_rows, tokenizer)
@@ -90,7 +137,7 @@ def train_mlp_donor_lora(
         collate_fn=lambda b: collate_prompt_target(b, ds.pad_id),
     )
     opt = torch.optim.AdamW(
-        [p for p in peft_model.parameters() if p.requires_grad],
+        trainable_params,
         lr=lr,
         weight_decay=0.01,
     )
@@ -98,7 +145,11 @@ def train_mlp_donor_lora(
     is_cuda = peft_model.device.type == "cuda"
     base_dtype = next(base_model.parameters()).dtype
     use_amp = is_cuda and base_dtype in (torch.float16, torch.bfloat16)
-    scaler = torch.amp.GradScaler("cuda", enabled=(is_cuda and base_dtype == torch.float16))
+    scaler = torch.amp.GradScaler(
+        "cuda",
+        init_scale=256.0,
+        enabled=(is_cuda and base_dtype == torch.float16),
+    )
 
     step = 0
     for epoch in range(epochs):
@@ -110,20 +161,32 @@ def train_mlp_donor_lora(
             labels = labels.to(peft_model.device)
             opt.zero_grad()
             with torch.amp.autocast("cuda", dtype=base_dtype, enabled=use_amp):
-                loss = peft_model(input_ids=input_ids, attention_mask=attn_mask, labels=labels).loss
+                logits = peft_model(input_ids=input_ids, attention_mask=attn_mask, use_cache=False).logits
+            # Compute cross-entropy strictly in FP32 to prevent FP16 overflow/underflow on T4
+            shift_logits = logits[..., :-1, :].float().contiguous()
+            shift_labels = labels[..., 1:].contiguous()
+            loss = torch.nn.functional.cross_entropy(
+                shift_logits.view(-1, shift_logits.size(-1)),
+                shift_labels.view(-1),
+                ignore_index=-100,
+            )
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
-            torch.nn.utils.clip_grad_norm_(peft_model.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(trainable_params, 1.0)
             scaler.step(opt)
             scaler.update()
-            total_loss += loss.item()
+            loss_val = float(loss.item())
+            total_loss += loss_val
             n_batches += 1
             step += 1
+            if loss_history_out is not None:
+                loss_history_out.append(loss_val)
             if max_steps is not None and step >= max_steps:
                 break
         print(
             f"[Donor LoRA] Epoch {epoch + 1}/{epochs} | steps={step} | "
-            f"loss={total_loss / max(n_batches, 1):.4f}"
+            f"loss={total_loss / max(n_batches, 1):.4f}",
+            flush=True,
         )
         if max_steps is not None and step >= max_steps:
             break

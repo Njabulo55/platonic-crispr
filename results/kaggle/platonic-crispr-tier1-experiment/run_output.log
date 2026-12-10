@@ -1,0 +1,29 @@
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[Gate 3] Loaded 2500 train / 300 val complete-sentence SQuAD anchors.
+[Gate 3] Loading Model A: allenai/DataDecide-dclm-baseline-1B@step69369-seed-default
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   1%|          | 1/99 [00:00<01:18,  1.24it/s]Loading weights:   5%|▌         | 5/99 [00:01<00:16,  5.76it/s]Loading weights:   6%|▌         | 6/99 [00:02<00:34,  2.70it/s]Loading weights:  12%|█▏        | 12/99 [00:03<00:21,  4.03it/s]Loading weights:  18%|█▊        | 18/99 [00:04<00:17,  4.71it/s]Loading weights:  24%|██▍       | 24/99 [00:05<00:14,  5.05it/s]Loading weights:  30%|███       | 30/99 [00:06<00:12,  5.33it/s]Loading weights:  36%|███▋      | 36/99 [00:07<00:11,  5.35it/s]Loading weights:  42%|████▏     | 42/99 [00:08<00:10,  5.60it/s]Loading weights:  48%|████▊     | 48/99 [00:09<00:09,  5.56it/s]Loading weights:  55%|█████▍    | 54/99 [00:10<00:07,  5.92it/s]Loading weights:  66%|██████▌   | 65/99 [00:11<00:04,  8.26it/s]Loading weights:  67%|██████▋   | 66/99 [00:12<00:07,  4.71it/s]Loading weights:  73%|███████▎  | 72/99 [00:13<00:05,  5.29it/s]Loading weights:  79%|███████▉  | 78/99 [00:14<00:04,  5.20it/s]Loading weights:  85%|████████▍ | 84/99 [00:15<00:02,  5.26it/s]Loading weights:  91%|█████████ | 90/99 [00:16<00:01,  5.77it/s]Loading weights:  97%|█████████▋| 96/99 [00:17<00:00,  7.48it/s]Loading weights: 100%|██████████| 99/99 [00:17<00:00,  5.80it/s]
+[Gate 3] Active norm_type=rmsnorm | pca_k=256
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[Gate 3] Loading Model B: allenai/DataDecide-c4-1B@step69369-seed-default
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:09<00:09,  9.03s/it]Fetching 2 files: 100%|██████████| 2/2 [00:31<00:00, 16.87s/it]Fetching 2 files: 100%|██████████| 2/2 [00:31<00:00, 15.69s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:02, 43.02it/s]Loading weights:  17%|█▋        | 17/99 [00:00<00:01, 72.67it/s]Loading weights:  25%|██▌       | 25/99 [00:00<00:01, 48.90it/s]Loading weights:  42%|████▏     | 42/99 [00:00<00:00, 74.67it/s]Loading weights:  60%|█████▉    | 59/99 [00:00<00:00, 91.57it/s]Loading weights:  70%|██████▉   | 69/99 [00:00<00:00, 92.69it/s]Loading weights:  80%|███████▉  | 79/99 [00:00<00:00, 93.52it/s]Loading weights:  90%|████████▉ | 89/99 [00:01<00:00, 91.38it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 66.62it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 74.47it/s]
+[Gate 3] Solving L_A x L_B layer correspondence (Linear CKA + DTW)...
+[Gate 3] Computed 16x16 Linear CKA layer matrix | mean_row_max_CKA=0.9395
+[Gate 3] Fitting layer_out Procrustes + Top-k PCA & depth drift diagnostics...
+[Gate 3] Fitted per-layer Procrustes + PCA-256 6/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 12/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 16/16
+[Gate 3] Fitted global full-rank & PCA-256 orthogonal Procrustes maps.
+[Gate 3] Fitting post_attn_norm Procrustes + Top-k PCA diagnostics...
+[Gate 3] Fitted per-layer Procrustes + PCA-256 6/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 12/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 16/16
+[Gate 3] Fitted global full-rank & PCA-256 orthogonal Procrustes maps.
+[Gate 3] Evaluating Tier 1 LMC barrier (raw vs global full R vs global PCA-256 R)...
+[Gate 3] Raw LMC: loss_a=3.0099, loss_b=3.1982, peak=10.4779, barrier=7.3738
+[Gate 3] Global Full-R LMC: peak=9.9979, barrier=6.8938 (+6.51% drop)
+[Gate 3] Global PCA-256 R LMC: peak=11.2028, barrier=8.0987 (-9.83% drop)
+[Gate 3] Verdict: PIECEWISE_BLOCK_SIGNAL | raw_global_cos=0.9088 | centered_global_cos=0.6217 | centered_pca256_cos=0.7369 | r2_pca256=0.5690 | drift(full/pca)=0.8082/0.5149
+[Gate 3] Artifacts saved to artifacts/gate3_tier1b_cross_corpus and results/tier1b_cross_corpus_gate3_20261209T233937Z.json
