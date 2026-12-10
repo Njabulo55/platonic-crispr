@@ -1,0 +1,37 @@
+test_gate3_verdict_matrix (test_pure_logic.TestConfigAndKillGates.test_gate3_verdict_matrix) ... ok
+test_gate4_verdict_matrix (test_pure_logic.TestConfigAndKillGates.test_gate4_verdict_matrix) ... ok
+test_json_artifact_and_run_id (test_pure_logic.TestConfigAndKillGates.test_json_artifact_and_run_id) ... ok
+test_parse_layer_range (test_pure_logic.TestConfigAndKillGates.test_parse_layer_range) ... ok
+test_bundle_contains_core_files (test_pure_logic.TestKagglePackager.test_bundle_contains_core_files) ... ok
+test_content_word_prefix_excludes_punctuation_and_stopwords (test_pure_logic.TestKagglePackager.test_content_word_prefix_excludes_punctuation_and_stopwords) ... ok
+test_exact_rmsnorm_fold_and_orthogonal_rotation_invariance (test_pure_logic.TestPureMathGaugeInvariance.test_exact_rmsnorm_fold_and_orthogonal_rotation_invariance) ... ok
+test_procrustes_exact_recovery_and_plasmid_sparsity (test_pure_logic.TestPyTorchModules.test_procrustes_exact_recovery_and_plasmid_sparsity) ... [DeltaAlign L10->L10] decision_tok cos: raw=-0.1080 | local_aff=+1.0000 | late_stk=1.0 | global=+1.0000 | pca256=None | transpose_chk=+0.0480 | norm_ratio=1.000 | in_pca256_energy=None
+[Gate 3] Fitted per-layer Procrustes + PCA-8 4/4
+[Gate 3] Fitted global full-rank, PCA-8, and late-block (L2-L3, 2 layers) orthogonal Procrustes maps.
+[Gate 3] Computed 6x4 Linear CKA layer matrix | mean_row_max_CKA=0.7858
+FAIL
+test_synthetic_llama_fold_rotate_graft_and_theta_bridge (test_pure_logic.TestPyTorchModules.test_synthetic_llama_fold_rotate_graft_and_theta_bridge) ... ok
+test_all_python_files_compile_cleanly (test_pure_logic.TestRepoSyntaxAndImports.test_all_python_files_compile_cleanly) ... ok
+test_internal_import_symbols_exist (test_pure_logic.TestRepoSyntaxAndImports.test_internal_import_symbols_exist)
+AST-verify that every `from src.X import Y` / `from scripts.X import Y` resolves. ... ok
+test_notebook_and_shell_syntax (test_pure_logic.TestRepoSyntaxAndImports.test_notebook_and_shell_syntax) ... ok
+test_yaml_configs_exist_and_nonempty (test_pure_logic.TestRepoSyntaxAndImports.test_yaml_configs_exist_and_nonempty) ... ok
+test_fact_memorization_dataset (test_pure_logic.TestSyntheticSkills.test_fact_memorization_dataset) ... ok
+test_procedural_dataset_disjoint_split_and_determinism (test_pure_logic.TestSyntheticSkills.test_procedural_dataset_disjoint_split_and_determinism) ... ok
+test_secondary_kaldor_dataset_permutes_labels (test_pure_logic.TestSyntheticSkills.test_secondary_kaldor_dataset_permutes_labels) ... ok
+test_semantic_bank_has_32_unique_nouns_per_class_no_overlap (test_pure_logic.TestSyntheticSkills.test_semantic_bank_has_32_unique_nouns_per_class_no_overlap) ... ok
+test_task_dispatcher (test_pure_logic.TestSyntheticSkills.test_task_dispatcher) ... ok
+
+======================================================================
+FAIL: test_procrustes_exact_recovery_and_plasmid_sparsity (test_pure_logic.TestPyTorchModules.test_procrustes_exact_recovery_and_plasmid_sparsity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/kaggle/working/platonic-crispr/tests/test_pure_logic.py", line 538, in test_procrustes_exact_recovery_and_plasmid_sparsity
+    self.assertAlmostEqual(s_median, 1.2, delta=0.15)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 5.274367317740228 != 1.2 within 0.15 delta (4.0743673177402275 difference)
+
+----------------------------------------------------------------------
+Ran 18 tests in 25.081s
+
+FAILED (failures=1)
