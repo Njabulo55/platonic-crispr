@@ -1,0 +1,69 @@
+[{"stream_name":"stderr","time":8.790049101,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.790102671,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.790108931,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.790112841,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.422350322,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.422383062,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.422388002,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.422391602,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":10.69503345,"data":"Extracted platonic-crispr to /kaggle/working/platonic-crispr | Python: 3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]\n"}
+,{"stream_name":"stdout","time":41.729710095,"data":"Pre-installed packages: {\n"}
+,{"stream_name":"stdout","time":41.729743045,"data":"  \"torch\": \"2.11.0+cpu\",\n"}
+,{"stream_name":"stdout","time":41.729749815,"data":"  \"transformers\": \"5.20.2\",\n"}
+,{"stream_name":"stdout","time":41.729754135,"data":"  \"accelerate\": \"1.15.0\",\n"}
+,{"stream_name":"stdout","time":41.729758125000004,"data":"  \"peft\": \"0.21.2\",\n"}
+,{"stream_name":"stdout","time":41.729762875,"data":"  \"datasets\": \"4.8.5\",\n"}
+,{"stream_name":"stdout","time":41.729766955,"data":"  \"safetensors\": \"0.8.0\",\n"}
+,{"stream_name":"stdout","time":41.729772025,"data":"  \"scipy\": \"1.16.3\",\n"}
+,{"stream_name":"stdout","time":41.729776475,"data":"  \"numpy\": \"2.1.3\",\n"}
+,{"stream_name":"stdout","time":41.729781185,"data":"  \"huggingface_hub\": \"1.33.0\"\n"}
+,{"stream_name":"stdout","time":41.729784185,"data":"}\n"}
+,{"stream_name":"stdout","time":42.538123011,"data":"Collecting peft\n"}
+,{"stream_name":"stdout","time":42.728807299,"data":"  Downloading peft-0.22.0-py3-none-any.whl.metadata (15 kB)\n"}
+,{"stream_name":"stdout","time":42.740403933,"data":"Collecting peft\n"}
+,{"stream_name":"stdout","time":42.740426633,"data":"  Downloading peft-0.22.0-py3-none-any.whl.metadata (15 kB)\n"}
+,{"stream_name":"stdout","time":42.806260678,"data":"Downloading peft-0.22.0-py3-none-any.whl (886 kB)\n"}
+,{"stream_name":"stdout","time":43.00721494,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 886.7/886.7 kB 8.0 MB/s  0:00:00\n"}
+,{"stream_name":"stdout","time":43.008473789,"data":"Downloading peft-0.22.0-py3-none-any.whl (886 kB)\n"}
+,{"stream_name":"stdout","time":43.021198173,"data":"Saved ./wheels/peft-0.22.0-py3-none-any.whl\n"}
+,{"stream_name":"stdout","time":43.021637393,"data":"Successfully downloaded peft\n"}
+,{"stream_name":"stdout","time":43.209555562,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 886.7/886.7 kB 8.0 MB/s  0:00:00\n"}
+,{"stream_name":"stdout","time":43.209587922,"data":"Saved ./wheels/peft-0.22.0-py3-none-any.whl\n"}
+,{"stream_name":"stdout","time":43.209592732,"data":"Successfully downloaded peft\n"}
+,{"stream_name":"stdout","time":43.209597592,"data":"Downloaded wheels: ['peft-0.22.0-py3-none-any.whl']\n"}
+,{"stream_name":"stderr","time":43.526883822,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":43.526938892,"data":"\n"}
+,{"stream_name":"stderr","time":43.526944052,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":50.808166521,"data":"Saved /kaggle/working/anchors_5000_500_content_prefix.json (train=5000, val=500, bytes=773903)\n"}
+,{"stream_name":"stdout","time":58.566874418,"data":"Saved /kaggle/working/wikitext2_test.txt (chars=1291402, bytes=1293436)\n"}
+,{"stream_name":"stdout","time":58.566901738,"data":"MANIFEST: {\n"}
+,{"stream_name":"stdout","time":58.566905518,"data":"  \"python_version\": \"3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]\",\n"}
+,{"stream_name":"stdout","time":58.566908958,"data":"  \"preinstalled\": {\n"}
+,{"stream_name":"stdout","time":58.566912248,"data":"    \"torch\": \"2.11.0+cpu\",\n"}
+,{"stream_name":"stdout","time":58.566915428,"data":"    \"transformers\": \"5.20.2\",\n"}
+,{"stream_name":"stdout","time":58.566919328,"data":"    \"accelerate\": \"1.15.0\",\n"}
+,{"stream_name":"stdout","time":58.566923058,"data":"    \"peft\": \"0.21.2\",\n"}
+,{"stream_name":"stdout","time":58.566926278,"data":"    \"datasets\": \"4.8.5\",\n"}
+,{"stream_name":"stdout","time":58.566929748,"data":"    \"safetensors\": \"0.8.0\",\n"}
+,{"stream_name":"stdout","time":58.566933198,"data":"    \"scipy\": \"1.16.3\",\n"}
+,{"stream_name":"stdout","time":58.566936488,"data":"    \"numpy\": \"2.1.3\",\n"}
+,{"stream_name":"stdout","time":58.566939798,"data":"    \"huggingface_hub\": \"1.33.0\"\n"}
+,{"stream_name":"stdout","time":58.566943318,"data":"  },\n"}
+,{"stream_name":"stdout","time":58.566946318,"data":"  \"anchors_file\": \"anchors_5000_500_content_prefix.json\",\n"}
+,{"stream_name":"stdout","time":58.566949938,"data":"  \"n_train_anchors\": 5000,\n"}
+,{"stream_name":"stdout","time":58.566953258,"data":"  \"n_val_anchors\": 500,\n"}
+,{"stream_name":"stdout","time":58.566956638,"data":"  \"wikitext_file\": \"wikitext2_test.txt\",\n"}
+,{"stream_name":"stdout","time":58.566960138,"data":"  \"wikitext_bytes\": 1293436,\n"}
+,{"stream_name":"stdout","time":58.566963478,"data":"  \"wheels\": [\n"}
+,{"stream_name":"stdout","time":58.566966898,"data":"    \"peft-0.22.0-py3-none-any.whl\"\n"}
+,{"stream_name":"stdout","time":58.566970178,"data":"  ]\n"}
+,{"stream_name":"stdout","time":58.566972928,"data":"}\n"}
+,{"stream_name":"stderr","time":63.469868152,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":63.469906042,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":63.629038264,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":63.629068894,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":64.327819462,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":64.412881253,"data":"[NbConvertApp] Writing 508956 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":66.859967105,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":67.32572796,"data":"[NbConvertApp] Writing 748336 bytes to __results__.html\n"}
+]

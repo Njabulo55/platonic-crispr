@@ -97,10 +97,16 @@ def load_wikitext2_chunks(
     tokenizer: PreTrainedTokenizerBase,
     max_chunks: int = 32,
     seq_len: int = 256,
+    local_text_path: Optional[str] = None,
 ) -> List[torch.Tensor]:
     """Pre-tokenize WikiText-2 test split into fixed-length chunks for fast repeated PPL checks."""
-    ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="test")
-    text = "\n\n".join(x for x in ds["text"] if len(x.strip()) > 0)
+    if local_text_path is not None:
+        from pathlib import Path
+
+        text = Path(local_text_path).read_text(encoding="utf-8")
+    else:
+        ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="test")
+        text = "\n\n".join(x for x in ds["text"] if len(x.strip()) > 0)
     ids = tokenizer.encode(text, add_special_tokens=False)
     n_chunks = min(max_chunks, len(ids) // seq_len)
     return [

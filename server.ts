@@ -210,18 +210,54 @@ async function startServer() {
     }
   });
 
+  const ALLOWED_TIERS = new Set([
+    'tier0',
+    'tier1',
+    'tier1a_gate4',
+    'tier1a_direct_delta',
+    'tier1b_tier2_direct_delta',
+    'tier2_refinement',
+    'theta_t1_t2',
+    'theta_push3',
+    'gate35_gate45',
+    'tier1b_cograft',
+    'tier2_gate35_gate45',
+    'option_a_cograft_rescue',
+    'distinct_domain_cograft',
+    'offline_assets_prep',
+    'multitoken_7b_gga',
+    'kill_gate_7b_gga',
+    'tier2',
+  ]);
+
+  function sanitizeSlugList(raw: unknown, pattern: RegExp): string[] {
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .map((s: unknown) => String(s || '').trim())
+      .filter((s: string) => pattern.test(s));
+  }
+
   app.post('/api/kaggle/bundle', async (req, res) => {
     const tier = String(req.body?.tier || 'tier2');
     const runTheta = Boolean(req.body?.runTheta);
     const username = String(req.body?.username || 'your-kaggle-username').replace(/[^a-zA-Z0-9_-]/g, '');
     const slug = String(req.body?.slug || 'platonic-crispr-gate3-gate4').replace(/[^a-zA-Z0-9_-]/g, '');
-    const kernelSources = Array.isArray(req.body?.kernelSources)
-      ? req.body.kernelSources
-          .map((s: unknown) => String(s || '').trim())
-          .filter((s: string) => /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/.test(s))
-      : [];
+    const enableGpu = req.body?.enableGpu !== undefined ? Boolean(req.body.enableGpu) : tier !== 'offline_assets_prep';
+    const enableInternet =
+      req.body?.enableInternet !== undefined
+        ? Boolean(req.body.enableInternet)
+        : tier !== 'multitoken_7b_gga' && tier !== 'kill_gate_7b_gga';
+    const machineShapeRaw = typeof req.body?.machineShape === 'string' ? req.body.machineShape.trim() : '';
+    const machineShape = /^[a-zA-Z0-9_-]+$/.test(machineShapeRaw) ? machineShapeRaw : '';
+    const kernelSources = sanitizeSlugList(req.body?.kernelSources, /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/);
+    const datasetSources = sanitizeSlugList(req.body?.datasetSources, /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/);
+    const competitionSources = sanitizeSlugList(req.body?.competitionSources, /^[a-zA-Z0-9_-]+$/);
+    const modelSources = sanitizeSlugList(
+      req.body?.modelSources,
+      /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+(\/[0-9]+)?$/
+    );
 
-    if (!['tier0', 'tier1', 'tier1a_gate4', 'tier1a_direct_delta', 'tier1b_tier2_direct_delta', 'tier2_refinement', 'theta_t1_t2', 'theta_push3', 'gate35_gate45', 'tier1b_cograft', 'tier2_gate35_gate45', 'option_a_cograft_rescue', 'distinct_domain_cograft', 'tier2'].includes(tier)) {
+    if (!ALLOWED_TIERS.has(tier)) {
       res.status(400).json({ error: 'Unsupported tier.' });
       return;
     }
@@ -242,20 +278,24 @@ async function startServer() {
         { cwd: REPO_ROOT, timeout: 15000, maxBuffer: 8 * 1024 * 1024 }
       );
       const parsed = JSON.parse(stdout) as { bundleBytes: number; notebook: Record<string, unknown> };
-      const kernelMetadata = {
+      const kernelMetadata: Record<string, unknown> = {
         id: `${username || 'your-kaggle-username'}/${slug || 'platonic-crispr-gate3-gate4'}`,
         title: `Platonic CRISPR ${tier.toUpperCase()} Experiment`,
         code_file: `${slug || 'platonic-crispr-gate3-gate4'}.ipynb`,
         language: 'python',
         kernel_type: 'notebook',
         is_private: true,
-        enable_gpu: true,
+        enable_gpu: enableGpu,
         enable_tpu: false,
-        enable_internet: true,
-        dataset_sources: [],
-        competition_sources: [],
+        enable_internet: enableInternet,
+        dataset_sources: datasetSources,
+        competition_sources: competitionSources,
         kernel_sources: kernelSources,
+        model_sources: modelSources,
       };
+      if (machineShape) {
+        kernelMetadata.machine_shape = machineShape;
+      }
       res.json({
         tier,
         runTheta,
@@ -297,6 +337,72 @@ async function startServer() {
     };
   }
 
+  app.get('/api/kaggle/search', async (req, res) => {
+    const auth = getKaggleAuthHeaders();
+    if (!auth) {
+      res.status(400).json({ error: 'Kaggle credentials are not configured in server secrets.' });
+      return;
+    }
+    const kind = String(req.query.kind || '');
+    const q = String(req.query.q || '').trim();
+    const owner = String(req.query.owner || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    const slug = String(req.query.slug || '').replace(/[^a-zA-Z0-9_.-]/g, '');
+    const mine = String(req.query.mine || '') === '1';
+    const pageSize = Math.min(Math.max(Number.parseInt(String(req.query.pageSize || '20'), 10) || 20, 1), 50);
+
+    let url = '';
+    if (kind === 'competitions') {
+      const qs = new URLSearchParams({ pageSize: String(pageSize) });
+      if (q) qs.set('search', q);
+      if (mine) qs.set('group', 'entered');
+      url = `https://www.kaggle.com/api/v1/competitions/list?${qs.toString()}`;
+    } else if (kind === 'models') {
+      const qs = new URLSearchParams({ pageSize: String(pageSize) });
+      if (q) qs.set('search', q);
+      if (owner) qs.set('owner', owner);
+      url = `https://www.kaggle.com/api/v1/models/list?${qs.toString()}`;
+    } else if (kind === 'model_get') {
+      if (!owner || !slug) {
+        res.status(400).json({ error: 'model_get requires owner and slug.' });
+        return;
+      }
+      url = `https://www.kaggle.com/api/v1/models/${encodeURIComponent(owner)}/${encodeURIComponent(slug)}/get`;
+    } else if (kind === 'datasets') {
+      const qs = new URLSearchParams({ pageSize: String(pageSize) });
+      if (q) qs.set('search', q);
+      url = `https://www.kaggle.com/api/v1/datasets/list?${qs.toString()}`;
+    } else if (kind === 'kernels') {
+      const qs = new URLSearchParams({ pageSize: String(pageSize) });
+      if (q) qs.set('search', q);
+      if (mine) qs.set('mine', 'true');
+      url = `https://www.kaggle.com/api/v1/kernels/list?${qs.toString()}`;
+    } else if (kind === 'kernel_pull') {
+      const u = owner || auth.username;
+      if (!u || !slug) {
+        res.status(400).json({ error: 'kernel_pull requires owner and slug.' });
+        return;
+      }
+      url = `https://www.kaggle.com/api/v1/kernels/pull?userName=${encodeURIComponent(u)}&kernelSlug=${encodeURIComponent(slug)}`;
+    } else {
+      res.status(400).json({ error: 'Unsupported search kind.' });
+      return;
+    }
+
+    try {
+      const kaggleResp = await fetch(url, { headers: auth.headers });
+      const text = await kaggleResp.text();
+      let data: unknown = text;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        // Keep raw text fallback
+      }
+      res.status(kaggleResp.status).json({ ok: kaggleResp.ok, kind, url, data });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to query Kaggle API' });
+    }
+  });
+
   app.post('/api/kaggle/push', async (req, res) => {
     const auth = getKaggleAuthHeaders();
     if (!auth) {
@@ -308,13 +414,23 @@ async function startServer() {
     const runTheta = Boolean(req.body?.runTheta);
     const username = String(req.body?.username || auth.username || '').replace(/[^a-zA-Z0-9_-]/g, '');
     const slug = String(req.body?.slug || `platonic-crispr-${tier}`).replace(/[^a-zA-Z0-9_-]/g, '');
-    const kernelSources = Array.isArray(req.body?.kernelSources)
-      ? req.body.kernelSources
-          .map((s: unknown) => String(s || '').trim())
-          .filter((s: string) => /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/.test(s))
-      : [];
+    const enableGpu = req.body?.enableGpu !== undefined ? Boolean(req.body.enableGpu) : tier !== 'offline_assets_prep';
+    const enableInternet =
+      req.body?.enableInternet !== undefined
+        ? Boolean(req.body.enableInternet)
+        : tier !== 'multitoken_7b_gga' && tier !== 'kill_gate_7b_gga';
+    const machineShapeRaw = typeof req.body?.machineShape === 'string' ? req.body.machineShape.trim() : '';
+    const machineShape = /^[a-zA-Z0-9_-]+$/.test(machineShapeRaw) ? machineShapeRaw : '';
 
-    if (!['tier0', 'tier1', 'tier1a_gate4', 'tier1a_direct_delta', 'tier1b_tier2_direct_delta', 'tier2_refinement', 'theta_t1_t2', 'theta_push3', 'gate35_gate45', 'tier1b_cograft', 'tier2_gate35_gate45', 'option_a_cograft_rescue', 'distinct_domain_cograft', 'tier2'].includes(tier) || !username || !slug) {
+    const kernelSources = sanitizeSlugList(req.body?.kernelSources, /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/);
+    const datasetSources = sanitizeSlugList(req.body?.datasetSources, /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/);
+    const competitionSources = sanitizeSlugList(req.body?.competitionSources, /^[a-zA-Z0-9_-]+$/);
+    const modelSources = sanitizeSlugList(
+      req.body?.modelSources,
+      /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+(\/[0-9]+)?$/
+    );
+
+    if (!ALLOWED_TIERS.has(tier) || !username || !slug) {
       res.status(400).json({ error: 'Invalid tier, username, or slug.' });
       return;
     }
@@ -342,21 +458,25 @@ async function startServer() {
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(' ');
 
-      const pushPayload = {
+      const pushPayload: Record<string, unknown> = {
         slug: `${username}/${slug}`,
         newTitle: titleFromSlug || `Platonic CRISPR ${tier.toUpperCase()} Experiment`,
         text: JSON.stringify(parsed.notebook),
         language: 'python',
         kernelType: 'notebook',
         isPrivate: true,
-        enableGpu: true,
+        enableGpu,
         enableTpu: false,
-        enableInternet: true,
-        datasetDataSources: [],
-        competitionDataSources: [],
+        enableInternet,
+        datasetDataSources: datasetSources,
+        competitionDataSources: competitionSources,
         kernelDataSources: kernelSources,
+        modelDataSources: modelSources,
         categoryIds: [],
       };
+      if (machineShape) {
+        pushPayload.machineShape = machineShape;
+      }
 
       const kaggleResp = await fetch('https://www.kaggle.com/api/v1/kernels/push', {
         method: 'POST',
@@ -394,6 +514,12 @@ async function startServer() {
         actualSlug,
         tier,
         runTheta,
+        enableGpu,
+        enableInternet,
+        machineShape: machineShape || null,
+        competitionDataSources: competitionSources,
+        modelDataSources: modelSources,
+        kernelDataSources: kernelSources,
         bundleBytes: parsed.bundleBytes,
         kaggleResponse: respJson,
       });

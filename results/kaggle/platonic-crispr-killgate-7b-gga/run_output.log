@@ -1,0 +1,248 @@
+
+================ REAL-BENCHMARK KILL GATE (7B/8B CROSS-FAMILY) ================
+run_id=20261211T230048Z | Donor A=/kaggle/input/models/alexchilton/llama-3-1-8b-base/transformers/default/1 -> Host B=/kaggle/input/models/alexchilton/mistral-7b-v0-3-base/transformers/default/1 | device=cuda
+[Data] train_mcq=7339 (deduped against test) | arc_test=1172 | obqa_test=500 | winogrande_val=1267 | piqa_val=1838
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[Phase 1] Shared single-token English vocab pairs: 12000
+
+================ PHASE 1: Gate 3.5 Cross-Family Alignment & FP32 Invariance ================
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:04<22:03,  4.56s/it]
+Loading weights:   1%|          | 2/291 [00:05<12:14,  2.54s/it]
+Loading weights:  11%|█         | 32/291 [00:05<00:26,  9.91it/s]
+Loading weights:  15%|█▌        | 44/291 [00:06<00:21, 11.24it/s]
+Loading weights:  18%|█▊        | 52/291 [00:07<00:21, 10.96it/s]
+Loading weights:  20%|█▉        | 58/291 [00:08<00:21, 10.71it/s]
+Loading weights:  23%|██▎       | 67/291 [00:08<00:20, 11.19it/s]
+Loading weights:  26%|██▌       | 76/291 [00:09<00:18, 11.36it/s]
+Loading weights:  29%|██▉       | 85/291 [00:10<00:18, 11.44it/s]
+Loading weights:  32%|███▏      | 94/291 [00:10<00:15, 12.34it/s]
+Loading weights:  34%|███▍      | 100/291 [00:11<00:13, 14.66it/s]
+Loading weights:  35%|███▌      | 103/291 [00:11<00:15, 11.87it/s]
+Loading weights:  36%|███▌      | 105/291 [00:11<00:15, 12.09it/s]
+Loading weights:  38%|███▊      | 112/291 [00:12<00:14, 12.32it/s]
+Loading weights:  42%|████▏     | 121/291 [00:12<00:13, 12.66it/s]
+Loading weights:  45%|████▍     | 130/291 [00:13<00:12, 12.72it/s]
+Loading weights:  48%|████▊     | 139/291 [00:14<00:12, 12.46it/s]
+Loading weights:  51%|█████     | 148/291 [00:15<00:11, 12.66it/s]
+Loading weights:  54%|█████▍    | 157/291 [00:15<00:10, 12.55it/s]
+Loading weights:  56%|█████▋    | 164/291 [00:15<00:07, 15.90it/s]
+Loading weights:  57%|█████▋    | 167/291 [00:16<00:10, 12.25it/s]
+Loading weights:  59%|█████▉    | 173/291 [00:16<00:07, 15.65it/s]
+Loading weights:  61%|██████    | 177/291 [00:17<00:09, 11.54it/s]
+Loading weights:  63%|██████▎   | 184/291 [00:17<00:09, 11.47it/s]
+Loading weights:  64%|██████▍   | 186/291 [00:18<00:08, 11.81it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:18<00:08, 11.38it/s]
+Loading weights:  68%|██████▊   | 199/291 [00:18<00:06, 14.58it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:19<00:07, 11.70it/s]
+Loading weights:  70%|███████   | 204/291 [00:19<00:07, 11.47it/s]
+Loading weights:  73%|███████▎  | 211/291 [00:20<00:06, 11.56it/s]
+Loading weights:  75%|███████▍  | 218/291 [00:20<00:04, 16.92it/s]
+Loading weights:  76%|███████▋  | 222/291 [00:20<00:05, 12.26it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:21<00:05, 11.74it/s]
+Loading weights:  81%|████████  | 236/291 [00:21<00:03, 15.04it/s]
+Loading weights:  82%|████████▏ | 239/291 [00:22<00:04, 12.16it/s]
+Loading weights:  84%|████████▍ | 244/291 [00:22<00:03, 15.14it/s]
+Loading weights:  85%|████████▍ | 247/291 [00:22<00:04, 10.85it/s]
+Loading weights:  87%|████████▋ | 254/291 [00:23<00:02, 16.29it/s]
+Loading weights:  89%|████████▊ | 258/291 [00:23<00:02, 11.39it/s]
+Loading weights:  91%|█████████ | 265/291 [00:24<00:02, 11.77it/s]
+Loading weights:  93%|█████████▎| 271/291 [00:24<00:01, 14.93it/s]
+Loading weights:  94%|█████████▍| 274/291 [00:25<00:01, 11.10it/s]
+Loading weights:  96%|█████████▌| 280/291 [00:25<00:00, 14.60it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:25<00:00, 11.77it/s]
+Loading weights: 100%|██████████| 291/291 [00:25<00:00, 11.31it/s]
+[Phase 2 Base Donor A] ARC-C acc_norm=0.5520 (acc=0.5196) | OBQA acc_norm=0.4620
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:01<06:57,  1.44s/it]
+Loading weights:   1%|          | 2/291 [00:01<03:23,  1.42it/s]
+Loading weights:   4%|▍         | 13/291 [00:02<00:32,  8.51it/s]
+Loading weights:   8%|▊         | 22/291 [00:02<00:26, 10.13it/s]
+Loading weights:  10%|▉         | 29/291 [00:03<00:18, 14.39it/s]
+Loading weights:  11%|█         | 32/291 [00:03<00:24, 10.72it/s]
+Loading weights:  14%|█▎        | 40/291 [00:04<00:21, 11.50it/s]
+Loading weights:  17%|█▋        | 49/291 [00:05<00:20, 11.89it/s]
+Loading weights:  20%|█▉        | 58/291 [00:05<00:19, 12.20it/s]
+Loading weights:  23%|██▎       | 67/291 [00:06<00:17, 12.48it/s]
+Loading weights:  26%|██▌       | 76/291 [00:07<00:16, 12.65it/s]
+Loading weights:  29%|██▉       | 85/291 [00:07<00:16, 12.68it/s]
+Loading weights:  30%|██▉       | 87/291 [00:07<00:15, 12.99it/s]
+Loading weights:  32%|███▏      | 94/291 [00:08<00:15, 13.05it/s]
+Loading weights:  34%|███▍      | 100/291 [00:08<00:11, 15.95it/s]
+Loading weights:  35%|███▌      | 103/291 [00:09<00:15, 11.78it/s]
+Loading weights:  37%|███▋      | 109/291 [00:09<00:11, 15.86it/s]
+Loading weights:  38%|███▊      | 112/291 [00:09<00:15, 11.20it/s]
+Loading weights:  42%|████▏     | 121/291 [00:10<00:13, 12.28it/s]
+Loading weights:  45%|████▍     | 130/291 [00:11<00:12, 12.73it/s]
+Loading weights:  48%|████▊     | 139/291 [00:11<00:11, 12.73it/s]
+Loading weights:  51%|█████     | 148/291 [00:12<00:11, 12.68it/s]
+Loading weights:  54%|█████▍    | 157/291 [00:13<00:10, 12.83it/s]
+Loading weights:  56%|█████▌    | 163/291 [00:13<00:08, 15.29it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:14<00:10, 12.20it/s]
+Loading weights:  60%|██████    | 175/291 [00:14<00:09, 12.42it/s]
+Loading weights:  63%|██████▎   | 182/291 [00:14<00:06, 16.35it/s]
+Loading weights:  64%|██████▍   | 186/291 [00:15<00:08, 12.69it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:16<00:08, 11.76it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:16<00:07, 12.04it/s]
+Loading weights:  73%|███████▎  | 211/291 [00:17<00:06, 12.66it/s]
+Loading weights:  73%|███████▎  | 213/291 [00:17<00:05, 13.00it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:18<00:05, 12.58it/s]
+Loading weights:  78%|███████▊  | 227/291 [00:18<00:03, 16.86it/s]
+Loading weights:  79%|███████▉  | 230/291 [00:18<00:05, 12.20it/s]
+Loading weights:  82%|████████▏ | 238/291 [00:19<00:04, 12.15it/s]
+Loading weights:  85%|████████▍ | 247/291 [00:20<00:03, 12.50it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:20<00:02, 12.83it/s]
+Loading weights:  91%|█████████ | 265/291 [00:21<00:02, 12.85it/s]
+Loading weights:  94%|█████████▍| 274/291 [00:22<00:01, 12.78it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:22<00:00, 13.27it/s]
+Loading weights: 100%|██████████| 291/291 [00:22<00:00, 12.66it/s]
+[Phase 1 lm_head] Raw Top1=0.0002 (cos=0.0000) | R_late Top1=0.9780 (Top5=1.0000, cos=0.3077) | R_last Top1=0.9807 (Top5=1.0000, cos=0.2834)
+[Phase 1 FP32 Invariance PASS] mean_diff=2.700e-06 | max_diff=8.726e-05 | top1=1.000000 | |dPPL|=0.000000
+[Phase 1 L24] OOF cos=0.5428 (err/sig=0.949) | R_late val cos=0.5519 | Wiener(top32=0.944, top128=0.909)
+[Phase 1 L25] OOF cos=0.5268 (err/sig=0.965) | R_late val cos=0.5471 | Wiener(top32=0.943, top128=0.905)
+[Phase 1 L26] OOF cos=0.5126 (err/sig=0.978) | R_late val cos=0.5421 | Wiener(top32=0.942, top128=0.902)
+[Phase 1 L27] OOF cos=0.5020 (err/sig=0.989) | R_late val cos=0.5365 | Wiener(top32=0.941, top128=0.899)
+[Phase 1 L28] OOF cos=0.4947 (err/sig=0.994) | R_late val cos=0.5318 | Wiener(top32=0.938, top128=0.895)
+[Phase 1 L29] OOF cos=0.4981 (err/sig=0.991) | R_late val cos=0.5339 | Wiener(top32=0.936, top128=0.892)
+[Phase 1 L30] OOF cos=0.4954 (err/sig=0.996) | R_late val cos=0.5277 | Wiener(top32=0.929, top128=0.885)
+[Phase 1 L31] OOF cos=0.4974 (err/sig=1.000) | R_late val cos=0.5170 | Wiener(top32=0.929, top128=0.873)
+
+================ PHASE 2: Donor Locality Check & Plasmid Distillation (Llama-3.1-8B) ================
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:00<00:31,  9.31it/s]
+Loading weights:  26%|██▋       | 77/291 [00:00<00:00, 430.50it/s]
+Loading weights:  45%|████▌     | 132/291 [00:00<00:00, 476.83it/s]
+Loading weights:  68%|██████▊   | 199/291 [00:00<00:00, 551.21it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:00<00:00, 545.76it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 512.16it/s]
+
+--- [Phase 2] Training Donor A MCQ LoRA on window 28-31 (4 layers) ---
+[MCQ LoRA L28-31] step 50/300 | loss=0.9793 | elapsed=11.8s
+[MCQ LoRA L28-31] step 100/300 | loss=1.1754 | elapsed=21.5s
+[MCQ LoRA L28-31] step 150/300 | loss=0.8603 | elapsed=31.2s
+[MCQ LoRA L28-31] step 200/300 | loss=0.9308 | elapsed=40.9s
+[MCQ LoRA L28-31] step 250/300 | loss=0.9396 | elapsed=50.4s
+[MCQ LoRA L28-31] step 300/300 | loss=0.9134 | elapsed=60.0s
+[Donor LoRA 28-31] ARC-C acc_norm=0.5862 (+3.42 pp) | OBQA acc_norm=0.4620 (+0.00 pp)
+[Harvest MCQ] Layers 28-31 | N_task_tokens=4187 | N_null_tokens=400
+[RealSkillPlasmid oof_residual L28] clean_R2=0.7084 | pred/sig=0.969 | null/sig=0.0248
+[RealSkillPlasmid oof_residual L29] clean_R2=0.7215 | pred/sig=0.943 | null/sig=0.0243
+[RealSkillPlasmid oof_residual L30] clean_R2=0.7250 | pred/sig=0.958 | null/sig=0.0295
+[RealSkillPlasmid oof_residual L31] clean_R2=0.8528 | pred/sig=1.008 | null/sig=0.0338
+[Donor Self-Graft 28-31|oof_residual] ARC-C=0.5742 (+2.22 pp) | OBQA=0.4700
+[RealSkillPlasmid universal L28] clean_R2=0.7076 | pred/sig=0.946 | null/sig=0.0231
+[RealSkillPlasmid universal L29] clean_R2=0.7172 | pred/sig=0.916 | null/sig=0.0207
+[RealSkillPlasmid universal L30] clean_R2=0.7269 | pred/sig=0.932 | null/sig=0.0248
+[RealSkillPlasmid universal L31] clean_R2=0.8608 | pred/sig=0.983 | null/sig=0.0293
+[Donor Self-Graft 28-31|universal] ARC-C=0.5785 (+2.65 pp) | OBQA=0.4720
+
+--- [Phase 2] Training Donor A MCQ LoRA on window 24-31 (8 layers) ---
+[MCQ LoRA L24-31] step 50/300 | loss=0.9476 | elapsed=13.0s
+[MCQ LoRA L24-31] step 100/300 | loss=1.1329 | elapsed=24.2s
+[MCQ LoRA L24-31] step 150/300 | loss=0.8219 | elapsed=35.5s
+[MCQ LoRA L24-31] step 200/300 | loss=0.9213 | elapsed=46.7s
+[MCQ LoRA L24-31] step 250/300 | loss=0.9338 | elapsed=57.9s
+[MCQ LoRA L24-31] step 300/300 | loss=0.8557 | elapsed=69.1s
+[Donor LoRA 24-31] ARC-C acc_norm=0.6058 (+5.38 pp) | OBQA acc_norm=0.5000 (+3.80 pp)
+[Harvest MCQ] Layers 24-31 | N_task_tokens=4187 | N_null_tokens=400
+[RealSkillPlasmid oof_residual L24] clean_R2=0.6753 | pred/sig=0.913 | null/sig=0.0237
+[RealSkillPlasmid oof_residual L25] clean_R2=0.5655 | pred/sig=0.809 | null/sig=0.0305
+[RealSkillPlasmid oof_residual L26] clean_R2=0.5745 | pred/sig=0.828 | null/sig=0.0238
+[RealSkillPlasmid oof_residual L27] clean_R2=0.6369 | pred/sig=0.901 | null/sig=0.0224
+[RealSkillPlasmid oof_residual L28] clean_R2=0.6191 | pred/sig=0.853 | null/sig=0.0204
+[RealSkillPlasmid oof_residual L29] clean_R2=0.6207 | pred/sig=0.874 | null/sig=0.0222
+[RealSkillPlasmid oof_residual L30] clean_R2=0.6844 | pred/sig=0.941 | null/sig=0.0265
+[RealSkillPlasmid oof_residual L31] clean_R2=0.8343 | pred/sig=1.002 | null/sig=0.0346
+[Donor Self-Graft 24-31|oof_residual] ARC-C=0.5870 (+3.50 pp) | OBQA=0.4720
+[RealSkillPlasmid universal L24] clean_R2=0.6784 | pred/sig=0.893 | null/sig=0.0227
+[RealSkillPlasmid universal L25] clean_R2=0.5735 | pred/sig=0.792 | null/sig=0.0269
+[RealSkillPlasmid universal L26] clean_R2=0.5839 | pred/sig=0.808 | null/sig=0.0214
+[RealSkillPlasmid universal L27] clean_R2=0.6335 | pred/sig=0.875 | null/sig=0.0188
+[RealSkillPlasmid universal L28] clean_R2=0.6147 | pred/sig=0.827 | null/sig=0.0190
+[RealSkillPlasmid universal L29] clean_R2=0.6145 | pred/sig=0.844 | null/sig=0.0189
+[RealSkillPlasmid universal L30] clean_R2=0.6892 | pred/sig=0.916 | null/sig=0.0250
+[RealSkillPlasmid universal L31] clean_R2=0.8409 | pred/sig=0.976 | null/sig=0.0314
+[Donor Self-Graft 24-31|universal] ARC-C=0.5930 (+4.10 pp) | OBQA=0.4800
+
+--- [Phase 2] Training Donor A MCQ LoRA on window 0-31 (32 layers) ---
+[MCQ LoRA L0-31] step 50/300 | loss=0.8698 | elapsed=23.4s
+[MCQ LoRA L0-31] step 100/300 | loss=1.0444 | elapsed=44.5s
+[MCQ LoRA L0-31] step 150/300 | loss=0.7451 | elapsed=65.9s
+[MCQ LoRA L0-31] step 200/300 | loss=0.8598 | elapsed=88.3s
+[MCQ LoRA L0-31] step 250/300 | loss=0.7747 | elapsed=110.4s
+[MCQ LoRA L0-31] step 300/300 | loss=0.8464 | elapsed=131.8s
+[Donor LoRA 0-31] ARC-C acc_norm=0.6809 (+12.89 pp) | OBQA acc_norm=0.6060 (+14.40 pp)
+[Locality Ratio 28-31 / 0-31] +3.42 / +12.89 pp = 26.5%
+[Locality Ratio 24-31 / 0-31] +5.38 / +12.89 pp = 41.7%
+
+================ PHASE 3: Frozen Host B (Mistral-7B-v0.3) Transfer & Honest Baselines ================
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  17%|█▋        | 49/291 [00:00<00:00, 448.22it/s]
+Loading weights:  38%|███▊      | 112/291 [00:00<00:00, 527.29it/s]
+Loading weights:  58%|█████▊    | 170/291 [00:00<00:00, 545.57it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:00<00:00, 557.99it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 561.93it/s]
+[Host B Base (Mistral-7B-v0.3)] ARC-C=0.5427 | OBQA=0.4460 | WinoGrande=0.7435 | PIQA=0.8215 | PPL=10.6019
+[Baseline 5-Shot ICL] ARC-C=0.5947 (+5.20 pp) | elapsed=55.1s (pays 5-shot context on every query)
+[Baseline WeightInterp lam=0.25] {'arc_acc_norm': 0.5205, 'arc_acc': 0.4915, 'arc_lift_pp': -2.22, 'ppl': 15.5341, 'delta_ppl_pct': 46.52}
+[Baseline WeightInterp lam=0.50] {'arc_acc_norm': 0.4991, 'arc_acc': 0.465, 'arc_lift_pp': -4.36, 'ppl': 32.4329, 'delta_ppl_pct': 205.92}
+--- [Baseline 2] Task Vector / TIES-20% (28-31) on unaligned Host B ---
+[Baseline task_vector_raw] {'arc_acc_norm': 0.5486, 'arc_acc': 0.5051, 'arc_lift_pp': 0.59, 'ppl': 10.6347, 'delta_ppl_pct': 0.31}
+[Baseline task_vector_half] {'arc_acc_norm': 0.5452, 'arc_acc': 0.5085, 'arc_lift_pp': 0.25, 'ppl': 10.6156, 'delta_ppl_pct': 0.13}
+[Baseline ties_top20] {'arc_acc_norm': 0.5495, 'arc_acc': 0.5051, 'arc_lift_pp': 0.68, 'ppl': 10.6249, 'delta_ppl_pct': 0.22}
+--- [Baseline 2] Task Vector / TIES-20% (24-31) on unaligned Host B ---
+[Baseline task_vector_raw] {'arc_acc_norm': 0.5478, 'arc_acc': 0.5102, 'arc_lift_pp': 0.51, 'ppl': 10.6328, 'delta_ppl_pct': 0.29}
+[Baseline task_vector_half] {'arc_acc_norm': 0.5469, 'arc_acc': 0.5094, 'arc_lift_pp': 0.42, 'ppl': 10.6095, 'delta_ppl_pct': 0.07}
+[Baseline ties_top20] {'arc_acc_norm': 0.5461, 'arc_acc': 0.5077, 'arc_lift_pp': 0.34, 'ppl': 10.6098, 'delta_ppl_pct': 0.07}
+
+--- [Baseline 4] Direct Host-B LoRA Curve (Mistral-7B-v0.3, L24-31) ---
+[Direct Host-B LoRA step=  5 (  2.8s)] ARC=0.5495 (+0.68 pp) | OBQA=0.4440 | WG=0.7380 (-0.55 pp) | PIQA=0.8270 (+0.55 pp) | dPPL=+0.70%
+[Direct Host-B LoRA step= 15 ( 33.1s)] ARC=0.5648 (+2.21 pp) | OBQA=0.4360 | WG=0.7403 (-0.32 pp) | PIQA=0.8254 (+0.39 pp) | dPPL=+8.18%
+[MCQ LoRA L24-31] step 50/200 | loss=1.0071 | elapsed=68.8s
+[Direct Host-B LoRA step= 50 ( 68.8s)] ARC=0.5734 (+3.07 pp) | OBQA=0.4400 | WG=0.7419 (-0.16 pp) | PIQA=0.8275 (+0.60 pp) | dPPL=+2.21%
+[MCQ LoRA L24-31] step 100/200 | loss=1.1412 | elapsed=108.0s
+[MCQ LoRA L24-31] step 150/200 | loss=0.8547 | elapsed=119.0s
+[MCQ LoRA L24-31] step 200/200 | loss=1.0196 | elapsed=130.1s
+[Direct Host-B LoRA step=200 (130.1s)] ARC=0.5708 (+2.81 pp) | OBQA=0.4520 | WG=0.7293 (-1.42 pp) | PIQA=0.8286 (+0.71 pp) | dPPL=+6.58%
+
+--- [Platonic CRISPR] Zero-Shot CanonPureID (R_in=I, R_out=I) Plasmid Graft on Frozen Host B ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  14%|█▍        | 41/291 [00:00<00:00, 398.05it/s]
+Loading weights:  35%|███▌      | 103/291 [00:00<00:00, 521.30it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:00<00:00, 541.42it/s]
+Loading weights:  78%|███████▊  | 226/291 [00:00<00:00, 556.68it/s]
+Loading weights:  98%|█████████▊| 285/291 [00:00<00:00, 567.53it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 558.65it/s]
+[CanonPureID 28-31|oof_residual a=0.50] ARC-C=0.5606 (+1.79 pp) | PPL=10.756 (+1.45%) | ||dy||/||y||=0.2136
+[CanonPureID 28-31|oof_residual a=0.75] ARC-C=0.5657 (+2.30 pp) | PPL=10.896 (+2.78%) | ||dy||/||y||=0.3196
+[CanonPureID 28-31|oof_residual a=1.00] ARC-C=0.5683 (+2.56 pp) | PPL=11.085 (+4.55%) | ||dy||/||y||=0.4251
+[CanonPureID 28-31|oof_residual a=1.25] ARC-C=0.5674 (+2.47 pp) | PPL=11.306 (+6.64%) | ||dy||/||y||=0.5298
+[CanonPureID 28-31|oof_residual a=1.50] ARC-C=0.5674 (+2.47 pp) | PPL=11.606 (+9.47%) | ||dy||/||y||=0.6323
+[Collateral 28-31|oof_residual @ a=1.00] OBQA=0.4540 (+0.80 pp) | WinoGrande=0.7443 (+0.08 pp) | PIQA=0.8237 (+0.22 pp) | LocalProcrustes_ARC=0.5742 (+3.15 pp)
+[CanonPureID 28-31|universal a=0.50] ARC-C=0.5623 (+1.96 pp) | PPL=10.719 (+1.11%) | ||dy||/||y||=0.2140
+[CanonPureID 28-31|universal a=0.75] ARC-C=0.5657 (+2.30 pp) | PPL=10.881 (+2.63%) | ||dy||/||y||=0.3219
+[CanonPureID 28-31|universal a=1.00] ARC-C=0.5691 (+2.64 pp) | PPL=11.120 (+4.89%) | ||dy||/||y||=0.4311
+[CanonPureID 28-31|universal a=1.25] ARC-C=0.5666 (+2.39 pp) | PPL=11.468 (+8.17%) | ||dy||/||y||=0.5426
+[CanonPureID 28-31|universal a=1.50] ARC-C=0.5666 (+2.39 pp) | PPL=11.981 (+13.01%) | ||dy||/||y||=0.6556
+[Collateral 28-31|universal @ a=1.00] OBQA=0.4640 (+1.80 pp) | WinoGrande=0.7411 (-0.24 pp) | PIQA=0.8232 (+0.17 pp) | LocalProcrustes_ARC=0.5700 (+2.73 pp)
+[CanonPureID 24-31|oof_residual a=0.50] ARC-C=0.5717 (+2.90 pp) | PPL=10.811 (+1.97%) | ||dy||/||y||=0.1966
+[CanonPureID 24-31|oof_residual a=0.75] ARC-C=0.5648 (+2.21 pp) | PPL=11.067 (+4.39%) | ||dy||/||y||=0.2935
+[CanonPureID 24-31|oof_residual a=1.00] ARC-C=0.5546 (+1.19 pp) | PPL=11.426 (+7.77%) | ||dy||/||y||=0.3888
+[CanonPureID 24-31|oof_residual a=1.25] ARC-C=0.5555 (+1.28 pp) | PPL=11.919 (+12.42%) | ||dy||/||y||=0.4819
+[CanonPureID 24-31|oof_residual a=1.50] ARC-C=0.5555 (+1.28 pp) | PPL=12.567 (+18.54%) | ||dy||/||y||=0.5720
+[Collateral 24-31|oof_residual @ a=0.50] OBQA=0.4680 (+2.20 pp) | WinoGrande=0.7388 (-0.47 pp) | PIQA=0.8243 (+0.28 pp) | LocalProcrustes_ARC=0.5657 (+2.30 pp)
+[CanonPureID 24-31|universal a=0.50] ARC-C=0.5648 (+2.21 pp) | PPL=10.948 (+3.26%) | ||dy||/||y||=0.2058
+[CanonPureID 24-31|universal a=0.75] ARC-C=0.5640 (+2.13 pp) | PPL=11.408 (+7.60%) | ||dy||/||y||=0.3124
+[CanonPureID 24-31|universal a=1.00] ARC-C=0.5666 (+2.39 pp) | PPL=12.154 (+14.64%) | ||dy||/||y||=0.4226
+[CanonPureID 24-31|universal a=1.25] ARC-C=0.5606 (+1.79 pp) | PPL=13.360 (+26.02%) | ||dy||/||y||=0.5368
+[CanonPureID 24-31|universal a=1.50] ARC-C=0.5503 (+0.76 pp) | PPL=15.241 (+43.75%) | ||dy||/||y||=0.6542
+[Collateral 24-31|universal @ a=0.50] OBQA=0.4720 (+2.60 pp) | WinoGrande=0.7388 (-0.47 pp) | PIQA=0.8243 (+0.28 pp) | LocalProcrustes_ARC=0.5623 (+1.96 pp)
+
+================ KILL GATE VERDICT: KILL_GATE_PARTIAL ================
+Best CanonPureID (24-31|oof_residual @ a=0.5): ARC-C=0.5717 (+2.90 pp vs base 0.5427) | OBQA=0.4680 (+2.20 pp) | WG=-0.47 pp | PIQA=+0.28 pp | dPPL=+1.97%
+[DONE] Saved results/kill_gate_7b_real_20261211T230048Z.json (1611.73s)

@@ -59,6 +59,7 @@ def load_causal_lm(
     model_name_or_path: str,
     dtype: torch.dtype,
     revision: Optional[str] = None,
+    local_files_only: bool = False,
 ) -> PreTrainedModel:
     """
     Unified HuggingFace causal LM loader supporting both standard Transformers models
@@ -77,9 +78,11 @@ def load_causal_lm(
     except ImportError:
         pass
 
-    kwargs = {}
+    kwargs: Dict[str, Any] = {}
     if revision is not None:
         kwargs["revision"] = revision
+    if local_files_only:
+        kwargs["local_files_only"] = True
 
     # Check if this is an hf_olmo model so we avoid flash_attention_2 on Turing T4 GPUs
     is_olmo_hint = "datadecide" in model_name_or_path.lower() or "olmo" in model_name_or_path.lower()
@@ -258,6 +261,21 @@ class OrthogonalBoundaryBlock(nn.Module):
         except AttributeError:
             return getattr(self._modules["block"], name)
 
+    def _apply(self, fn, recurse=True):
+        """
+        Keep the orthogonal boundary matrix `R_late` in at least float32 precision even
+        when the host model is cast to bfloat16/float16 after FP32 canonicalization,
+        preventing 7-bit mantissa truncation from breaking boundary orthogonality.
+        """
+        r_prev = self.R_late.detach().clone()
+        super()._apply(fn, recurse=recurse)
+        if self.R_late.dtype in (torch.float16, torch.bfloat16) and r_prev.dtype in (
+            torch.float32,
+            torch.float64,
+        ):
+            self.R_late.data = r_prev.to(device=self.R_late.device, dtype=torch.float32)
+        return self
+
     def _rotate_tensor(self, x: torch.Tensor) -> torch.Tensor:
         if x.dtype in (torch.float32, torch.float64):
             R_mat = self.R_late.to(device=x.device, dtype=torch.float64)
@@ -296,6 +314,10 @@ def fold_late_zone_canonicalization(
       4. Permanently folds `R_late` into all input/output linear projections of
          `blocks[split_layer .. L-1]` and `lm_head` (`transformer.ff_out` for `hf_olmo`)
          in float64 precision (`W_in @ R_late.T`, `R_late @ W_out`).
+         For architectures with additive attention input biases (e.g., Qwen2.5 `q_proj`,
+         `k_proj`, `v_proj` biases), input biases are intentionally left untouched since
+         `(W_in @ R_late.T) @ (R_late @ h) + b_in = W_in @ h + b_in`, while any residual-
+         writing output biases (`o_proj.bias`, `down_proj.bias`) are rotated by `R_late`.
 
     Because late blocks and `lm_head` operate in the rotated coordinate system while
     RMSNorm commutes with orthogonal maps after gain folding, end-to-end model logits
@@ -452,3 +474,55 @@ def verify_functional_invariance(
         max_diff = (logits_before - logits_after).abs().max().item()
     assert max_diff < max_tol, f"Invariance FAILED: max logit diff = {max_diff:.4e} (tol={max_tol})"
     return max_diff
+
+
+@torch.no_grad()
+def verify_detailed_functional_invariance(
+    logits_before: torch.Tensor,
+    logits_after: torch.Tensor,
+    attention_mask: Optional[torch.Tensor] = None,
+    max_mean_tol: float = 5e-3,
+    min_top1_agree: float = 0.999,
+    max_abs_tol: Optional[float] = None,
+    strict: bool = True,
+) -> Dict[str, Any]:
+    """
+    Computes detailed FP32 gauge-invariance metrics (`max_logit_diff`, `mean_logit_diff`,
+    `top1_agree`) comparing pre- and post-canonicalization logits (e.g. `CanonHostB(alpha=0.0)`).
+    Asserts `mean_logit_diff < max_mean_tol` and `top1_agree >= min_top1_agree` when `strict=True`.
+    """
+    lb = logits_before.detach().float().cpu()
+    la = logits_after.detach().float().cpu()
+    if attention_mask is not None:
+        mask = attention_mask.bool().cpu()
+        lb = lb[mask]
+        la = la[mask]
+    else:
+        lb = lb.reshape(-1, lb.size(-1))
+        la = la.reshape(-1, la.size(-1))
+
+    diff = (lb - la).abs()
+    max_diff = float(diff.max().item()) if diff.numel() > 0 else 0.0
+    mean_diff = float(diff.mean().item()) if diff.numel() > 0 else 0.0
+    top1_agree = (
+        float((lb.argmax(dim=-1) == la.argmax(dim=-1)).float().mean().item())
+        if lb.size(0) > 0
+        else 1.0
+    )
+    passed = (mean_diff < float(max_mean_tol)) and (top1_agree >= float(min_top1_agree))
+    if max_abs_tol is not None:
+        passed = passed and (max_diff < float(max_abs_tol))
+
+    metrics = {
+        "max_logit_diff": round(max_diff, 8),
+        "mean_logit_diff": round(mean_diff, 8),
+        "top1_agree": round(top1_agree, 6),
+        "passed": bool(passed),
+    }
+    if strict and not passed:
+        raise AssertionError(
+            f"Detailed functional invariance FAILED: mean_diff={mean_diff:.4e} (tol={max_mean_tol}), "
+            f"max_diff={max_diff:.4e} (tol={max_abs_tol}), top1_agree={top1_agree:.6f} (min={min_top1_agree})"
+        )
+    return metrics
+

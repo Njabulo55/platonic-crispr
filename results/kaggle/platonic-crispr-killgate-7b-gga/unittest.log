@@ -18,16 +18,23 @@ test_tier2_gate35_gate45_kaggle_notebook_generation (test_pure_logic.TestGate35G
 test_topic_sentences_dataset_disjoint_and_untagged (test_pure_logic.TestGate35Gate45Packaging.test_topic_sentences_dataset_disjoint_and_untagged) ... ok
 test_bundle_contains_core_files (test_pure_logic.TestKagglePackager.test_bundle_contains_core_files) ... ok
 test_content_word_prefix_excludes_punctuation_and_stopwords (test_pure_logic.TestKagglePackager.test_content_word_prefix_excludes_punctuation_and_stopwords) ... ok
+test_all_position_trajectory_harvest_alignment (test_pure_logic.TestMultiToken7BPipeline.test_all_position_trajectory_harvest_alignment) ... [MultiTokenPlasmid p2_wiener|universal L00] N_traj=40 | loss=0.06625 | clean_R2=0.3251 | sem_R2=0.3449 | cos0.65_R2=0.3075 | pred/sig=0.190 | null/sig=0.1577 | code/sig=0.1480 | strip/sig=0.1977
+ok
+test_multitoken_grader_metrics (test_pure_logic.TestMultiToken7BPipeline.test_multitoken_grader_metrics) ... ok
+test_multitoken_json_dataset_disjoint_and_deterministic (test_pure_logic.TestMultiToken7BPipeline.test_multitoken_json_dataset_disjoint_and_deterministic) ... ok
+test_qwen_attention_bias_rotation_invariance (test_pure_logic.TestMultiToken7BPipeline.test_qwen_attention_bias_rotation_invariance) ... ok
 test_exact_rmsnorm_fold_and_orthogonal_rotation_invariance (test_pure_logic.TestPureMathGaugeInvariance.test_exact_rmsnorm_fold_and_orthogonal_rotation_invariance) ... ok
-test_procrustes_exact_recovery_and_plasmid_sparsity (test_pure_logic.TestPyTorchModules.test_procrustes_exact_recovery_and_plasmid_sparsity) ... [DeltaAlign L10->L10] decision_tok cos: raw=-0.1071 | local_aff=+1.0000 | late_stk=1.0 | global=+1.0000 | pca256=None | transpose_chk=+0.1349 | norm_ratio=1.000 | in_pca256_energy=None
+test_procrustes_exact_recovery_and_plasmid_sparsity (test_pure_logic.TestPyTorchModules.test_procrustes_exact_recovery_and_plasmid_sparsity) ... [DeltaAlign L10->L10] decision_tok cos: raw=-0.0864 | local_aff=+1.0000 | late_stk=1.0 | global=+1.0000 | pca256=None | transpose_chk=+0.1894 | norm_ratio=1.000 | in_pca256_energy=None
 [Gate 3] Fitted per-layer Procrustes + PCA-8 4/4
 [Gate 3] Fitted global full-rank, PCA-8, and late-block (L2-L3, 2 layers) orthogonal Procrustes maps.
-[Gate 3] Computed 6x4 Linear CKA layer matrix | mean_row_max_CKA=0.7933
+[Gate 3] Computed 6x4 Linear CKA layer matrix | mean_row_max_CKA=0.7946
 ok
 test_synthetic_llama_fold_rotate_graft_and_theta_bridge (test_pure_logic.TestPyTorchModules.test_synthetic_llama_fold_rotate_graft_and_theta_bridge) ... [RobustPlasmid p1_robust_topk|universal L02] loss=0.03985 | clean_R2=0.0996 | cos0.65_R2=0.0540 | pred/sig=0.092 | null/sig=0.0676 | strip/sig=0.0588 | opp/sig=0.0000
 [RobustPlasmid p2_wiener_topk|oof_residual L02] loss=0.03850 | clean_R2=0.1395 | cos0.65_R2=0.0692 | pred/sig=0.124 | null/sig=0.1004 | strip/sig=0.0681 | opp/sig=0.0000
 [RobustPlasmid p3_cosine_gated|universal L02] loss=0.04062 | clean_R2=0.0789 | cos0.65_R2=0.0634 | pred/sig=0.072 | null/sig=0.0546 | strip/sig=0.0628 | opp/sig=0.0000
 ok
+test_kill_gate_7b_gga_kaggle_notebook_generation (test_pure_logic.TestRealBenchmarksKillGate.test_kill_gate_7b_gga_kaggle_notebook_generation) ... ok
+test_mcq_acc_norm_and_winogrande_and_ties_pruning (test_pure_logic.TestRealBenchmarksKillGate.test_mcq_acc_norm_and_winogrande_and_ties_pruning) ... ok
 test_all_python_files_compile_cleanly (test_pure_logic.TestRepoSyntaxAndImports.test_all_python_files_compile_cleanly) ... ok
 test_internal_import_symbols_exist (test_pure_logic.TestRepoSyntaxAndImports.test_internal_import_symbols_exist)
 AST-verify that every `from src.X import Y` / `from scripts.X import Y` resolves. ... ok
@@ -41,6 +48,6 @@ test_semantic_bank_has_32_unique_nouns_per_class_no_overlap (test_pure_logic.Tes
 test_task_dispatcher (test_pure_logic.TestSyntheticSkills.test_task_dispatcher) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 27.286s
+Ran 37 tests in 5.137s
 
 OK

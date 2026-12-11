@@ -1,0 +1,7 @@
+{
+  "model_a": "/kaggle/input/models/alexchilton/llama-3-1-8b-base/transformers/default/1",
+  "model_b": "/kaggle/input/models/alexchilton/mistral-7b-v0-3-base/transformers/default/1",
+  "benchmarks_dir": "/kaggle/input/notebooks/njabulobright/platonic-crispr-offline-assets/benchmarks",
+  "anchors_json": "/kaggle/input/notebooks/njabulobright/platonic-crispr-offline-assets/anchors_5000_500_content_prefix.json",
+  "wikitext_file": "/kaggle/input/notebooks/njabulobright/platonic-crispr-offline-assets/wikitext2_test.txt"
+}
