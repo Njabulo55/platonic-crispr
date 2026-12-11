@@ -3123,3 +3123,57 @@ def save_robust_plasmid_bank(
     return path
 
 
+def load_robust_plasmid_bank(
+    in_path: str | Path,
+    map_location: str = "cpu",
+) -> Tuple[Dict[int, nn.Module], Dict[str, Any]]:
+    """
+    Reconstructs a saved Gate 4.5 robust plasmid bank (P1/P2/P3) with exact analytical
+    buffers (mu_A, V_basis, wiener_w) and learned parameters.
+    Returns (plasmids_by_layer, checkpoint_metadata).
+    """
+    payload = torch.load(Path(in_path), map_location=map_location, weights_only=False)
+    arch = str(payload["arch"])
+    d_model = int(payload["d_model"])
+    d_latent = int(payload["d_latent"])
+    k = int(payload.get("k", 32))
+    tau = float(payload.get("tau", 4.0))
+    power = float(payload.get("power", 1.0))
+    layers = [int(l) for l in payload["layers"]]
+    state_dicts = payload["state_dicts"]
+
+    plasmids: Dict[int, nn.Module] = {}
+    for l in layers:
+        sd = state_dicts[l] if l in state_dicts else state_dicts[str(l)]
+        if arch == "p2_wiener_topk" or "V_basis" in sd:
+            V_dummy = torch.zeros_like(sd["V_basis"])
+            w_dummy = torch.zeros_like(sd["wiener_w"])
+            pl: nn.Module = WienerFilteredPlasmid(
+                d_model=d_model,
+                V_basis=V_dummy,
+                weights_r=w_dummy,
+                d_latent=d_latent,
+                k=k,
+                power=power,
+            )
+        elif arch == "p3_cosine_gated" or "W_g.weight" in sd:
+            pl = CosineGatedPlasmid(d_model=d_model, d_latent=d_latent, tau=tau)
+        else:
+            pl = RobustTopKPlasmid(d_model=d_model, d_latent=d_latent, k=k)
+        pl.load_state_dict(sd, strict=True)
+        pl.eval()
+        plasmids[l] = pl
+
+    meta = dict(payload.get("metadata", {}))
+    meta.update(
+        {
+            "arch": arch,
+            "d_model": d_model,
+            "d_latent": d_latent,
+            "k": k,
+            "tau": tau,
+            "power": power,
+            "layers": layers,
+        }
+    )
+    return plasmids, meta

@@ -908,3 +908,316 @@ def run_theta_plasmid_roundtrip(
         result["latent_interpolation"] = interp_rows
 
     return result
+
+
+# =============================================================================
+# Push 3: Analytical-Buffer-Preserving Plasmid Packaging, RMS Scaling,
+# Raw Weight Interpolation Baselines & 10-Step Latent Weight Refinement
+# =============================================================================
+
+_LEARNED_PLASMID_PARAM_SUFFIXES = (
+    "W_enc.weight",
+    "W_enc.bias",
+    "W_dec.weight",
+    "W_dec.bias",
+    "W_g.weight",
+    "b_g",
+    "W_v.weight",
+    "W_v.bias",
+)
+
+
+def extract_learned_plasmid_state_dict(plasmids: Dict[int, nn.Module]) -> Dict[str, torch.Tensor]:
+    """
+    Extracts ONLY learned parameters (W_enc/W_dec weights & biases) from a layer-indexed
+    plasmid bank, explicitly excluding analytical Wiener buffers (`mu_A`, `V_basis`, `wiener_w`).
+    """
+    out: Dict[str, torch.Tensor] = {}
+    for l in sorted(int(k) for k in plasmids.keys()):
+        pl = plasmids[l]
+        for name, param in pl.named_parameters():
+            out[f"layers.layer_{l:02d}.{name}"] = param.detach().float().cpu().clone()
+    return out
+
+
+def compute_shared_plasmid_rms_scales(
+    plasmid_banks: List[Dict[int, nn.Module]],
+    target_rms: Optional[float] = 0.02,
+    min_rms: float = 1e-7,
+) -> Tuple[Dict[str, float], Dict[str, float]]:
+    """
+    Computes per-parameter RMS scale factors `scale[key] = target_rms / rms[key]` shared
+    across one or more plasmid banks so that:
+      1) Every parameter matrix fed into Theta matches pretrained Transformer RMS (~0.02).
+      2) When two plasmid banks are interpolated/added in Theta latent space (Exp 3C), both
+         banks live under the EXACT same linear per-tensor scaling.
+    If `target_rms` is None or <= 0, returns identity scales (1.0) for raw-scale ablations.
+    Returns (scale_factors_by_key, raw_rms_by_key).
+    """
+    if not plasmid_banks:
+        return {}, {}
+    sds = [extract_learned_plasmid_state_dict(bank) for bank in plasmid_banks]
+    keys = sorted(sds[0].keys())
+    scales: Dict[str, float] = {}
+    raw_rms: Dict[str, float] = {}
+    for k in keys:
+        sq_means = [float(sd[k].float().pow(2).mean().item()) for sd in sds if k in sd]
+        rms = float((sum(sq_means) / max(len(sq_means), 1)) ** 0.5)
+        raw_rms[k] = round(rms, 6)
+        if target_rms is None or target_rms <= 0.0 or rms < min_rms:
+            scales[k] = 1.0
+        else:
+            scales[k] = float(target_rms) / rms
+    return scales, raw_rms
+
+
+class LearnedPlasmidWeightsModule(nn.Module):
+    """
+    Wraps ONLY the learned parameters (`W_enc.weight`, `W_enc.bias`, `W_dec.weight`,
+    `W_dec.bias`, etc.) of a `Dict[int, WienerFilteredPlasmid]` bank for Theta encoding,
+    leaving analytical Wiener buffers (`mu_A`, `V_basis`, `wiener_w`) completely untouched
+    outside Theta. Supports optional per-parameter RMS scaling (`scale_factors`).
+    """
+
+    def __init__(
+        self,
+        plasmids: Dict[int, nn.Module],
+        scale_factors: Optional[Dict[str, float]] = None,
+    ):
+        super().__init__()
+        self.layer_indices = sorted(int(l) for l in plasmids.keys())
+        self.scale_factors = dict(scale_factors or {})
+        self.layers = nn.ModuleDict()
+        for l in self.layer_indices:
+            sub = nn.Module()
+            pl = plasmids[l]
+            for name, param in pl.named_parameters():
+                full_key = f"layers.layer_{l:02d}.{name}"
+                s = float(self.scale_factors.get(full_key, 1.0))
+                safe_name = name.replace(".", "__")
+                sub.register_parameter(
+                    safe_name,
+                    nn.Parameter((param.detach().float().cpu().clone() * s).contiguous()),
+                )
+            self.layers[f"layer_{l:02d}"] = sub
+
+    def to_unscaled_param_dict(self, state_dict: Optional[Dict[str, torch.Tensor]] = None) -> Dict[str, torch.Tensor]:
+        """Converts module state_dict (with `__` safe names) back to unscaled `layers.layer_XX.<param>`."""
+        sd = state_dict if state_dict is not None else self.state_dict()
+        out: Dict[str, torch.Tensor] = {}
+        for k, v in sd.items():
+            if not torch.is_tensor(v) or not v.is_floating_point():
+                continue
+            parts = k.split(".", 2)
+            if len(parts) == 3:
+                orig_key = f"{parts[0]}.{parts[1]}.{parts[2].replace('__', '.')}"
+            else:
+                orig_key = k.replace("__", ".")
+            s = float(self.scale_factors.get(orig_key, 1.0))
+            inv_s = 1.0 / s if abs(s) > 1e-12 else 1.0
+            out[orig_key] = (v.detach().float().cpu() * inv_s).contiguous()
+        return out
+
+    def role_hints(self) -> Dict[str, str]:
+        """Maps each learned plasmid parameter key to a semantic linear-projection role hint for LAPE."""
+        hints: Dict[str, str] = {}
+        for k in self.state_dict().keys():
+            low = k.lower()
+            if "w_dec" in low:
+                hints[k] = "down_proj.weight"
+            elif "w_enc" in low:
+                hints[k] = "up_proj.weight"
+            else:
+                hints[k] = "mlp.linear.weight"
+        return hints
+
+
+def reconstruct_wiener_plasmid_bank(
+    template_plasmids: Dict[int, nn.Module],
+    decoded_module_sd: Dict[str, torch.Tensor],
+    scale_factors: Optional[Dict[str, float]] = None,
+) -> Dict[int, nn.Module]:
+    """
+    Rebuilds a live `Dict[int, nn.Module]` plasmid bank by deep-copying the exact analytical
+    buffers (`mu_A`, `V_basis`, `wiener_w`) and hyperparameters (`k`, `power`, `d_latent`)
+    from `template_plasmids` and loading ONLY the unscaled decoded learned parameters.
+    """
+    scales = dict(scale_factors or {})
+    rebuilt: Dict[int, nn.Module] = {}
+    for l in sorted(int(k) for k in template_plasmids.keys()):
+        pl = copy.deepcopy(template_plasmids[l]).cpu()
+        with torch.no_grad():
+            for name, param in pl.named_parameters():
+                safe_key = f"layers.layer_{l:02d}.{name.replace('.', '__')}"
+                orig_key = f"layers.layer_{l:02d}.{name}"
+                src = decoded_module_sd.get(safe_key, decoded_module_sd.get(orig_key))
+                if src is None:
+                    raise KeyError(f"Missing decoded parameter {safe_key} / {orig_key} in decoded state_dict")
+                s = float(scales.get(orig_key, 1.0))
+                inv_s = 1.0 / s if abs(s) > 1e-12 else 1.0
+                param.copy_((src.detach().float().cpu() * inv_s).to(dtype=param.dtype))
+        pl.eval()
+        rebuilt[l] = pl
+    return rebuilt
+
+
+def linear_combine_plasmid_weights_raw(
+    plasmids_a: Dict[int, nn.Module],
+    plasmids_b: Dict[int, nn.Module],
+    beta_a: float,
+    beta_b: float,
+) -> Dict[int, nn.Module]:
+    """
+    Raw weight-space linear combination `beta_a * W_a + beta_b * W_b` on ONLY the learned
+    parameters (`W_enc`, `W_dec`), preserving the shared analytical Wiener buffers (`mu_A`,
+    `V_basis`, `wiener_w`) untouched. Serves as the mandatory Exp 3C raw weight-space baseline.
+    """
+    out: Dict[int, nn.Module] = {}
+    for l in sorted(int(k) for k in plasmids_a.keys()):
+        pl = copy.deepcopy(plasmids_a[l]).cpu()
+        params_b = dict(plasmids_b[l].named_parameters())
+        with torch.no_grad():
+            for name, param in pl.named_parameters():
+                pb = params_b[name].detach().float().cpu()
+                combined = float(beta_a) * param.detach().float().cpu() + float(beta_b) * pb
+                param.copy_(combined.to(dtype=param.dtype))
+        pl.eval()
+        out[l] = pl
+    return out
+
+
+def interpolate_plasmid_weights_raw(
+    plasmids_a: Dict[int, nn.Module],
+    plasmids_b: Dict[int, nn.Module],
+    t: float,
+) -> Dict[int, nn.Module]:
+    """Raw weight-space interpolation `(1 - t) * W_a + t * W_b` preserving Wiener buffers."""
+    return linear_combine_plasmid_weights_raw(plasmids_a, plasmids_b, 1.0 - float(t), float(t))
+
+
+def _clone_module_with_sd(template_module: nn.Module, sd: Dict[str, torch.Tensor]) -> nn.Module:
+    mod = copy.deepcopy(template_module).cpu()
+    with torch.no_grad():
+        for name, param in mod.named_parameters():
+            if name in sd:
+                param.copy_(sd[name].detach().to(device=param.device, dtype=param.dtype))
+    return mod
+
+
+def refine_theta_latent_steps(
+    pipeline: Any,
+    encoded_init: Any,
+    target_module: nn.Module,
+    lape: Optional[Dict[str, torch.Tensor]] = None,
+    steps: int = 10,
+    step_size: float = 0.75,
+    batch_size: int = 2,
+    description: Optional[Any] = None,
+    role_hints: Optional[Dict[str, str]] = None,
+) -> Tuple[Any, Dict[str, torch.Tensor], Dict[str, Any]]:
+    """
+    Refines a Theta latent representation for `steps` iterations strictly minimizing weight
+    reconstruction MSE against `target_module.state_dict()` (ZERO Host B data, labels, or
+    downstream task gradients; every iterate is a genuine Theta latent `z_k` decoded strictly
+    via `D_theta(z_k)`).
+
+    Uses Bregman Iterative Latent Refinement (Osher et al.):
+        W_in^{(k+1)} = W_in^{(k)} + eta * (W* - D_theta(z^{(k)}))
+        z^{(k+1)}    = E_theta(W_in^{(k+1)})
+        W_hat^{(k+1)}= D_theta(z^{(k+1)})
+    Unlike pure latent-space Landweber (`z_0 - E(D(z))`), Bregman iteration injects the true
+    weight-space reconstruction residual `W* - D(z)` back into `E_theta`, geometrically
+    recovering shrinkage/attenuated modes in 5-10 forward-only steps with zero backprop VRAM
+    (safe for Theta-200M, Theta-1B, and Theta-3B on a 15 GB T4).
+    """
+    target_sd = {
+        k: v.detach().float().cpu().clone()
+        for k, v in target_module.state_dict().items()
+        if v.is_floating_point()
+    }
+
+    z_curr = copy.deepcopy(encoded_init)
+    dec_curr = decode_module(
+        pipeline, z_curr, lape=lape, description=description, batch_size=batch_size, role_hints=role_hints
+    )
+    m0 = compute_state_dict_metrics(target_sd, dec_curr)
+
+    w_in_curr = {k: v.clone() for k, v in target_sd.items()}
+    best_w_in = {k: v.clone() for k, v in w_in_curr.items()}
+    best_z = copy.deepcopy(z_curr)
+    best_dec = {k: v.detach().float().cpu().clone() for k, v in dec_curr.items()}
+    best_metrics = dict(m0)
+    best_step = 0
+
+    eta = float(step_size)
+    trajectory: List[Dict[str, Any]] = [
+        {
+            "step": 0,
+            "eta": 0.0,
+            "recon_mse": m0["recon_mse"],
+            "relative_l2_error": m0["relative_l2_error"],
+            "weight_cosine_sim": m0["weight_cosine_sim"],
+            "accepted": True,
+        }
+    ]
+
+    for step in range(1, int(steps) + 1):
+        # Bregman weight-residual update: W_in_cand = W_in_curr + eta * (W_target - D_theta(z_curr))
+        w_in_cand: Dict[str, torch.Tensor] = {}
+        for k, v_t in target_sd.items():
+            v_hat = dec_curr[k].detach().float().cpu() if k in dec_curr else v_t
+            w_in_cand[k] = w_in_curr[k] + eta * (v_t - v_hat)
+
+        in_mod = _clone_module_with_sd(target_module, w_in_cand)
+        z_cand = encode_module(pipeline, in_mod, lape=lape, batch_size=batch_size, role_hints=role_hints)
+        dec_cand = decode_module(
+            pipeline, z_cand, lape=lape, description=description, batch_size=batch_size, role_hints=role_hints
+        )
+        mc = compute_state_dict_metrics(target_sd, dec_cand)
+
+        accepted = mc["recon_mse"] < best_metrics["recon_mse"]
+        trajectory.append(
+            {
+                "step": step,
+                "eta": round(eta, 4),
+                "recon_mse": mc["recon_mse"],
+                "relative_l2_error": mc["relative_l2_error"],
+                "weight_cosine_sim": mc["weight_cosine_sim"],
+                "accepted": accepted,
+            }
+        )
+
+        if accepted:
+            w_in_curr = w_in_cand
+            z_curr = z_cand
+            dec_curr = dec_cand
+            best_w_in = {k: v.clone() for k, v in w_in_cand.items()}
+            best_z = copy.deepcopy(z_cand)
+            best_dec = {k: v.detach().float().cpu().clone() for k, v in dec_cand.items()}
+            best_metrics = dict(mc)
+            best_step = step
+        else:
+            eta *= 0.5
+            w_in_curr = {k: v.clone() for k, v in best_w_in.items()}
+            z_curr = copy.deepcopy(best_z)
+            dec_curr = {k: v.clone() for k, v in best_dec.items()}
+            if eta < 0.02:
+                break
+
+    mse_reduction_pct = (
+        (m0["recon_mse"] - best_metrics["recon_mse"]) / max(m0["recon_mse"], 1e-12)
+    ) * 100.0
+
+    log = {
+        "refinement_mode": "bregman_iterative_latent_refinement",
+        "steps_requested": int(steps),
+        "steps_executed": len(trajectory) - 1,
+        "best_step": int(best_step),
+        "initial_metrics": m0,
+        "best_metrics": best_metrics,
+        "mse_reduction_pct": round(float(mse_reduction_pct), 2),
+        "trajectory": trajectory,
+    }
+    return best_z, best_dec, log
+
+

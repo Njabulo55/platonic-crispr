@@ -1,0 +1,138 @@
+[Push 3 — Theta Bridge] run_id=20261211T030421Z | device=cuda | scales=['weightspacelabs/theta-200M', 'weightspacelabs/theta-1B', 'weightspacelabs/theta-3B'] | target_rms=0.0 | refine_steps=10
+[Mounted Artifact] canonicalization_bundle_dclm_c4.pt -> /kaggle/input/notebooks/njabulobright/platonic-crispr-distinct-domain-cograft/distinct_domain_plasmids/canonicalization_bundle_dclm_c4.pt
+[Mounted Artifact] zorvix_nouns_l14_15_p2_oof_residual.pt -> /kaggle/input/notebooks/njabulobright/platonic-crispr-distinct-domain-cograft/distinct_domain_plasmids/zorvix_nouns_l14_15_p2_oof_residual.pt
+[Mounted Artifact] zorvix_nouns_l14_15_p2_universal.pt -> /kaggle/input/notebooks/njabulobright/platonic-crispr-distinct-domain-cograft/distinct_domain_plasmids/zorvix_nouns_l14_15_p2_universal.pt
+[Mounted Artifact] topic_sentences_l14_15_p2_oof_residual.pt -> /kaggle/input/notebooks/njabulobright/platonic-crispr-distinct-domain-cograft/distinct_domain_plasmids/topic_sentences_l14_15_p2_oof_residual.pt
+[Mounted Artifact] topic_sentences_l14_15_p2_universal.pt -> /kaggle/input/notebooks/njabulobright/platonic-crispr-distinct-domain-cograft/distinct_domain_plasmids/topic_sentences_l14_15_p2_universal.pt
+[Wiener Buffer Identity Verified] {'oof_residual': {'L14_mu_A_max_abs_diff': 0.0, 'L14_V_basis_max_abs_diff': 0.0, 'L14_wiener_w_max_abs_diff': 0.0, 'L15_mu_A_max_abs_diff': 0.0, 'L15_V_basis_max_abs_diff': 0.0, 'L15_wiener_w_max_abs_diff': 0.0}, 'universal': {'L14_mu_A_max_abs_diff': 0.0, 'L14_V_basis_max_abs_diff': 0.0, 'L14_wiener_w_max_abs_diff': 0.0, 'L15_mu_A_max_abs_diff': 0.0, 'L15_V_basis_max_abs_diff': 0.0, 'L15_wiener_w_max_abs_diff': 0.0}}
+
+=== PHASE 1: CPU Late-Zone Weight Extraction (Zero Theta VRAM) ===
+[Phase 1] Loading Model A (allenai/DataDecide-dclm-baseline-1B@step69369-seed-default) on CPU...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:04<00:04,  4.61s/it]Fetching 2 files: 100%|██████████| 2/2 [00:28<00:00, 15.94s/it]Fetching 2 files: 100%|██████████| 2/2 [00:28<00:00, 14.24s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights: 100%|██████████| 99/99 [00:00<00:00, 2783.57it/s]
+[Phase 1] Loading Model B (allenai/DataDecide-c4-1B@step69369-seed-default) on CPU...
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:04<00:04,  4.72s/it]Fetching 2 files: 100%|██████████| 2/2 [00:27<00:00, 15.29s/it]Fetching 2 files: 100%|██████████| 2/2 [00:27<00:00, 13.71s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights: 100%|██████████| 99/99 [00:00<00:00, 2688.66it/s]
+[Phase 1 Done in 181.6s] lm_head_4096 retrieval: raw=0.9141 (cos=0.3138) | rand=0.0002 | canon=0.8931 (cos=0.3424)
+
+=== PHASE 2: Theta Scaling Ladder (Strict Single-Model VRAM Sequencing) ===
+
+--- Loading weightspacelabs/theta-200M (alloc=0.00GB resv=0.00GB peak=0.00GB) ---
+Loading weights:   0%|          | 0/157 [00:00<?, ?it/s]Loading weights:  43%|████▎     | 68/157 [00:00<00:00, 668.14it/s]Loading weights: 100%|██████████| 157/157 [00:00<00:00, 795.49it/s]
+[Loaded weightspacelabs/theta-200M] dtype=torch.float16 | elapsed=28.4s | alloc=0.41GB resv=0.42GB peak=0.41GB
+[Exp 3A | theta-200M | lm_head_4096 (15.6s)] lat_cos: raw=0.2031 | rand=0.0174 | canon=0.2194 | pool128_cos: raw=0.9660 -> canon=0.9752 | recon_relL2: raw=0.6569 -> canon=0.6590
+[Exp 3A Summary | theta-200M | 282.1s] attn_out lat_cos: raw=0.0280 | rand=0.0183 | canon=0.0283 || ff_out lat_cos: raw=0.0207 | rand=0.0138 | canon=0.0206
+[Exp 3B | theta-200M | oof_residual | zorvix_nouns   ] raw relL2=0.5259 (cos=0.8509) -> ref10(step=3) relL2=0.5232 (cos=0.8522, MSE_drop=+1.0%)
+[Exp 3B | theta-200M | oof_residual | topic_sentences] raw relL2=0.5862 (cos=0.8104) -> ref10(step=0) relL2=0.5862 (cos=0.8104, MSE_drop=+0.0%)
+[Exp 3B Scale Ablation (rms002_raw_roundtrip) | theta-200M] relL2=0.5459 (cos=0.8396)
+[Exp 3C Decode | theta-200M | raw_latent    ] t=0.50 vs_lin relL2=0.8341 (cosS1=0.426, cosS2=0.415) | z1+z2 vs_lin relL2=3.7307 (cosS1=0.143, cosS2=0.140)
+[Exp 3C Decode | theta-200M | refined_latent] t=0.50 vs_lin relL2=0.8361 (cosS1=0.428, cosS2=0.417) | z1+z2 vs_lin relL2=3.3221 (cosS1=0.160, cosS2=0.159)
+[Exp 3B | theta-200M | universal    | zorvix_nouns   ] raw relL2=0.4995 (cos=0.8666) -> ref10(step=2) relL2=0.4991 (cos=0.8666, MSE_drop=+0.2%)
+[Exp 3B | theta-200M | universal    | topic_sentences] raw relL2=0.5626 (cos=0.8268) -> ref10(step=3) relL2=0.5615 (cos=0.8275, MSE_drop=+0.4%)
+[Freed weightspacelabs/theta-200M] alloc=0.01GB resv=0.02GB peak=1.19GB
+
+--- Loading weightspacelabs/theta-1B (alloc=0.01GB resv=0.02GB peak=0.01GB) ---
+Loading weights:   0%|          | 0/285 [00:00<?, ?it/s]Loading weights:  14%|█▍        | 41/285 [00:00<00:00, 406.78it/s]Loading weights:  29%|██▉       | 82/285 [00:00<00:00, 348.94it/s]Loading weights:  42%|████▏     | 120/285 [00:00<00:00, 345.95it/s]Loading weights:  54%|█████▍    | 155/285 [00:00<00:00, 331.40it/s]Loading weights:  66%|██████▋   | 189/285 [00:00<00:00, 318.54it/s]Loading weights:  78%|███████▊  | 222/285 [00:00<00:00, 310.03it/s]Loading weights:  92%|█████████▏| 262/285 [00:00<00:00, 321.28it/s]Loading weights: 100%|██████████| 285/285 [00:00<00:00, 349.82it/s]
+[Loaded weightspacelabs/theta-1B] dtype=torch.float16 | elapsed=29.6s | alloc=1.77GB resv=1.83GB peak=1.77GB
+[Exp 3A | theta-1B | lm_head_4096 (40.5s)] lat_cos: raw=0.2374 | rand=0.0110 | canon=0.2552 | pool128_cos: raw=0.9786 -> canon=0.9833 | recon_relL2: raw=0.5255 -> canon=0.5319
+[Exp 3A Summary | theta-1B | 455.9s] attn_out lat_cos: raw=0.0290 | rand=0.0180 | canon=0.0287 || ff_out lat_cos: raw=0.0189 | rand=0.0119 | canon=0.0185
+[Exp 3B | theta-1B | oof_residual | zorvix_nouns   ] raw relL2=0.5081 (cos=0.8614) -> ref10(step=3) relL2=0.5078 (cos=0.8615, MSE_drop=+0.1%)
+[Exp 3B | theta-1B | oof_residual | topic_sentences] raw relL2=0.5151 (cos=0.8571) -> ref10(step=0) relL2=0.5151 (cos=0.8571, MSE_drop=+0.0%)
+[Exp 3B Scale Ablation (rms002_raw_roundtrip) | theta-1B] relL2=0.5229 (cos=0.8534)
+[Exp 3C Decode | theta-1B | raw_latent    ] t=0.50 vs_lin relL2=1.0058 (cosS1=0.345, cosS2=0.330) | z1+z2 vs_lin relL2=1.0678 (cosS1=0.349, cosS2=0.333)
+[Exp 3C Decode | theta-1B | refined_latent] t=0.50 vs_lin relL2=1.0039 (cosS1=0.341, cosS2=0.330) | z1+z2 vs_lin relL2=1.0476 (cosS1=0.351, cosS2=0.341)
+[Exp 3B | theta-1B | universal    | zorvix_nouns   ] raw relL2=0.5068 (cos=0.8622) -> ref10(step=3) relL2=0.5053 (cos=0.8630, MSE_drop=+0.6%)
+[Exp 3B | theta-1B | universal    | topic_sentences] raw relL2=0.5124 (cos=0.8588) -> ref10(step=0) relL2=0.5124 (cos=0.8588, MSE_drop=+0.0%)
+[Freed weightspacelabs/theta-1B] alloc=0.01GB resv=0.02GB peak=2.92GB
+
+--- Loading weightspacelabs/theta-3B (alloc=0.01GB resv=0.02GB peak=0.01GB) ---
+Loading weights:   0%|          | 0/253 [00:00<?, ?it/s]Loading weights:   2%|▏         | 4/253 [00:00<00:07, 33.42it/s]Loading weights:   3%|▎         | 8/253 [00:02<01:11,  3.42it/s]Loading weights:   6%|▋         | 16/253 [00:02<00:41,  5.76it/s]Loading weights:   7%|▋         | 18/253 [00:03<00:42,  5.49it/s]Loading weights:   8%|▊         | 20/253 [00:03<00:47,  4.93it/s]Loading weights:   9%|▉         | 24/253 [00:05<00:55,  4.15it/s]Loading weights:  13%|█▎        | 32/253 [00:06<00:48,  4.58it/s]Loading weights:  13%|█▎        | 33/253 [00:07<00:55,  3.98it/s]Loading weights:  16%|█▌        | 40/253 [00:08<00:39,  5.36it/s]Loading weights:  16%|█▌        | 41/253 [00:08<00:50,  4.23it/s]Loading weights:  19%|█▉        | 48/253 [00:09<00:40,  5.06it/s]Loading weights:  19%|█▉        | 49/253 [00:10<00:42,  4.79it/s]Loading weights:  22%|██▏       | 56/253 [00:11<00:39,  4.97it/s]Loading weights:  23%|██▎       | 57/253 [00:12<00:44,  4.39it/s]Loading weights:  25%|██▌       | 64/253 [00:13<00:35,  5.39it/s]Loading weights:  26%|██▌       | 65/253 [00:13<00:45,  4.16it/s]Loading weights:  28%|██▊       | 72/253 [00:14<00:35,  5.09it/s]Loading weights:  29%|██▉       | 73/253 [00:15<00:40,  4.49it/s]Loading weights:  30%|███       | 76/253 [00:15<00:32,  5.52it/s]Loading weights:  32%|███▏      | 80/253 [00:16<00:38,  4.44it/s]Loading weights:  32%|███▏      | 81/253 [00:17<00:41,  4.16it/s]Loading weights:  35%|███▍      | 88/253 [00:18<00:36,  4.55it/s]Loading weights:  35%|███▌      | 89/253 [00:19<00:42,  3.89it/s]Loading weights:  38%|███▊      | 96/253 [00:20<00:32,  4.87it/s]Loading weights:  38%|███▊      | 97/253 [00:20<00:38,  4.05it/s]Loading weights:  40%|███▉      | 100/253 [00:21<00:28,  5.28it/s]Loading weights:  41%|████      | 104/253 [00:22<00:33,  4.43it/s]Loading weights:  42%|████▏     | 105/253 [00:22<00:37,  3.89it/s]Loading weights:  44%|████▍     | 112/253 [00:24<00:31,  4.44it/s]Loading weights:  45%|████▍     | 113/253 [00:24<00:35,  3.91it/s]Loading weights:  47%|████▋     | 120/253 [00:25<00:29,  4.56it/s]Loading weights:  48%|████▊     | 121/253 [00:26<00:32,  4.00it/s]Loading weights:  53%|█████▎    | 134/253 [00:28<00:24,  4.86it/s]Loading weights:  56%|█████▌    | 142/253 [00:29<00:18,  6.03it/s]Loading weights:  57%|█████▋    | 143/253 [00:30<00:24,  4.57it/s]Loading weights:  59%|█████▉    | 150/253 [00:31<00:21,  4.83it/s]Loading weights:  60%|██████    | 152/253 [00:32<00:20,  4.81it/s]Loading weights:  62%|██████▏   | 158/253 [00:33<00:19,  4.82it/s]Loading weights:  63%|██████▎   | 159/253 [00:34<00:23,  3.98it/s]Loading weights:  66%|██████▌   | 166/253 [00:35<00:17,  4.85it/s]Loading weights:  66%|██████▌   | 167/253 [00:35<00:20,  4.21it/s]Loading weights:  69%|██████▉   | 174/253 [00:37<00:16,  4.66it/s]Loading weights:  69%|██████▉   | 175/253 [00:37<00:18,  4.22it/s]Loading weights:  72%|███████▏  | 182/253 [00:38<00:14,  4.75it/s]Loading weights:  72%|███████▏  | 183/253 [00:39<00:17,  4.01it/s]Loading weights:  75%|███████▌  | 190/253 [00:40<00:12,  4.91it/s]Loading weights:  75%|███████▌  | 191/253 [00:41<00:15,  4.05it/s]Loading weights:  78%|███████▊  | 198/253 [00:42<00:11,  4.69it/s]Loading weights:  79%|███████▊  | 199/253 [00:43<00:13,  4.13it/s]Loading weights:  81%|████████▏ | 206/253 [00:44<00:10,  4.69it/s]Loading weights:  82%|████████▏ | 207/253 [00:45<00:11,  4.08it/s]Loading weights:  85%|████████▍ | 214/253 [00:46<00:08,  4.83it/s]Loading weights:  85%|████████▍ | 215/253 [00:46<00:09,  4.11it/s]Loading weights:  88%|████████▊ | 222/253 [00:47<00:06,  4.76it/s]Loading weights:  88%|████████▊ | 223/253 [00:48<00:07,  4.11it/s]Loading weights:  91%|█████████ | 230/253 [00:49<00:04,  4.64it/s]Loading weights:  91%|█████████▏| 231/253 [00:50<00:05,  4.31it/s]Loading weights:  94%|█████████▍| 238/253 [00:50<00:02,  5.98it/s]Loading weights:  94%|█████████▍| 239/253 [00:51<00:02,  6.04it/s]Loading weights: 100%|██████████| 253/253 [00:51<00:00,  4.95it/s]
+[Loaded weightspacelabs/theta-3B] dtype=torch.float16 | elapsed=117.0s | alloc=6.10GB resv=6.11GB peak=6.10GB
+[Exp 3A | theta-3B | lm_head_4096 (84.9s)] lat_cos: raw=0.1908 | rand=0.0105 | canon=0.2039 | pool128_cos: raw=0.9689 -> canon=0.9701 | recon_relL2: raw=0.3914 -> canon=0.3938
+[Exp 3A Summary | theta-3B | 982.5s] attn_out lat_cos: raw=0.0171 | rand=0.0080 | canon=0.0167 || ff_out lat_cos: raw=0.0099 | rand=0.0045 | canon=0.0097
+[Exp 3B | theta-3B | oof_residual | zorvix_nouns   ] raw relL2=0.3623 (cos=0.9321) -> ref10(step=2) relL2=0.3588 (cos=0.9335, MSE_drop=+1.9%)
+[Exp 3B | theta-3B | oof_residual | topic_sentences] raw relL2=0.3717 (cos=0.9290) -> ref10(step=0) relL2=0.3717 (cos=0.9290, MSE_drop=+0.0%)
+[Exp 3B Scale Ablation (rms002_raw_roundtrip) | theta-3B] relL2=0.4330 (cos=0.9016)
+[Exp 3C Decode | theta-3B | raw_latent    ] t=0.50 vs_lin relL2=1.0199 (cosS1=0.342, cosS2=0.331) | z1+z2 vs_lin relL2=0.9272 (cosS1=0.327, cosS2=0.330)
+[Exp 3C Decode | theta-3B | refined_latent] t=0.50 vs_lin relL2=1.0253 (cosS1=0.331, cosS2=0.336) | z1+z2 vs_lin relL2=0.9299 (cosS1=0.319, cosS2=0.338)
+[Exp 3B | theta-3B | universal    | zorvix_nouns   ] raw relL2=0.3690 (cos=0.9295) -> ref10(step=2) relL2=0.3603 (cos=0.9330, MSE_drop=+4.7%)
+[Exp 3B | theta-3B | universal    | topic_sentences] raw relL2=0.3682 (cos=0.9302) -> ref10(step=3) relL2=0.3669 (cos=0.9304, MSE_drop=+0.7%)
+[Freed weightspacelabs/theta-3B] alloc=0.01GB resv=0.02GB peak=8.37GB
+
+=== PHASE 3: Frozen CanonPureID C4-1B Evaluation (alloc=0.01GB resv=0.02GB peak=8.37GB) ===
+Generating train split:   0%|          | 0/87599 [00:00<?, ? examples/s]Generating train split:   1%|          | 1000/87599 [00:00<00:12, 6890.63 examples/s]Generating train split:  95%|█████████▍| 83000/87599 [00:00<00:00, 408520.92 examples/s]Generating train split: 100%|██████████| 87599/87599 [00:00<00:00, 343803.71 examples/s]
+Generating validation split:   0%|          | 0/10570 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 10570/10570 [00:00<00:00, 618306.23 examples/s]
+Generating test split:   0%|          | 0/4358 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 4358/4358 [00:00<00:00, 388067.96 examples/s]
+Generating train split:   0%|          | 0/36718 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 36718/36718 [00:00<00:00, 848819.72 examples/s]
+Generating validation split:   0%|          | 0/3760 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 3760/3760 [00:00<00:00, 665313.16 examples/s]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:  34%|███▍      | 34/99 [00:00<00:00, 337.64it/s]Loading weights:  86%|████████▌ | 85/99 [00:00<00:00, 438.63it/s]Loading weights: 100%|██████████| 99/99 [00:00<00:00, 472.37it/s]
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[CanonPureID Host B Base] PPL=24.4923 | accs={'zorvix_nouns': 0.2344, 'topic_sentences': 0.25}
+[Mounted Baseline oof_residual] S1(a=1.0)=0.5469 | S2(a=1.0)=0.7578 | Parallel(T1+T2,a=1.0)=0.5859/0.7500 (dPPL=+4.62%, spur=0.000)
+[Mounted Baseline universal   ] S1(a=1.0)=0.5781 | S2(a=1.0)=0.7109 | Parallel(T1+T2,a=1.0)=0.5391/0.7422 (dPPL=+7.07%, spur=0.000)
+
+--- Evaluating Exp 3B Decoded Plasmids on Frozen CanonPureID Host B ---
+[Exp 3B HostB | theta-200M | oof_residual | zorvix_nouns    | raw_roundtrip ] w_relL2=0.5259 | best_acc=0.4141 (a=1.25, dPPL=+4.11%, spur=0.000, pass=False)
+[Exp 3B HostB | theta-200M | oof_residual | zorvix_nouns    | refined_10step] w_relL2=0.5232 | best_acc=0.3906 (a=1.25, dPPL=+3.43%, spur=0.000, pass=False)
+[Exp 3B HostB | theta-200M | oof_residual | topic_sentences | raw_roundtrip ] w_relL2=0.5862 | best_acc=0.6484 (a=1.25, dPPL=+3.46%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-200M | oof_residual | topic_sentences | refined_10step] w_relL2=0.5862 | best_acc=0.6484 (a=1.25, dPPL=+3.46%, spur=0.000, pass=True)
+[Exp 3B Scale-Ablation (rms002_raw_roundtrip) HostB | theta-200M] w_relL2=0.5459 | acc=0.3203 | dPPL=+2.29%
+[Exp 3B HostB | theta-200M | universal    | zorvix_nouns    | raw_roundtrip ] w_relL2=0.4995 | best_acc=0.4844 (a=1.25, dPPL=+3.79%, spur=0.000, pass=False)
+[Exp 3B HostB | theta-200M | universal    | zorvix_nouns    | refined_10step] w_relL2=0.4991 | best_acc=0.5156 (a=1.25, dPPL=+3.33%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-200M | universal    | topic_sentences | raw_roundtrip ] w_relL2=0.5626 | best_acc=0.6250 (a=1.25, dPPL=+3.85%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-200M | universal    | topic_sentences | refined_10step] w_relL2=0.5615 | best_acc=0.6328 (a=1.25, dPPL=+3.24%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-1B   | oof_residual | zorvix_nouns    | raw_roundtrip ] w_relL2=0.5081 | best_acc=0.4375 (a=1.25, dPPL=+1.68%, spur=0.000, pass=False)
+[Exp 3B HostB | theta-1B   | oof_residual | zorvix_nouns    | refined_10step] w_relL2=0.5078 | best_acc=0.4453 (a=1.25, dPPL=+1.92%, spur=0.000, pass=False)
+[Exp 3B HostB | theta-1B   | oof_residual | topic_sentences | raw_roundtrip ] w_relL2=0.5151 | best_acc=0.7500 (a=1.25, dPPL=+2.39%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-1B   | oof_residual | topic_sentences | refined_10step] w_relL2=0.5151 | best_acc=0.7500 (a=1.25, dPPL=+2.39%, spur=0.000, pass=True)
+[Exp 3B Scale-Ablation (rms002_raw_roundtrip) HostB | theta-1B  ] w_relL2=0.5229 | acc=0.3047 | dPPL=+0.87%
+[Exp 3B HostB | theta-1B   | universal    | zorvix_nouns    | raw_roundtrip ] w_relL2=0.5068 | best_acc=0.5547 (a=1.25, dPPL=+1.30%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-1B   | universal    | zorvix_nouns    | refined_10step] w_relL2=0.5053 | best_acc=0.5625 (a=1.25, dPPL=+1.23%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-1B   | universal    | topic_sentences | raw_roundtrip ] w_relL2=0.5124 | best_acc=0.5859 (a=1.25, dPPL=+4.54%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-1B   | universal    | topic_sentences | refined_10step] w_relL2=0.5124 | best_acc=0.5859 (a=1.25, dPPL=+4.54%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-3B   | oof_residual | zorvix_nouns    | raw_roundtrip ] w_relL2=0.3623 | best_acc=0.5469 (a=1.25, dPPL=+1.61%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-3B   | oof_residual | zorvix_nouns    | refined_10step] w_relL2=0.3588 | best_acc=0.6328 (a=1.25, dPPL=+1.45%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-3B   | oof_residual | topic_sentences | raw_roundtrip ] w_relL2=0.3717 | best_acc=0.7500 (a=1.25, dPPL=+2.96%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-3B   | oof_residual | topic_sentences | refined_10step] w_relL2=0.3717 | best_acc=0.7500 (a=1.25, dPPL=+2.96%, spur=0.000, pass=True)
+[Exp 3B Scale-Ablation (rms002_raw_roundtrip) HostB | theta-3B  ] w_relL2=0.4330 | acc=0.5156 | dPPL=+1.53%
+[Exp 3B HostB | theta-3B   | universal    | zorvix_nouns    | raw_roundtrip ] w_relL2=0.3690 | best_acc=0.6328 (a=1.25, dPPL=+2.91%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-3B   | universal    | zorvix_nouns    | refined_10step] w_relL2=0.3603 | best_acc=0.6641 (a=1.25, dPPL=+2.30%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-3B   | universal    | topic_sentences | raw_roundtrip ] w_relL2=0.3682 | best_acc=0.7188 (a=1.25, dPPL=+3.74%, spur=0.000, pass=True)
+[Exp 3B HostB | theta-3B   | universal    | topic_sentences | refined_10step] w_relL2=0.3669 | best_acc=0.7031 (a=1.25, dPPL=+3.92%, spur=0.000, pass=True)
+
+--- Evaluating Exp 3C Composition (Best Theta Scale: theta-3B mean_oof_acc=0.6699) ---
+[Exp 3C Raw-Weight | raw_weight_t0.00      ] zorvix=0.5469 | topic=0.2812 | mean=0.4141 | min=0.2812 | dPPL=+1.32% | spur=0.000
+[Exp 3C Raw-Weight | raw_weight_t0.25      ] zorvix=0.4219 | topic=0.3047 | mean=0.3633 | min=0.3047 | dPPL=+1.26% | spur=0.000
+[Exp 3C Raw-Weight | raw_weight_t0.50      ] zorvix=0.2969 | topic=0.3984 | mean=0.3477 | min=0.2969 | dPPL=+1.33% | spur=0.000
+[Exp 3C Raw-Weight | raw_weight_t0.75      ] zorvix=0.2500 | topic=0.6641 | mean=0.4570 | min=0.2500 | dPPL=+1.95% | spur=0.000
+[Exp 3C Raw-Weight | raw_weight_t1.00      ] zorvix=0.2969 | topic=0.7500 | mean=0.5234 | min=0.2969 | dPPL=+4.53% | spur=0.000
+[Exp 3C Raw-Weight | raw_weight_add_1.0_1.0] zorvix=0.4609 | topic=0.5625 | mean=0.5117 | min=0.4609 | dPPL=+29.96% | spur=0.000
+[Exp 3C Theta theta-3B   | raw_latent     | interp_t0.00      ] zorvix=0.5469 | topic=0.3047 | mean=0.4258 | min=0.3047 | dPPL=+1.61% | spur=0.000
+[Exp 3C Theta theta-3B   | raw_latent     | interp_t0.25      ] zorvix=0.3359 | topic=0.2734 | mean=0.3047 | min=0.2734 | dPPL=+0.59% | spur=0.000
+[Exp 3C Theta theta-3B   | raw_latent     | interp_t0.50      ] zorvix=0.2344 | topic=0.2656 | mean=0.2500 | min=0.2344 | dPPL=+1.22% | spur=0.000
+[Exp 3C Theta theta-3B   | raw_latent     | interp_t0.75      ] zorvix=0.2422 | topic=0.5625 | mean=0.4023 | min=0.2422 | dPPL=+1.35% | spur=0.000
+[Exp 3C Theta theta-3B   | raw_latent     | interp_t1.00      ] zorvix=0.2344 | topic=0.6953 | mean=0.4648 | min=0.2344 | dPPL=+1.90% | spur=0.000
+[Exp 3C Theta theta-3B   | raw_latent     | latent_add_1.0_1.0] zorvix=0.3047 | topic=0.3359 | mean=0.3203 | min=0.3047 | dPPL=+24.83% | spur=0.000
+[Exp 3C Theta theta-3B   | refined_latent | interp_t0.00      ] zorvix=0.6328 | topic=0.2812 | mean=0.4570 | min=0.2812 | dPPL=+1.45% | spur=0.000
+[Exp 3C Theta theta-3B   | refined_latent | interp_t0.25      ] zorvix=0.4297 | topic=0.2500 | mean=0.3398 | min=0.2500 | dPPL=+1.21% | spur=0.000
+[Exp 3C Theta theta-3B   | refined_latent | interp_t0.50      ] zorvix=0.2422 | topic=0.2656 | mean=0.2539 | min=0.2422 | dPPL=+1.29% | spur=0.000
+[Exp 3C Theta theta-3B   | refined_latent | interp_t0.75      ] zorvix=0.2266 | topic=0.6094 | mean=0.4180 | min=0.2266 | dPPL=+1.93% | spur=0.000
+[Exp 3C Theta theta-3B   | refined_latent | interp_t1.00      ] zorvix=0.2344 | topic=0.6953 | mean=0.4648 | min=0.2344 | dPPL=+1.90% | spur=0.000
+[Exp 3C Theta theta-3B   | refined_latent | latent_add_1.0_1.0] zorvix=0.3203 | topic=0.3125 | mean=0.3164 | min=0.3125 | dPPL=+13.07% | spur=0.000
+[Exp 3C Theta theta-1B   | raw_latent     | interp_t0.00      ] zorvix=0.4375 | topic=0.2734 | mean=0.3555 | min=0.2734 | dPPL=+1.68% | spur=0.000
+[Exp 3C Theta theta-1B   | raw_latent     | interp_t0.25      ] zorvix=0.3047 | topic=0.2656 | mean=0.2852 | min=0.2656 | dPPL=+1.44% | spur=0.000
+[Exp 3C Theta theta-1B   | raw_latent     | interp_t0.50      ] zorvix=0.2344 | topic=0.2969 | mean=0.2656 | min=0.2344 | dPPL=+0.49% | spur=0.000
+[Exp 3C Theta theta-1B   | raw_latent     | interp_t0.75      ] zorvix=0.2188 | topic=0.4141 | mean=0.3164 | min=0.2188 | dPPL=+1.28% | spur=0.000
+[Exp 3C Theta theta-1B   | raw_latent     | interp_t1.00      ] zorvix=0.2422 | topic=0.7500 | mean=0.4961 | min=0.2422 | dPPL=+2.39% | spur=0.000
+[Exp 3C Theta theta-1B   | raw_latent     | latent_add_1.0_1.0] zorvix=0.2500 | topic=0.2500 | mean=0.2500 | min=0.2500 | dPPL=+11588.05% | spur=0.000
+[Exp 3C Theta theta-1B   | refined_latent | interp_t0.00      ] zorvix=0.4453 | topic=0.2812 | mean=0.3633 | min=0.2812 | dPPL=+1.92% | spur=0.000
+[Exp 3C Theta theta-1B   | refined_latent | interp_t0.25      ] zorvix=0.3281 | topic=0.2656 | mean=0.2969 | min=0.2656 | dPPL=+1.92% | spur=0.000
+[Exp 3C Theta theta-1B   | refined_latent | interp_t0.50      ] zorvix=0.2344 | topic=0.3047 | mean=0.2695 | min=0.2344 | dPPL=+0.62% | spur=0.000
+[Exp 3C Theta theta-1B   | refined_latent | interp_t0.75      ] zorvix=0.2266 | topic=0.4219 | mean=0.3242 | min=0.2266 | dPPL=+1.22% | spur=0.000
+[Exp 3C Theta theta-1B   | refined_latent | interp_t1.00      ] zorvix=0.2422 | topic=0.7500 | mean=0.4961 | min=0.2422 | dPPL=+2.39% | spur=0.000
+[Exp 3C Theta theta-1B   | refined_latent | latent_add_1.0_1.0] zorvix=0.2500 | topic=0.2500 | mean=0.2500 | min=0.2500 | dPPL=+6080.27% | spur=0.000
+
+[Push 3 COMPLETE in 4621.2s] Saved report to results/theta_push3_20261211T030421Z.json
+[VERDICT] {'loaded_theta_scales': ['theta-200M', 'theta-1B', 'theta-3B'], 'best_theta_scale_3b': 'theta-3B', 'exp3a_lm_head_canon_beats_random_ortho': True, 'exp3a_lm_head_canon_beats_raw_shared_init': True, 'exp3b_roundtrip_both_skills_pass_50acc_8ppl_0spur': True, 'exp3b_best_s1_oof_refined': {'alpha': 1.25, 'accuracy': 0.6328, 'ppl': 24.8484, 'delta_ppl_pct': 1.45, 'squad_spurious': 0.0, 'mean_rel_delta': 0.2932, 'pass_bar_50acc_8ppl_0spur': True}, 'exp3b_best_s2_oof_refined': {'alpha': 1.25, 'accuracy': 0.75, 'ppl': 25.218, 'delta_ppl_pct': 2.96, 'squad_spurious': 0.0, 'mean_rel_delta': 0.2343, 'pass_bar_50acc_8ppl_0spur': True}, 'exp3c_best_theta_fused_dual': {'theta_scale': 'theta-3B', 'latent_source': 'refined_latent', 'config': 'latent_add_1.0_1.0', 'alphas': [1.0], 'zorvix_nouns_acc': 0.3203, 'topic_sentences_acc': 0.3125, 'mean_dual_acc': 0.3164, 'min_dual_acc': 0.3125, 'ppl': 27.6923, 'delta_ppl_pct': 13.07, 's1_squad_spurious': 0.0, 's2_squad_spurious': 0.0, 'max_squad_spurious': 0.0, 'mean_rel_delta': 0.6904}, 'exp3c_best_raw_weight_fused_dual': {'config': 'raw_weight_add_1.0_1.0', 'alphas': [1.0], 'zorvix_nouns_acc': 0.4609, 'topic_sentences_acc': 0.5625, 'mean_dual_acc': 0.5117, 'min_dual_acc': 0.4609, 'ppl': 31.8305, 'delta_ppl_pct': 29.96, 's1_squad_spurious': 0.0, 's2_squad_spurious': 0.0, 'max_squad_spurious': 0.0, 'mean_rel_delta': 0.8794}, 'exp3c_parallel_cograft_reference': {'alphas': [1.0, 1.0], 'zorvix_nouns_acc': 0.5859, 'topic_sentences_acc': 0.75, 'mean_dual_acc': 0.668, 'min_dual_acc': 0.5859, 'ppl': 25.6228, 'delta_ppl_pct': 4.62, 's1_squad_spurious': 0.0, 's2_squad_spurious': 0.0, 'max_squad_spurious': 0.0, 'mean_rel_delta': 0.3106}, 'exp3c_theta_beats_raw_weight_interp': False}

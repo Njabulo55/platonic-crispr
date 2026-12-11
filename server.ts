@@ -215,8 +215,13 @@ async function startServer() {
     const runTheta = Boolean(req.body?.runTheta);
     const username = String(req.body?.username || 'your-kaggle-username').replace(/[^a-zA-Z0-9_-]/g, '');
     const slug = String(req.body?.slug || 'platonic-crispr-gate3-gate4').replace(/[^a-zA-Z0-9_-]/g, '');
+    const kernelSources = Array.isArray(req.body?.kernelSources)
+      ? req.body.kernelSources
+          .map((s: unknown) => String(s || '').trim())
+          .filter((s: string) => /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/.test(s))
+      : [];
 
-    if (!['tier0', 'tier1', 'tier1a_gate4', 'tier1a_direct_delta', 'tier1b_tier2_direct_delta', 'tier2_refinement', 'theta_t1_t2', 'gate35_gate45', 'tier1b_cograft', 'tier2_gate35_gate45', 'option_a_cograft_rescue', 'distinct_domain_cograft', 'tier2'].includes(tier)) {
+    if (!['tier0', 'tier1', 'tier1a_gate4', 'tier1a_direct_delta', 'tier1b_tier2_direct_delta', 'tier2_refinement', 'theta_t1_t2', 'theta_push3', 'gate35_gate45', 'tier1b_cograft', 'tier2_gate35_gate45', 'option_a_cograft_rescue', 'distinct_domain_cograft', 'tier2'].includes(tier)) {
       res.status(400).json({ error: 'Unsupported tier.' });
       return;
     }
@@ -249,7 +254,7 @@ async function startServer() {
         enable_internet: true,
         dataset_sources: [],
         competition_sources: [],
-        kernel_sources: [],
+        kernel_sources: kernelSources,
       };
       res.json({
         tier,
@@ -303,8 +308,13 @@ async function startServer() {
     const runTheta = Boolean(req.body?.runTheta);
     const username = String(req.body?.username || auth.username || '').replace(/[^a-zA-Z0-9_-]/g, '');
     const slug = String(req.body?.slug || `platonic-crispr-${tier}`).replace(/[^a-zA-Z0-9_-]/g, '');
+    const kernelSources = Array.isArray(req.body?.kernelSources)
+      ? req.body.kernelSources
+          .map((s: unknown) => String(s || '').trim())
+          .filter((s: string) => /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/.test(s))
+      : [];
 
-    if (!['tier0', 'tier1', 'tier1a_gate4', 'tier1a_direct_delta', 'tier1b_tier2_direct_delta', 'tier2_refinement', 'theta_t1_t2', 'gate35_gate45', 'tier1b_cograft', 'tier2_gate35_gate45', 'option_a_cograft_rescue', 'distinct_domain_cograft', 'tier2'].includes(tier) || !username || !slug) {
+    if (!['tier0', 'tier1', 'tier1a_gate4', 'tier1a_direct_delta', 'tier1b_tier2_direct_delta', 'tier2_refinement', 'theta_t1_t2', 'theta_push3', 'gate35_gate45', 'tier1b_cograft', 'tier2_gate35_gate45', 'option_a_cograft_rescue', 'distinct_domain_cograft', 'tier2'].includes(tier) || !username || !slug) {
       res.status(400).json({ error: 'Invalid tier, username, or slug.' });
       return;
     }
@@ -344,7 +354,7 @@ async function startServer() {
         enableInternet: true,
         datasetDataSources: [],
         competitionDataSources: [],
-        kernelDataSources: [],
+        kernelDataSources: kernelSources,
         categoryIds: [],
       };
 

@@ -1227,8 +1227,104 @@ class TestGate35Gate45Packaging(unittest.TestCase):
         self.assertEqual(st[14]["stripped_to_signal_rms"], 0.0)
         self.assertEqual(st[14]["opposing_to_signal_rms"], 0.0)
 
+    def test_theta_push3_kaggle_notebook_generation(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb = generate_kaggle_notebook("ZmFrZQ==", tier="theta_push3", run_theta=True)
+        joined = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("scripts.run_theta_push3", joined)
+        self.assertIn("ai2-olmo", joined)
+        self.assertIn("wsl-theta", joined)
+        self.assertIn("weightspacelabs/theta-200M", joined)
+        self.assertIn("weightspacelabs/theta-1B", joined)
+        self.assertIn("weightspacelabs/theta-3B", joined)
+        self.assertIn("--refine_steps 10", joined)
+
+    @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+    def test_push3_plasmid_packaging_bregman_refinement_and_raw_interp(self):
+        import tempfile
+        from types import SimpleNamespace
+
+        from src.gate4_plasmid import (
+            WienerFilteredPlasmid,
+            load_robust_plasmid_bank,
+            save_robust_plasmid_bank,
+        )
+        from src.theta_bridge import (
+            LearnedPlasmidWeightsModule,
+            compute_shared_plasmid_rms_scales,
+            interpolate_plasmid_weights_raw,
+            reconstruct_wiener_plasmid_bank,
+            refine_theta_latent_steps,
+        )
+
+        torch.manual_seed(17)
+        d, dl, wk = 16, 12, 8
+        V_basis = torch.linalg.qr(torch.randn(d, d))[0][:, :wk].contiguous()
+        w_r = torch.linspace(0.95, 0.35, wk)
+        mu_A = torch.randn(d)
+
+        def _make_bank(scale_dec: float):
+            bank = {}
+            for l in (14, 15):
+                pl = WienerFilteredPlasmid(d_model=d, V_basis=V_basis, weights_r=w_r, d_latent=dl, k=4, mu_A=mu_A)
+                with torch.no_grad():
+                    pl.W_enc.weight.normal_(0.0, 0.03)
+                    pl.W_enc.bias.normal_(0.0, 0.01)
+                    pl.W_dec.weight.normal_(0.0, scale_dec)
+                    pl.W_dec.bias.normal_(0.0, 0.05)
+                bank[l] = pl.eval()
+            return bank
+
+        b1 = _make_bank(1.2)
+        b2 = _make_bank(0.8)
+        x_probe = mu_A + torch.randn(6, d)
+
+        # 1) save_robust_plasmid_bank -> load_robust_plasmid_bank bitwise equivalence
+        with tempfile.TemporaryDirectory() as td:
+            p = save_robust_plasmid_bank(b1, Path(td) / "b1.pt", metadata={"skill": "zorvix_nouns"})
+            b1_loaded, meta = load_robust_plasmid_bank(p)
+            self.assertEqual(meta["skill"], "zorvix_nouns")
+            self.assertEqual(meta["layers"], [14, 15])
+            for l in (14, 15):
+                self.assertTrue(torch.allclose(b1[l].V_basis, b1_loaded[l].V_basis))
+                self.assertTrue(torch.allclose(b1[l].wiener_w, b1_loaded[l].wiener_w))
+                self.assertLess((b1[l](x_probe) - b1_loaded[l](x_probe)).abs().max().item(), 1e-6)
+
+        # 2) LearnedPlasmidWeightsModule excludes analytical Wiener buffers & roundtrips shared RMS=0.02
+        scales, raw_rms = compute_shared_plasmid_rms_scales([b1, b2], target_rms=0.02)
+        self.assertGreater(raw_rms["layers.layer_14.W_dec.weight"], 0.5)
+        mod1 = LearnedPlasmidWeightsModule(b1, scale_factors=scales)
+        sd_keys = list(mod1.state_dict().keys())
+        self.assertTrue(all("V_basis" not in k and "wiener_w" not in k and "mu_A" not in k for k in sd_keys))
+        rebuilt1 = reconstruct_wiener_plasmid_bank(b1, mod1.state_dict(), scale_factors=scales)
+        for l in (14, 15):
+            self.assertTrue(torch.allclose(rebuilt1[l].V_basis, b1[l].V_basis))
+            self.assertLess((rebuilt1[l](x_probe) - b1[l](x_probe)).abs().max().item(), 1e-5)
+
+        # 3) Raw weight-space interpolation preserves analytical Wiener buffers & averages weights
+        b_mid = interpolate_plasmid_weights_raw(b1, b2, 0.5)
+        for l in (14, 15):
+            self.assertTrue(torch.allclose(b_mid[l].V_basis, b1[l].V_basis))
+            expected_w = 0.5 * b1[l].W_dec.weight + 0.5 * b2[l].W_dec.weight
+            self.assertLess((b_mid[l].W_dec.weight - expected_w).abs().max().item(), 1e-6)
+
+        # 4) 10-step Bregman latent refinement recovers a shrinking autoencoder (0.65x) by >95% MSE
+        class ShrinkingMockTheta:
+            def encode(self, module, lape=None, batch_size=2):
+                return {"latents": {k: v.detach().float().clone() for k, v in module.state_dict().items()}}
+
+            def decode(self, encoded, lape=None, description=None, batch_size=2):
+                return SimpleNamespace(state_dict={k: 0.65 * v for k, v in encoded["latents"].items()})
+
+        spipe = ShrinkingMockTheta()
+        z0 = spipe.encode(mod1)
+        _z_ref, dec_ref, rlog = refine_theta_latent_steps(spipe, z0, mod1, steps=10, step_size=0.8)
+        self.assertGreater(rlog["mse_reduction_pct"], 95.0)
+        self.assertLess(rlog["best_metrics"]["relative_l2_error"], 0.05)
+        rebuilt_ref = reconstruct_wiener_plasmid_bank(b1, dec_ref, scale_factors=scales)
+        self.assertLess((rebuilt_ref[14](x_probe) - b1[14](x_probe)).abs().max().item(), 0.25)
+
 
 if __name__ == "__main__":
     unittest.main()
-
-

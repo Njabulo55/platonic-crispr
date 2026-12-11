@@ -200,6 +200,14 @@ def generate_kaggle_notebook(bundle_b64: str, tier: str = "tier2", run_theta: bo
             "--alphas 1.0 1.25 1.5 --wikitext_chunks 16 --wikitext_seq_len 256 "
             "--artifacts_dir artifacts/distinct_domain_plasmids"
         )
+    elif tier == "theta_push3":
+        cmd = (
+            "python3 -m scripts.run_theta_push3 "
+            "--theta_models weightspacelabs/theta-200M weightspacelabs/theta-1B weightspacelabs/theta-3B "
+            "--theta_batch_size 2 --target_rms 0.0 --refine_steps 10 --refine_step_size 0.75 "
+            "--lm_head_rows 4096 --alphas 1.0 1.25 --interp_ts 0.0 0.25 0.5 0.75 1.0 "
+            "--wikitext_chunks 16 --wikitext_seq_len 256"
+        )
     else:
         cmd = f"SKIP_TIER0=1 RUN_THETA={env_run_theta} bash scripts/run_pipeline.sh"
 
@@ -210,6 +218,7 @@ def generate_kaggle_notebook(bundle_b64: str, tier: str = "tier2", run_theta: bo
         "tier1a_direct_delta",
         "tier1b_tier2_direct_delta",
         "theta_t1_t2",
+        "theta_push3",
         "gate35_gate45",
         "tier1b_cograft",
         "option_a_cograft_rescue",
@@ -217,7 +226,7 @@ def generate_kaggle_notebook(bundle_b64: str, tier: str = "tier2", run_theta: bo
     ):
         # Install ai2-olmo with --no-deps so numpy<2 constraint does not break Kaggle's Python 3.13 numpy>=2
         install_extra += " && pip install -q --no-deps ai2-olmo && pip install -q omegaconf cached-path"
-    if run_theta or tier == "theta_t1_t2":
+    if run_theta or tier in ("theta_t1_t2", "theta_push3"):
         install_extra += " && pip install -q wsl-theta"
     cells: List[Dict] = [
         {
@@ -340,11 +349,13 @@ def parse_args() -> argparse.Namespace:
             "tier2_gate35_gate45",
             "option_a_cograft_rescue",
             "distinct_domain_cograft",
+            "theta_push3",
             "tier2",
         ],
         default="tier2",
     )
     p.add_argument("--run_theta", action="store_true")
+    p.add_argument("--kernel_sources", type=str, nargs="*", default=[])
     p.add_argument("--staging_dir", type=str, default="kaggle_build")
     p.add_argument("--push", action="store_true", help="Invoke `kaggle kernels push` after staging")
     return p.parse_args()
@@ -374,7 +385,7 @@ def main() -> None:
         "enable_internet": True,
         "dataset_sources": [],
         "competition_sources": [],
-        "kernel_sources": [],
+        "kernel_sources": list(args.kernel_sources or []),
     }
     meta_path = staging / "kernel-metadata.json"
     meta_path.write_text(json.dumps(kernel_meta, indent=2), encoding="utf-8")
