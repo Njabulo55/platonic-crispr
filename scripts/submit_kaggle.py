@@ -142,11 +142,79 @@ def generate_kaggle_notebook(bundle_b64: str, tier: str = "tier2", run_theta: bo
             "--t1_embed_rows 4096 --t1_lm_head_chunk_rows 4096 "
             "--n_train_anchors 2500 --n_val_anchors 300 --wikitext_chunks 16 --wikitext_seq_len 256"
         )
+    elif tier == "gate35_gate45":
+        cmd = (
+            "python3 -m scripts.run_gate35_gate45 "
+            "--tier tier1a_gate35_gate45 "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision_a step69369-seed-default "
+            "--model_b allenai/DataDecide-dclm-baseline-1B --revision_b step69369-seed-large-aux-2 "
+            "--windows 10-13 14-15 --split_layer 8 "
+            "--n_train_anchors 2500 --n_val_anchors 300 --anchor_style content_prefix "
+            "--batch_size 32 --donor_epochs 6 --plasmid_steps 1200 --wiener_k 512 "
+            "--alphas 0.5 1.0 1.5 2.0 --wikitext_chunks 16 --wikitext_seq_len 256"
+        )
+    elif tier == "tier1b_cograft":
+        cmd = (
+            "python3 -m scripts.run_tier1b_cograft "
+            "--tier tier1b_cograft "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision_a step69369-seed-default "
+            "--model_b allenai/DataDecide-c4-1B --revision_b step69369-seed-default "
+            "--split_layer 8 --n_train_anchors 2500 --n_val_anchors 300 "
+            "--anchor_style content_prefix --batch_size 32 --donor_epochs 6 "
+            "--plasmid_steps 1200 --wiener_k 512 --wikitext_chunks 16 --wikitext_seq_len 256"
+        )
+    elif tier == "tier2_gate35_gate45":
+        cmd = (
+            "python3 -m scripts.run_tier2_gate35_gate45 "
+            "--tier tier2_gate35_gate45 "
+            "--model_a HuggingFaceTB/SmolLM2-1.7B "
+            "--model_b TinyLlama/TinyLlama_v1.1 "
+            "--split_layer 12 --windows 18-21 21-23 "
+            "--n_train_anchors 2500 --n_val_anchors 300 "
+            "--anchor_style content_prefix --scale_mode median_rms "
+            "--batch_size 32 --donor_epochs 6 --plasmid_steps 1200 --wiener_k 512 "
+            "--alphas 0.75 1.0 1.25 1.5 2.0 --wikitext_chunks 16 --wikitext_seq_len 256"
+        )
+    elif tier == "option_a_cograft_rescue":
+        cmd = (
+            "python3 -m scripts.run_option_a_cograft_rescue "
+            "--tier option_a_cograft_rescue "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision_a step69369-seed-default "
+            "--model_b allenai/DataDecide-c4-1B --revision_b step69369-seed-default "
+            "--split_layer 8 --n_train_anchors 2500 --n_val_anchors 300 "
+            "--anchor_style content_prefix --batch_size 32 --donor_epochs 6 "
+            "--plasmid_steps 1200 --wiener_k 512 "
+            "--null_weight 1.0 --stripped_weight 0.75 --opposing_weight 0.50 "
+            "--alphas 1.0 1.25 1.5 --wikitext_chunks 16 --wikitext_seq_len 256"
+        )
+    elif tier == "distinct_domain_cograft":
+        cmd = (
+            "python3 -m scripts.run_distinct_domain_cograft "
+            "--tier distinct_domain_cograft "
+            "--model_a allenai/DataDecide-dclm-baseline-1B --revision_a step69369-seed-default "
+            "--model_b allenai/DataDecide-c4-1B --revision_b step69369-seed-default "
+            "--split_layer 8 --n_train_anchors 2500 --n_val_anchors 300 "
+            "--anchor_style content_prefix --batch_size 32 --donor_epochs 6 "
+            "--plasmid_steps 1200 --wiener_k 512 "
+            "--null_weight 1.0 --s1_stripped_weight 0.75 "
+            "--alphas 1.0 1.25 1.5 --wikitext_chunks 16 --wikitext_seq_len 256 "
+            "--artifacts_dir artifacts/distinct_domain_plasmids"
+        )
     else:
         cmd = f"SKIP_TIER0=1 RUN_THETA={env_run_theta} bash scripts/run_pipeline.sh"
 
     install_extra = ""
-    if tier in ("tier1", "tier1a_gate4", "tier1a_direct_delta", "tier1b_tier2_direct_delta", "theta_t1_t2"):
+    if tier in (
+        "tier1",
+        "tier1a_gate4",
+        "tier1a_direct_delta",
+        "tier1b_tier2_direct_delta",
+        "theta_t1_t2",
+        "gate35_gate45",
+        "tier1b_cograft",
+        "option_a_cograft_rescue",
+        "distinct_domain_cograft",
+    ):
         # Install ai2-olmo with --no-deps so numpy<2 constraint does not break Kaggle's Python 3.13 numpy>=2
         install_extra += " && pip install -q --no-deps ai2-olmo && pip install -q omegaconf cached-path"
     if run_theta or tier == "theta_t1_t2":
@@ -219,6 +287,13 @@ def generate_kaggle_notebook(bundle_b64: str, tier: str = "tier2", run_theta: bo
                 "    print(json.dumps(json.load(open(p)), indent=2)[:4000])\n",
                 "for p in sorted(glob.glob('/kaggle/working/platonic-crispr/artifacts/**/*.png', recursive=True)):\n",
                 "    shutil.copy2(p, out_root / pathlib.Path(p).name)\n",
+                "pt_dir = out_root / 'distinct_domain_plasmids'\n",
+                "pts = sorted(glob.glob('/kaggle/working/platonic-crispr/artifacts/distinct_domain_plasmids/*.pt'))\n",
+                "if pts:\n",
+                "    pt_dir.mkdir(parents=True, exist_ok=True)\n",
+                "    for p in pts:\n",
+                "        shutil.copy2(p, pt_dir / pathlib.Path(p).name)\n",
+                "    print(f'Exported {len(pts)} plasmid checkpoints to {pt_dir}')\n",
             ],
         },
     ]
@@ -260,6 +335,11 @@ def parse_args() -> argparse.Namespace:
             "tier1b_tier2_direct_delta",
             "tier2_refinement",
             "theta_t1_t2",
+            "gate35_gate45",
+            "tier1b_cograft",
+            "tier2_gate35_gate45",
+            "option_a_cograft_rescue",
+            "distinct_domain_cograft",
             "tier2",
         ],
         default="tier2",

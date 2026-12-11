@@ -16,6 +16,7 @@ from src.config import generate_run_id, parse_layer_range, save_json_artifact
 from src.synthetic_skill import (
     LABELS,
     SEMANTIC_BANK,
+    build_custom_triggered_dataset,
     build_fact_memorization_dataset,
     build_procedural_dataset,
     build_secondary_procedural_dataset,
@@ -144,8 +145,24 @@ class TestSyntheticSkills(unittest.TestCase):
         self.assertEqual(tr_map, te_map)
         self.assertTrue(set(r["prompt"] for r in tr).isdisjoint(set(r["prompt"] for r in te)))
 
+    def test_english_alpha_beta_datasets_permuted_and_disjoint(self):
+        tr_a, te_a = build_custom_triggered_dataset("[ALPHA]", use_permuted_labels=False, seed=42)
+        tr_b, te_b = build_custom_triggered_dataset("[BETA]", use_permuted_labels=True, seed=42)
+        self.assertEqual(len(tr_a), 384)
+        self.assertEqual(len(te_a), 128)
+        self.assertEqual(len(tr_b), 384)
+        self.assertEqual(len(te_b), 128)
+        self.assertTrue({r["item"] for r in tr_a}.isdisjoint({r["item"] for r in te_a}))
+        self.assertTrue(all(r["prompt"].startswith("[ALPHA]") for r in tr_a + te_a))
+        self.assertTrue(all(r["prompt"].startswith("[BETA]") for r in tr_b + te_b))
+        map_a = {r["item"]: r["label"] for r in tr_a + te_a}
+        map_b = {r["item"]: r["label"] for r in tr_b + te_b}
+        self.assertEqual(set(map_a.keys()), set(map_b.keys()))
+        for item in map_a:
+            self.assertNotEqual(map_a[item], map_b[item])
+
     def test_task_dispatcher(self):
-        for name in ("procedural", "procedural_alt", "fact_memorization"):
+        for name in ("procedural", "procedural_alt", "procedural_alpha", "procedural_beta", "fact_memorization"):
             tr, te = build_task_dataset(name, seed=7)
             self.assertGreater(len(tr), 0)
             self.assertGreater(len(te), 0)
@@ -815,6 +832,403 @@ class TestPyTorchModules(unittest.TestCase):
         self.assertAlmostEqual(float(out_mid.latents[0].mean().item()), 2.0, places=5)
         self.assertAlmostEqual(float(out_mid.state_dict["w"].mean().item()), 0.0, places=5)
 
+        # Gate 3.5: Late-Zone Weight Canonicalization FP32 functional invariance on BOTH TinyLlama & TinyOLMo
+        from src.canonicalize import OrthogonalBoundaryBlock, fold_late_zone_canonicalization
+
+        m_llama_lz = TinyLlama(vocab=32, d=16, n_layers=4)
+        m_llama_lz_ref = copy.deepcopy(m_llama_lz)
+        R_lz = random_orthogonal_matrix(16, seed=19)
+        lz_meta = fold_late_zone_canonicalization(m_llama_lz, R_late=R_lz, split_layer=2, apply_rmsnorm_fold=True)
+        self.assertEqual(lz_meta["rotated_layers"], [2, 3])
+        self.assertIsInstance(m_llama_lz.model.layers[2], OrthogonalBoundaryBlock)
+        self.assertNotIsInstance(m_llama_lz.model.layers[0], OrthogonalBoundaryBlock)
+        # Early blocks & embed_tokens stay untouched; logits stay exact to < 1e-5 in FP32
+        self.assertTrue(torch.allclose(m_llama_lz.model.embed_tokens.weight, m_llama_lz_ref.model.embed_tokens.weight))
+        lz_diff_llama = verify_functional_invariance(m_llama_lz_ref, m_llama_lz, ids, max_tol=1e-4)
+        self.assertLess(lz_diff_llama, 1e-4)
+
+        m_olmo_lz = TinyHFOLMo(vocab=32, d=16, n_layers=4)
+        m_olmo_lz_ref = copy.deepcopy(m_olmo_lz)
+        lz_meta_o = fold_late_zone_canonicalization(m_olmo_lz, R_late=R_lz, split_layer=2, apply_rmsnorm_fold=True)
+        self.assertEqual(lz_meta_o["rotated_layers"], [2, 3])
+        self.assertIsInstance(m_olmo_lz.model.transformer.blocks[2], OrthogonalBoundaryBlock)
+        self.assertTrue(
+            torch.allclose(m_olmo_lz.model.transformer.wte.weight, m_olmo_lz_ref.model.transformer.wte.weight)
+        )
+        lz_diff_olmo = verify_functional_invariance(m_olmo_lz_ref, m_olmo_lz, ids, max_tol=1e-4)
+        self.assertLess(lz_diff_olmo, 1e-4)
+
+        # Gate 4.5: P1, P2, P3 plasmid zero-init, scale-invariance, Wiener filter, OOF residuals & trainer
+        from src.gate3_procrustes import fit_affine_procrustes
+        from src.gate4_plasmid import (
+            CosineGatedPlasmid,
+            RobustTopKPlasmid,
+            WienerFilteredPlasmid,
+            compute_oof_procrustes_residuals,
+            fit_wiener_platonic_filter,
+            train_robust_plasmid_bank,
+        )
+
+        d_g45 = 16
+        mu_test = torch.randn(d_g45)
+        u_test = mu_test + torch.randn(10, d_g45)
+        R_g45 = random_orthogonal_matrix(d_g45, seed=31)
+        H_a_tr = mu_test + torch.randn(64, d_g45)
+        H_b_tr = 1.4 * (H_a_tr @ R_g45.T) + 0.05 * torch.randn(64, d_g45)
+        H_a_va = mu_test + torch.randn(32, d_g45)
+        H_b_va = 1.4 * (H_a_va @ R_g45.T) + 0.05 * torch.randn(32, d_g45)
+        pm_in_g45 = fit_affine_procrustes(H_a_tr, H_b_tr, scale_mode="spread")
+
+        V_b, r_w, w_st = fit_wiener_platonic_filter(H_a_tr, H_b_tr, H_a_va, H_b_va, pm_in_g45, k_max=12)
+        self.assertEqual(tuple(V_b.shape), (d_g45, 12))
+        self.assertGreater(w_st["mean_r_all"], 0.90)
+
+        oof_E, oof_st = compute_oof_procrustes_residuals(H_a_tr, H_b_tr, n_folds=4, scale_mode="spread")
+        self.assertEqual(tuple(oof_E.shape), (64, d_g45))
+        self.assertGreater(oof_st["oof_centered_cos"], 0.90)
+
+        p1 = RobustTopKPlasmid(d_g45, d_latent=32, k=8, mu_A=mu_test)
+        p2 = WienerFilteredPlasmid(d_g45, V_b, r_w, d_latent=32, k=8, mu_A=mu_test)
+        p3 = CosineGatedPlasmid(d_g45, d_latent=24, tau=4.0, mu_A=mu_test)
+        for pl_m in (p1, p2, p3):
+            self.assertEqual(pl_m(u_test).abs().max().item(), 0.0)
+            # Non-zero decoder weights -> verify centered RMSNorm scale-invariance
+            nn.init.normal_(pl_m.W_dec.weight, std=0.05)
+            out_1x = pl_m(mu_test + (u_test - mu_test))
+            out_half = pl_m(mu_test + 0.5 * (u_test - mu_test))
+            self.assertLess((out_1x - out_half).abs().max().item(), 1e-4)
+
+        # Quick end-to-end training smoke test for P1/P2/P3 with universal & oof_residual noise + stripped_weight
+        from src.gate4_plasmid import MultiPlasmidZeroShotGraft, save_robust_plasmid_bank
+
+        syn_ds = {
+            2: {
+                "X_task_dec": H_a_tr[:20],
+                "dY_task_dec": torch.randn(20, d_g45) * 0.2,
+                "X_task_prefix": H_a_tr[20:40],
+                "dY_task_prefix": torch.zeros(20, d_g45),
+                "X_stripped": H_a_tr[40:52],
+                "X_neutral": H_a_tr[52:],
+                "mu_A": mu_test,
+            }
+        }
+        trained_p2_banks = []
+        for arch_name, n_mode in (
+            ("p1_robust_topk", "universal"),
+            ("p2_wiener_topk", "oof_residual"),
+            ("p3_cosine_gated", "universal"),
+        ):
+            pls, st = train_robust_plasmid_bank(
+                syn_ds,
+                d_model=d_g45,
+                arch=arch_name,
+                noise_mode=n_mode,
+                wiener_filters={2: (V_b, r_w)} if arch_name == "p2_wiener_topk" else None,
+                oof_residuals={2: oof_E} if n_mode == "oof_residual" else None,
+                d_latent=24,
+                k=8,
+                steps=15,
+                task_batch_size=16,
+                null_batch_size=12,
+                null_weight=1.5,
+                stripped_weight=2.5,
+                device="cpu",
+            )
+            self.assertIn(2, pls)
+            self.assertIn("clean_task_r2", st[2])
+            if arch_name == "p2_wiener_topk":
+                trained_p2_banks.append(pls)
+
+        # Verify save_robust_plasmid_bank writes checkpoint cleanly
+        with tempfile.TemporaryDirectory() as td:
+            ckpt_p = save_robust_plasmid_bank(trained_p2_banks[0], Path(td) / "p2.pt", metadata={"skill": "test"})
+            blob = torch.load(ckpt_p, map_location="cpu", weights_only=False)
+            self.assertEqual(blob["metadata"]["skill"], "test")
+            self.assertIn(2, blob["layers"])
+
+        # Verify MultiPlasmidZeroShotGraft exact additive superposition on canonicalized TinyHFOLMo (R_in=I, R_out=I)
+        pm_id = ProcrustesMap(R=torch.eye(16), s=1.0, mu_A=torch.zeros(16), mu_B=torch.zeros(16))
+        pl_a = copy.deepcopy(p1)
+        pl_b = copy.deepcopy(p3)
+        with torch.no_grad():
+            base_logits = m_olmo_lz(ids).logits
+            with ZeroShotPlasmidGraft(m_olmo_lz, {2: pl_a}, {2: 2}, {2: pm_id}, procrustes_maps_out={2: pm_id}, alpha=1.0):
+                logits_a = m_olmo_lz(ids).logits
+            with ZeroShotPlasmidGraft(m_olmo_lz, {2: pl_b}, {2: 2}, {2: pm_id}, procrustes_maps_out={2: pm_id}, alpha=1.0):
+                logits_b = m_olmo_lz(ids).logits
+            with MultiPlasmidZeroShotGraft(
+                m_olmo_lz, [{2: pl_a}, {2: pl_b}], [1.0, 1.0], {2: 2}, {2: pm_id}, {2: pm_id}
+            ) as mgraft:
+                logits_ab = m_olmo_lz(ids).logits
+                self.assertGreater(mgraft.mean_rel_delta(), 0.0)
+        # Verify hooks are removed cleanly after MultiPlasmidZeroShotGraft exits
+        blk2_inner = m_olmo_lz.model.transformer.blocks[2].block
+        self.assertEqual(len(blk2_inner.ff_proj._forward_hooks), 0)
+        self.assertEqual(len(blk2_inner.ff_out._forward_hooks), 0)
+        # Verify logits_ab differs meaningfully from base_logits, logits_a, and logits_b
+        self.assertGreater((logits_ab - base_logits).abs().max().item(), 1e-4)
+        self.assertGreater((logits_ab - logits_a).abs().max().item(), 1e-4)
+        self.assertGreater((logits_ab - logits_b).abs().max().item(), 1e-4)
+
+
+class TestGate35Gate45Packaging(unittest.TestCase):
+    def test_gate35_gate45_kaggle_notebook_generation(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb = generate_kaggle_notebook("ZmFrZQ==", tier="gate35_gate45", run_theta=False)
+        joined = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("scripts.run_gate35_gate45", joined)
+        self.assertIn("ai2-olmo", joined)
+        self.assertIn("--windows 10-13 14-15", joined)
+
+    def test_tier1b_cograft_kaggle_notebook_generation(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb = generate_kaggle_notebook("ZmFrZQ==", tier="tier1b_cograft", run_theta=False)
+        joined = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("scripts.run_tier1b_cograft", joined)
+        self.assertIn("DataDecide-c4-1B", joined)
+        self.assertIn("ai2-olmo", joined)
+
+    def test_tier2_gate35_gate45_kaggle_notebook_generation(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb = generate_kaggle_notebook("ZmFrZQ==", tier="tier2_gate35_gate45", run_theta=False)
+        joined = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("scripts.run_tier2_gate35_gate45", joined)
+        self.assertIn("SmolLM2-1.7B", joined)
+        self.assertIn("TinyLlama_v1.1", joined)
+        self.assertIn("--windows 18-21 21-23", joined)
+        self.assertIn("--scale_mode median_rms", joined)
+
+    @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+    def test_shared_vocab_cross_tokenizer_lm_head_alignment(self):
+        from scripts.run_tier2_gate35_gate45 import (
+            evaluate_shared_vocab_lm_head_alignment,
+            find_shared_single_token_vocab_pairs,
+        )
+        from src.canonicalize import random_orthogonal_matrix
+
+        class MockTok:
+            def __init__(self, mapping):
+                self._m = mapping
+                self._rev = {v: k for k, v in mapping.items()}
+                self.vocab_size = len(mapping)
+
+            def get_vocab(self):
+                return dict(self._m)
+
+            def decode(self, ids, skip_special_tokens=True):
+                return "".join(self._rev[i] for i in ids)
+
+            def encode(self, text, add_special_tokens=False):
+                return [self._m[text]] if text in self._m else [0, 1]
+
+        words = ["apple", "tiger", "piano", "river", "eagle", "north", "south", "east", "west", "maple"]
+        tok_a = MockTok({f" {w}": i for i, w in enumerate(words)})
+        tok_b = MockTok({f" {w}": len(words) - 1 - i for i, w in enumerate(words)})
+        pairs = find_shared_single_token_vocab_pairs(tok_a, tok_b)
+        self.assertEqual(len(pairs), 10)
+
+        R = random_orthogonal_matrix(16, seed=13)
+        W_a = torch.randn(10, 16)
+        W_b = torch.zeros_like(W_a)
+        for _w, ia, ib in pairs:
+            W_b[ib] = W_a[ia] @ R.T
+        after = evaluate_shared_vocab_lm_head_alignment(W_a @ R.T, W_b, pairs)
+        self.assertGreater(after["mean_row_cos_all"], 0.9999)
+        self.assertAlmostEqual(after["top1_retrieval"], 1.0, places=4)
+        self.assertAlmostEqual(after["top5_retrieval"], 1.0, places=4)
+
+    def test_adjacent_trigger_templates_and_strip_parity(self):
+        from src.synthetic_skill import build_custom_triggered_dataset, strip_trigger_tag
+
+        tr_pre, te_pre = build_custom_triggered_dataset("[ZORVIX]", use_permuted_labels=False, seed=42, trigger_position="prefix")
+        tr_adj, te_adj = build_custom_triggered_dataset("[ZORVIX]", use_permuted_labels=False, seed=42, trigger_position="adjacent")
+        self.assertEqual(len(tr_pre), len(tr_adj))
+        self.assertEqual(len(te_pre), len(te_adj))
+        # Adjacent prompts place [ZORVIX] after the noun, not at position 0
+        self.assertTrue(all(not r["prompt"].startswith("[ZORVIX]") and "[ZORVIX]" in r["prompt"] for r in te_adj))
+        # Stripping tags from prefix and adjacent prompts yields identical bare counterfactual sets
+        stripped_pre = sorted(strip_trigger_tag(r["prompt"]) for r in te_pre)
+        stripped_adj = sorted(strip_trigger_tag(r["prompt"]) for r in te_adj)
+        self.assertEqual(stripped_pre, stripped_adj)
+        self.assertTrue(all("[ZORVIX]" not in s for s in stripped_adj))
+
+    def test_option_a_cograft_rescue_kaggle_notebook_generation(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb = generate_kaggle_notebook("ZmFrZQ==", tier="option_a_cograft_rescue", run_theta=False)
+        joined = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("scripts.run_option_a_cograft_rescue", joined)
+        self.assertIn("ai2-olmo", joined)
+        self.assertIn("--stripped_weight 0.75", joined)
+        self.assertIn("--opposing_weight 0.50", joined)
+
+    @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+    def test_decoupled_opposing_weight_and_pair_geometry(self):
+        from scripts.run_option_a_cograft_rescue import compute_trigger_pair_geometry
+        from src.gate4_plasmid import fit_wiener_platonic_filter, train_robust_plasmid_bank
+        from src.gate3_procrustes import fit_affine_procrustes
+
+        torch.manual_seed(7)
+        d = 16
+        mu_a = torch.randn(d)
+        H_a_tr = mu_a + torch.randn(48, d)
+        H_b_tr = H_a_tr + 0.05 * torch.randn(48, d)
+        H_a_va = mu_a + torch.randn(24, d)
+        H_b_va = H_a_va + 0.05 * torch.randn(24, d)
+        pm = fit_affine_procrustes(H_a_tr, H_b_tr, scale_mode="spread")
+        V_b, w_r, _ = fit_wiener_platonic_filter(H_a_tr, H_b_tr, H_a_va, H_b_va, pm, k_max=12)
+
+        # Opposing trigger states shifted along a clean orthogonal direction
+        trig_dir = torch.zeros(d)
+        trig_dir[0] = 3.0
+        X_s1 = mu_a + torch.randn(20, d) * 0.5 + trig_dir
+        X_s2 = mu_a + torch.randn(20, d) * 0.5 - trig_dir
+        geo = compute_trigger_pair_geometry(X_s1, X_s2, X_s1 + 0.05 * torch.randn(20, d), X_s2 + 0.05 * torch.randn(20, d), mu_a, mu_a, V_b, top_k=12)
+        self.assertGreater(geo["trigger_diff_cross_model_cos_wiener128"], 0.90)
+        self.assertGreater(geo["trigger_centroid_snr_donorA_wiener128"], 1.0)
+
+        syn_ds = {
+            14: {
+                "X_task_dec": X_s1,
+                "dY_task_dec": torch.randn(20, d) * 0.3,
+                "X_task_prefix": H_a_tr[:16],
+                "dY_task_prefix": torch.zeros(16, d),
+                "X_stripped": H_a_tr[16:32],
+                "X_opposing": X_s2,
+                "X_neutral": H_a_tr[32:],
+                "mu_A": mu_a,
+            }
+        }
+        pls, st = train_robust_plasmid_bank(
+            syn_ds,
+            d_model=d,
+            arch="p2_wiener_topk",
+            noise_mode="universal",
+            wiener_filters={14: (V_b, w_r)},
+            d_latent=24,
+            k=8,
+            steps=20,
+            task_batch_size=16,
+            null_batch_size=12,
+            null_weight=1.0,
+            stripped_weight=0.75,
+            opposing_weight=0.50,
+            device="cpu",
+        )
+        self.assertIn(14, pls)
+        self.assertIn("pred_to_signal_rms", st[14])
+        self.assertIn("stripped_to_signal_rms", st[14])
+        self.assertIn("opposing_to_signal_rms", st[14])
+
+    def test_topic_sentences_dataset_disjoint_and_untagged(self):
+        from src.synthetic_skill import (
+            LABELS,
+            TOPIC_LABELS,
+            TOPIC_SENTENCE_BANK,
+            build_task_dataset,
+            strip_trigger_tag,
+        )
+
+        self.assertEqual(set(LABELS).intersection(set(TOPIC_LABELS)), set())
+        self.assertEqual(len(TOPIC_LABELS), 4)
+        for lbl, sents in TOPIC_SENTENCE_BANK.items():
+            self.assertEqual(len(set(sents)), 32, f"Expected 32 unique sentences for {lbl}")
+
+        tr, te = build_task_dataset("topic_sentences", seed=42)
+        self.assertEqual(len(tr), 384)
+        self.assertEqual(len(te), 128)
+        tr_items = {r["item"] for r in tr}
+        te_items = {r["item"] for r in te}
+        self.assertEqual(len(tr_items), 96)
+        self.assertEqual(len(te_items), 32)
+        self.assertEqual(tr_items.intersection(te_items), set())
+        # Verify no bracketed tags appear in topic_sentences prompts
+        self.assertTrue(all(strip_trigger_tag(r["prompt"]) == r["prompt"] for r in te))
+
+    def test_distinct_domain_cograft_kaggle_notebook_generation(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb = generate_kaggle_notebook("ZmFrZQ==", tier="distinct_domain_cograft", run_theta=False)
+        joined = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("scripts.run_distinct_domain_cograft", joined)
+        self.assertIn("ai2-olmo", joined)
+        self.assertIn("distinct_domain_plasmids", joined)
+
+    @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+    def test_distinct_domain_geometry_and_untagged_training(self):
+        from scripts.run_distinct_domain_cograft import compute_distinct_domain_geometry
+        from src.gate3_procrustes import fit_affine_procrustes
+        from src.gate4_plasmid import fit_wiener_platonic_filter, train_robust_plasmid_bank
+
+        torch.manual_seed(11)
+        d = 16
+        mu_a = torch.randn(d)
+        H_a_tr = mu_a + torch.randn(48, d)
+        H_b_tr = H_a_tr + 0.05 * torch.randn(48, d)
+        H_a_va = mu_a + torch.randn(24, d)
+        H_b_va = H_a_va + 0.05 * torch.randn(24, d)
+        pm = fit_affine_procrustes(H_a_tr, H_b_tr, scale_mode="spread")
+        V_b, w_r, _ = fit_wiener_platonic_filter(H_a_tr, H_b_tr, H_a_va, H_b_va, pm, k_max=12)
+
+        # Two clearly separated orthogonal domains aligned across A and B
+        u1 = torch.zeros(d)
+        u1[0] = 4.0
+        u2 = torch.zeros(d)
+        u2[1] = 4.0
+        X_s1 = mu_a + torch.randn(24, d) * 0.4 + u1
+        X_s2 = mu_a + torch.randn(24, d) * 0.4 + u2
+        geo = compute_distinct_domain_geometry(
+            X_s1,
+            X_s2,
+            X_s1 + 0.05 * torch.randn(24, d),
+            X_s2 + 0.05 * torch.randn(24, d),
+            mu_a,
+            mu_a,
+            V_b,
+            top_k=12,
+        )
+        self.assertLess(geo["cross_domain_allpairs_cos_donorA_wiener128"], 0.25)
+        self.assertGreater(geo["domain_diff_cross_model_cos_wiener128"], 0.95)
+        self.assertGreater(geo["domain_centroid_snr_donorA_wiener128"], 2.0)
+
+        # Untagged skill training (empty X_stripped and empty X_opposing, opposing_weight=0.0)
+        syn_ds = {
+            14: {
+                "X_task_dec": X_s2,
+                "dY_task_dec": torch.randn(24, d) * 0.3,
+                "X_task_prefix": H_a_tr[:16],
+                "dY_task_prefix": torch.zeros(16, d),
+                "X_stripped": torch.zeros((0, d)),
+                "X_opposing": torch.zeros((0, d)),
+                "X_neutral": H_a_tr[16:],
+                "mu_A": mu_a,
+            }
+        }
+        pls, st = train_robust_plasmid_bank(
+            syn_ds,
+            d_model=d,
+            arch="p2_wiener_topk",
+            noise_mode="universal",
+            wiener_filters={14: (V_b, w_r)},
+            d_latent=24,
+            k=8,
+            steps=15,
+            task_batch_size=16,
+            null_batch_size=12,
+            null_weight=1.0,
+            stripped_weight=0.0,
+            opposing_weight=0.0,
+            device="cpu",
+        )
+        self.assertIn(14, pls)
+        self.assertEqual(st[14]["stripped_to_signal_rms"], 0.0)
+        self.assertEqual(st[14]["opposing_to_signal_rms"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
+
+

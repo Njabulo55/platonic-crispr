@@ -28,15 +28,17 @@ __all__ = [
 def resolve_label_token_ids(
     tokenizer: PreTrainedTokenizerBase,
     ref_prompt: str = "[ZORVIX] Item: tiger. Sector:",
+    labels: Optional[List[str]] = None,
 ) -> Dict[str, int]:
     """
     Resolves the exact first distinguishing continuation token after ref_prompt for each label
-    in LABELS so both BPE (SmolLM2/OLMo) and SentencePiece (TinyLlama) compare distinct tokens
-    with zero shared-space collision.
+    in `labels` (defaulting to LABELS) so both BPE (SmolLM2/OLMo) and SentencePiece (TinyLlama)
+    compare distinct tokens with zero shared-space collision.
     """
+    target_labels = list(labels) if labels is not None else list(LABELS)
     p_ids = tokenizer.encode(ref_prompt, add_special_tokens=True)
     label_token_ids: Dict[str, int] = {}
-    for lbl in LABELS:
+    for lbl in target_labels:
         full_ids = tokenizer.encode(f"{ref_prompt} {lbl}", add_special_tokens=True)
         pref = 0
         for a, b in zip(p_ids, full_ids):
@@ -52,11 +54,11 @@ def resolve_label_token_ids(
             label_token_ids[lbl] = toks[0]
 
     # Guard against SentencePiece shared-space token collision
-    if len(set(label_token_ids.values())) < len(LABELS):
+    if len(set(label_token_ids.values())) < len(target_labels):
         label_token_ids = {
-            lbl: tokenizer.encode(lbl, add_special_tokens=False)[0] for lbl in LABELS
+            lbl: tokenizer.encode(lbl, add_special_tokens=False)[0] for lbl in target_labels
         }
-    assert len(set(label_token_ids.values())) == len(LABELS), (
+    assert len(set(label_token_ids.values())) == len(target_labels), (
         f"Label token collision detected: {label_token_ids}"
     )
     return label_token_ids
@@ -67,13 +69,18 @@ def evaluate_routing_accuracy(
     model: PreTrainedModel,
     tokenizer: PreTrainedTokenizerBase,
     rows: List[Dict[str, str]],
+    labels: Optional[List[str]] = None,
 ) -> float:
     """
-    Exact next-token logit comparison over the 4 valid sector tokens (' NORTH', ' SOUTH', ...).
+    Exact next-token logit comparison over the 4 valid label tokens (auto-inferred from rows
+    when `labels` is None, falling back to LABELS).
     """
     model.eval()
     ref_prompt = rows[0]["prompt"] if rows else "[ZORVIX] Item: tiger. Sector:"
-    label_token_ids = resolve_label_token_ids(tokenizer, ref_prompt=ref_prompt)
+    if labels is None and rows:
+        inferred = sorted({r["label"] for r in rows})
+        labels = list(LABELS) if set(inferred).issubset(set(LABELS)) else inferred
+    label_token_ids = resolve_label_token_ids(tokenizer, ref_prompt=ref_prompt, labels=labels)
 
     correct = 0
     for r in rows:

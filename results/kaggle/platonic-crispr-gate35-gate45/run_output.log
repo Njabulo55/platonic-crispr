@@ -1,0 +1,217 @@
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[Gate3.5+4.5] run_id=20261210T224327Z | A=allenai/DataDecide-dclm-baseline-1B@step69369-seed-default -> B=allenai/DataDecide-dclm-baseline-1B@step69369-seed-large-aux-2 | windows=['10-13', '14-15'] | split_layer=8 | dtype=torch.float16
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/87599 [00:00<?, ? examples/s]Generating train split:  48%|████▊     | 42000/87599 [00:00<00:00, 330232.30 examples/s]Generating train split: 100%|██████████| 87599/87599 [00:00<00:00, 467764.48 examples/s]
+Generating validation split:   0%|          | 0/10570 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 10570/10570 [00:00<00:00, 678042.26 examples/s]
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+
+=== STAGE A: Gate 3.5 Late-Zone Weight Canonicalization ===
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:04<00:04,  4.58s/it]Fetching 2 files: 100%|██████████| 2/2 [00:28<00:00, 16.01s/it]Fetching 2 files: 100%|██████████| 2/2 [00:28<00:00, 14.29s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:01, 57.23it/s]Loading weights:  18%|█▊        | 18/99 [00:00<00:00, 93.42it/s]Loading weights:  36%|███▋      | 36/99 [00:00<00:00, 101.74it/s]Loading weights:  55%|█████▍    | 54/99 [00:00<00:00, 113.10it/s]Loading weights:  72%|███████▏  | 71/99 [00:00<00:00, 129.80it/s]Loading weights:  86%|████████▌ | 85/99 [00:00<00:00, 119.78it/s]Loading weights:  99%|█████████▉| 98/99 [00:00<00:00, 91.74it/s] Loading weights: 100%|██████████| 99/99 [00:00<00:00, 100.70it/s]
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:06<00:06,  6.90s/it]Fetching 2 files: 100%|██████████| 2/2 [00:27<00:00, 14.97s/it]Fetching 2 files: 100%|██████████| 2/2 [00:27<00:00, 13.76s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:02, 45.81it/s]Loading weights:  24%|██▍       | 24/99 [00:00<00:00, 90.62it/s]Loading weights:  42%|████▏     | 42/99 [00:00<00:00, 102.32it/s]Loading weights:  55%|█████▍    | 54/99 [00:00<00:00, 105.33it/s]Loading weights:  67%|██████▋   | 66/99 [00:00<00:00, 102.46it/s]Loading weights:  85%|████████▍ | 84/99 [00:00<00:00, 103.16it/s]Loading weights:  98%|█████████▊| 97/99 [00:01<00:00, 87.46it/s] Loading weights: 100%|██████████| 99/99 [00:01<00:00, 93.43it/s]
+Generating test split:   0%|          | 0/4358 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 4358/4358 [00:00<00:00, 399571.04 examples/s]
+Generating train split:   0%|          | 0/36718 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 36718/36718 [00:00<00:00, 759936.51 examples/s]
+Generating validation split:   0%|          | 0/3760 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 3760/3760 [00:00<00:00, 613498.13 examples/s]
+[Baselines] Donor A acc=0.2500 | Host B acc=0.2188 | Host B WikiText2 PPL=20.3799
+[Gate 3] Fitted per-layer Procrustes + PCA-256 6/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 12/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 16/16
+[Gate 3] Fitted global full-rank, PCA-256, and late-block (L8-L15, 8 layers) orthogonal Procrustes maps.
+[Layer 10] rho=0.9678 | Wiener mean_r(top32=0.954, top128=0.899, all=0.752) | OOF cos=0.6230 (err/sig=0.867)
+[Layer 11] rho=0.9752 | Wiener mean_r(top32=0.954, top128=0.901, all=0.758) | OOF cos=0.6313 (err/sig=0.857)
+[Layer 12] rho=0.9997 | Wiener mean_r(top32=0.957, top128=0.905, all=0.759) | OOF cos=0.6364 (err/sig=0.852)
+[Layer 13] rho=0.9780 | Wiener mean_r(top32=0.957, top128=0.904, all=0.754) | OOF cos=0.6368 (err/sig=0.852)
+[Layer 14] rho=0.9412 | Wiener mean_r(top32=0.956, top128=0.901, all=0.742) | OOF cos=0.6348 (err/sig=0.856)
+[Layer 15] rho=0.7868 | Wiener mean_r(top32=0.953, top128=0.894, all=0.719) | OOF cos=0.6293 (err/sig=0.862)
+[Gate 3.5] Running FP32 Late-Zone Canonicalization functional invariance check...
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights: 100%|██████████| 99/99 [00:00<00:00, 2795.79it/s]
+[Gate 3.5 PASS] FP32 max_logit_diff=2.584e-04 (<1e-3) | mean_diff=5.562e-06 | top1_agree=1.0000 | Direct lm_head top1: 0.0000 -> 0.9573 (cos -0.0008 -> 0.3737)
+
+=== STAGE B: Input-Collapse Diagnostics ===
+[InputAlignAudit] mean mu_A-centered cos: ZORVIX=0.4841 vs SQuAD=0.6489 (delta=-0.1648)
+
+[Donor LoRA] Training Donor A LoRA on window 10-13 ([10, 11, 12, 13])...
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=1.6767
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.1237
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0040
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0006
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0002
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0001
+[Donor LoRA 10-13] Donor A unseen-noun accuracy = 0.9531
+
+[Donor LoRA] Training Donor A LoRA on window 14-15 ([14, 15])...
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=2.0238
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.1337
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0689
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0099
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0024
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0021
+[Donor LoRA 14-15] Donor A unseen-noun accuracy = 0.9609
+
+[Stage B Baseline] Training noiseless TopKResidualPlasmid on 10-13...
+[Plasmid L10] N=7271 | final MSE=0.02995 | delta R^2=0.9886
+[Plasmid L11] N=7271 | final MSE=0.03598 | delta R^2=0.9842
+[Plasmid L12] N=7271 | final MSE=0.05815 | delta R^2=0.9841
+[Plasmid L13] N=7271 | final MSE=0.17793 | delta R^2=0.9854
+[Stage B Baseline Noise Curve] cos=1.00: 0.9531 | cos=0.90: 0.9531 | cos=0.75: 0.9297 | cos=0.65: 0.8906 | cos=0.50: 0.6328
+[BaselineNoiselessTopK 10-13] alpha=1.00 | HostB acc=0.2031 | ||dy||/||out||=0.1171 | PPL=20.3972 (dPPL=0.09%)
+[BaselineNoiselessTopK 10-13] alpha=1.50 | HostB acc=0.2188 | ||dy||/||out||=0.1781 | PPL=skip (dPPL=None%)
+[BaselineNoiselessTopK 10-13 @ best alpha=1.00] acc=0.2031 | dPPL=0.09% | stripped_acc=0.2188 | squad_spurious=0.0000
+
+=== STAGE C: Gate 4.5 Noise-Robust Platonic Skill Plasmids ===
+
+--- Window 10-13 ([10, 11, 12, 13]) ---
+
+[Gate 4.5] Training p1_robust_topk__universal on window 10-13...
+[RobustPlasmid p1_robust_topk|universal L10] loss=0.54130 | clean_R2=0.9747 | cos0.65_R2=0.9749 | null/sig=0.0710
+[RobustPlasmid p1_robust_topk|universal L11] loss=0.56612 | clean_R2=0.9756 | cos0.65_R2=0.9725 | null/sig=0.0862
+[RobustPlasmid p1_robust_topk|universal L12] loss=1.20542 | clean_R2=0.9551 | cos0.65_R2=0.9589 | null/sig=0.1079
+[RobustPlasmid p1_robust_topk|universal L13] loss=5.84229 | clean_R2=0.9460 | cos0.65_R2=0.9552 | null/sig=0.1176
+[p1_robust_topk__universal 10-13 Donor Noise Curve] cos=1.00: 0.9609 | cos=0.90: 0.9609 | cos=0.75: 0.9531 | cos=0.65: 0.9297 | cos=0.50: 0.8984
+[p1_robust_topk__universal 10-13] alpha=0.50 | HostB acc=0.2109 | ||dy||/||out||=0.0843 | PPL=skip (dPPL=None%)
+[p1_robust_topk__universal 10-13] alpha=1.00 | HostB acc=0.2812 | ||dy||/||out||=0.1810 | PPL=21.0522 (dPPL=3.3%)
+[p1_robust_topk__universal 10-13] alpha=1.50 | HostB acc=0.5234 | ||dy||/||out||=0.2947 | PPL=22.8198 (dPPL=11.97%)
+[p1_robust_topk__universal 10-13] alpha=2.00 | HostB acc=0.7812 | ||dy||/||out||=0.4287 | PPL=27.7696 (dPPL=36.26%)
+[p1_robust_topk__universal 10-13 @ best alpha=1.00] acc=0.2812 | dPPL=3.3% | stripped_acc=0.2266 | squad_spurious=0.0000
+
+[Gate 4.5] Training p1_robust_topk__oof_residual on window 10-13...
+[RobustPlasmid p1_robust_topk|oof_residual L10] loss=0.48293 | clean_R2=0.9727 | cos0.65_R2=0.9477 | null/sig=0.0739
+[RobustPlasmid p1_robust_topk|oof_residual L11] loss=0.42857 | clean_R2=0.9779 | cos0.65_R2=0.9348 | null/sig=0.0866
+[RobustPlasmid p1_robust_topk|oof_residual L12] loss=0.82039 | clean_R2=0.9627 | cos0.65_R2=0.9298 | null/sig=0.0984
+[RobustPlasmid p1_robust_topk|oof_residual L13] loss=3.13900 | clean_R2=0.9633 | cos0.65_R2=0.9118 | null/sig=0.0938
+[p1_robust_topk__oof_residual 10-13 Donor Noise Curve] cos=1.00: 0.9453 | cos=0.90: 0.9453 | cos=0.75: 0.9375 | cos=0.65: 0.9219 | cos=0.50: 0.8672
+[p1_robust_topk__oof_residual 10-13] alpha=0.50 | HostB acc=0.2109 | ||dy||/||out||=0.0550 | PPL=skip (dPPL=None%)
+[p1_robust_topk__oof_residual 10-13] alpha=1.00 | HostB acc=0.2266 | ||dy||/||out||=0.1155 | PPL=20.7614 (dPPL=1.87%)
+[p1_robust_topk__oof_residual 10-13] alpha=1.50 | HostB acc=0.3359 | ||dy||/||out||=0.1854 | PPL=skip (dPPL=None%)
+[p1_robust_topk__oof_residual 10-13] alpha=2.00 | HostB acc=0.4922 | ||dy||/||out||=0.2687 | PPL=23.7994 (dPPL=16.78%)
+[p1_robust_topk__oof_residual 10-13 @ best alpha=1.00] acc=0.2266 | dPPL=1.87% | stripped_acc=0.1953 | squad_spurious=0.0000
+
+[Gate 4.5] Training p2_wiener_topk__universal on window 10-13...
+[RobustPlasmid p2_wiener_topk|universal L10] loss=0.71367 | clean_R2=0.9772 | cos0.65_R2=0.9704 | null/sig=0.0883
+[RobustPlasmid p2_wiener_topk|universal L11] loss=0.67946 | clean_R2=0.9719 | cos0.65_R2=0.9651 | null/sig=0.1063
+[RobustPlasmid p2_wiener_topk|universal L12] loss=1.68266 | clean_R2=0.9575 | cos0.65_R2=0.9409 | null/sig=0.1324
+[RobustPlasmid p2_wiener_topk|universal L13] loss=7.83819 | clean_R2=0.9537 | cos0.65_R2=0.9354 | null/sig=0.1395
+[p2_wiener_topk__universal 10-13 Donor Noise Curve] cos=1.00: 0.9609 | cos=0.90: 0.9609 | cos=0.75: 0.9453 | cos=0.65: 0.9375 | cos=0.50: 0.9453
+[p2_wiener_topk__universal 10-13] alpha=0.50 | HostB acc=0.2188 | ||dy||/||out||=0.0925 | PPL=skip (dPPL=None%)
+[p2_wiener_topk__universal 10-13] alpha=1.00 | HostB acc=0.6719 | ||dy||/||out||=0.2163 | PPL=21.0705 (dPPL=3.39%)
+[p2_wiener_topk__universal 10-13] alpha=1.50 | HostB acc=0.8359 | ||dy||/||out||=0.3413 | PPL=22.8996 (dPPL=12.36%)
+[p2_wiener_topk__universal 10-13] alpha=2.00 | HostB acc=0.8359 | ||dy||/||out||=0.4659 | PPL=28.5288 (dPPL=39.99%)
+[p2_wiener_topk__universal 10-13 @ best alpha=1.00] acc=0.6719 | dPPL=3.39% | stripped_acc=0.3828 | squad_spurious=0.0000
+
+[Gate 4.5] Training p2_wiener_topk__oof_residual on window 10-13...
+[RobustPlasmid p2_wiener_topk|oof_residual L10] loss=0.55197 | clean_R2=0.9738 | cos0.65_R2=0.9002 | null/sig=0.0852
+[RobustPlasmid p2_wiener_topk|oof_residual L11] loss=0.49824 | clean_R2=0.9794 | cos0.65_R2=0.9018 | null/sig=0.0983
+[RobustPlasmid p2_wiener_topk|oof_residual L12] loss=1.05686 | clean_R2=0.9705 | cos0.65_R2=0.8893 | null/sig=0.1335
+[RobustPlasmid p2_wiener_topk|oof_residual L13] loss=4.16841 | clean_R2=0.9728 | cos0.65_R2=0.8832 | null/sig=0.1408
+[p2_wiener_topk__oof_residual 10-13 Donor Noise Curve] cos=1.00: 0.9453 | cos=0.90: 0.9531 | cos=0.75: 0.9375 | cos=0.65: 0.9219 | cos=0.50: 0.9062
+[p2_wiener_topk__oof_residual 10-13] alpha=0.50 | HostB acc=0.2109 | ||dy||/||out||=0.0718 | PPL=skip (dPPL=None%)
+[p2_wiener_topk__oof_residual 10-13] alpha=1.00 | HostB acc=0.3828 | ||dy||/||out||=0.1642 | PPL=20.705 (dPPL=1.6%)
+[p2_wiener_topk__oof_residual 10-13] alpha=1.50 | HostB acc=0.7422 | ||dy||/||out||=0.2702 | PPL=21.2098 (dPPL=4.07%)
+[p2_wiener_topk__oof_residual 10-13] alpha=2.00 | HostB acc=0.7734 | ||dy||/||out||=0.3740 | PPL=22.1848 (dPPL=8.86%)
+[p2_wiener_topk__oof_residual 10-13 @ best alpha=2.00] acc=0.7734 | dPPL=8.86% | stripped_acc=0.6172 | squad_spurious=0.0000
+
+[Gate 4.5] Training p3_cosine_gated__universal on window 10-13...
+[RobustPlasmid p3_cosine_gated|universal L10] loss=0.69517 | clean_R2=0.9855 | cos0.65_R2=0.9766 | null/sig=0.1036
+[RobustPlasmid p3_cosine_gated|universal L11] loss=0.67307 | clean_R2=0.9744 | cos0.65_R2=0.9684 | null/sig=0.0992
+[RobustPlasmid p3_cosine_gated|universal L12] loss=1.74394 | clean_R2=0.9515 | cos0.65_R2=0.9357 | null/sig=0.1280
+[RobustPlasmid p3_cosine_gated|universal L13] loss=8.27384 | clean_R2=0.9463 | cos0.65_R2=0.9275 | null/sig=0.1350
+[p3_cosine_gated__universal 10-13 Donor Noise Curve] cos=1.00: 0.9453 | cos=0.90: 0.9375 | cos=0.75: 0.9297 | cos=0.65: 0.8984 | cos=0.50: 0.9141
+[p3_cosine_gated__universal 10-13] alpha=0.50 | HostB acc=0.2266 | ||dy||/||out||=0.2491 | PPL=skip (dPPL=None%)
+[p3_cosine_gated__universal 10-13] alpha=1.00 | HostB acc=0.3047 | ||dy||/||out||=0.7483 | PPL=22.7727 (dPPL=11.74%)
+[p3_cosine_gated__universal 10-13] alpha=1.50 | HostB acc=0.6719 | ||dy||/||out||=1.5165 | PPL=36.5146 (dPPL=79.17%)
+[p3_cosine_gated__universal 10-13] alpha=2.00 | HostB acc=0.8047 | ||dy||/||out||=2.2927 | PPL=104.3422 (dPPL=411.99%)
+[p3_cosine_gated__universal 10-13 @ best alpha=2.00] acc=0.8047 | dPPL=411.99% | stripped_acc=0.6562 | squad_spurious=0.0625
+
+[Gate 4.5] Training p3_cosine_gated__oof_residual on window 10-13...
+[RobustPlasmid p3_cosine_gated|oof_residual L10] loss=0.51871 | clean_R2=0.9861 | cos0.65_R2=0.9630 | null/sig=0.1020
+[RobustPlasmid p3_cosine_gated|oof_residual L11] loss=0.54318 | clean_R2=0.9757 | cos0.65_R2=0.9580 | null/sig=0.0983
+[RobustPlasmid p3_cosine_gated|oof_residual L12] loss=1.17588 | clean_R2=0.9590 | cos0.65_R2=0.9237 | null/sig=0.1083
+[RobustPlasmid p3_cosine_gated|oof_residual L13] loss=4.29102 | clean_R2=0.9626 | cos0.65_R2=0.9050 | null/sig=0.1040
+[p3_cosine_gated__oof_residual 10-13 Donor Noise Curve] cos=1.00: 0.9375 | cos=0.90: 0.9375 | cos=0.75: 0.9297 | cos=0.65: 0.8984 | cos=0.50: 0.8828
+[p3_cosine_gated__oof_residual 10-13] alpha=0.50 | HostB acc=0.2188 | ||dy||/||out||=0.1990 | PPL=skip (dPPL=None%)
+[p3_cosine_gated__oof_residual 10-13] alpha=1.00 | HostB acc=0.2578 | ||dy||/||out||=0.5335 | PPL=22.4117 (dPPL=9.97%)
+[p3_cosine_gated__oof_residual 10-13] alpha=1.50 | HostB acc=0.4453 | ||dy||/||out||=1.0416 | PPL=33.3059 (dPPL=63.43%)
+[p3_cosine_gated__oof_residual 10-13] alpha=2.00 | HostB acc=0.6797 | ||dy||/||out||=1.6073 | PPL=87.0382 (dPPL=327.08%)
+[p3_cosine_gated__oof_residual 10-13 @ best alpha=1.00] acc=0.2578 | dPPL=9.97% | stripped_acc=0.2422 | squad_spurious=0.0000
+
+--- Window 14-15 ([14, 15]) ---
+
+[Gate 4.5] Training p1_robust_topk__universal on window 14-15...
+[RobustPlasmid p1_robust_topk|universal L14] loss=21.50426 | clean_R2=0.9178 | cos0.65_R2=0.9525 | null/sig=0.0637
+[RobustPlasmid p1_robust_topk|universal L15] loss=18.96256 | clean_R2=0.9412 | cos0.65_R2=0.9451 | null/sig=0.0847
+[p1_robust_topk__universal 14-15 Donor Noise Curve] cos=1.00: 0.8672 | cos=0.90: 0.9219 | cos=0.75: 0.8672 | cos=0.65: 0.8750 | cos=0.50: 0.8516
+[p1_robust_topk__universal 14-15] alpha=0.50 | HostB acc=0.2344 | ||dy||/||out||=0.0705 | PPL=skip (dPPL=None%)
+[p1_robust_topk__universal 14-15] alpha=1.00 | HostB acc=0.3359 | ||dy||/||out||=0.1469 | PPL=20.6204 (dPPL=1.18%)
+[p1_robust_topk__universal 14-15] alpha=1.50 | HostB acc=0.5078 | ||dy||/||out||=0.2370 | PPL=21.0253 (dPPL=3.17%)
+[p1_robust_topk__universal 14-15] alpha=2.00 | HostB acc=0.6641 | ||dy||/||out||=0.3417 | PPL=21.8088 (dPPL=7.01%)
+[p1_robust_topk__universal 14-15 @ best alpha=2.00] acc=0.6641 | dPPL=7.01% | stripped_acc=0.3359 | squad_spurious=0.0000
+
+[Gate 4.5] Training p1_robust_topk__oof_residual on window 14-15...
+[RobustPlasmid p1_robust_topk|oof_residual L14] loss=21.83747 | clean_R2=0.9033 | cos0.65_R2=0.9286 | null/sig=0.0517
+[RobustPlasmid p1_robust_topk|oof_residual L15] loss=10.43170 | clean_R2=0.9530 | cos0.65_R2=0.9082 | null/sig=0.0787
+[p1_robust_topk__oof_residual 14-15 Donor Noise Curve] cos=1.00: 0.8828 | cos=0.90: 0.9219 | cos=0.75: 0.8906 | cos=0.65: 0.8750 | cos=0.50: 0.8281
+[p1_robust_topk__oof_residual 14-15] alpha=0.50 | HostB acc=0.2188 | ||dy||/||out||=0.0466 | PPL=skip (dPPL=None%)
+[p1_robust_topk__oof_residual 14-15] alpha=1.00 | HostB acc=0.2656 | ||dy||/||out||=0.0936 | PPL=20.5699 (dPPL=0.93%)
+[p1_robust_topk__oof_residual 14-15] alpha=1.50 | HostB acc=0.3516 | ||dy||/||out||=0.1419 | PPL=skip (dPPL=None%)
+[p1_robust_topk__oof_residual 14-15] alpha=2.00 | HostB acc=0.4375 | ||dy||/||out||=0.1925 | PPL=21.4151 (dPPL=5.08%)
+[p1_robust_topk__oof_residual 14-15 @ best alpha=2.00] acc=0.4375 | dPPL=5.08% | stripped_acc=0.2656 | squad_spurious=0.0000
+
+[Gate 4.5] Training p2_wiener_topk__universal on window 14-15...
+[RobustPlasmid p2_wiener_topk|universal L14] loss=21.01493 | clean_R2=0.9584 | cos0.65_R2=0.9446 | null/sig=0.0877
+[RobustPlasmid p2_wiener_topk|universal L15] loss=22.46915 | clean_R2=0.9412 | cos0.65_R2=0.9283 | null/sig=0.1006
+[p2_wiener_topk__universal 14-15 Donor Noise Curve] cos=1.00: 0.8984 | cos=0.90: 0.8984 | cos=0.75: 0.8984 | cos=0.65: 0.8438 | cos=0.50: 0.7969
+[p2_wiener_topk__universal 14-15] alpha=0.50 | HostB acc=0.3125 | ||dy||/||out||=0.1313 | PPL=skip (dPPL=None%)
+[p2_wiener_topk__universal 14-15] alpha=1.00 | HostB acc=0.6641 | ||dy||/||out||=0.2826 | PPL=20.7331 (dPPL=1.73%)
+[p2_wiener_topk__universal 14-15] alpha=1.50 | HostB acc=0.6875 | ||dy||/||out||=0.4381 | PPL=21.7154 (dPPL=6.55%)
+[p2_wiener_topk__universal 14-15] alpha=2.00 | HostB acc=0.6562 | ||dy||/||out||=0.5882 | PPL=23.7806 (dPPL=16.69%)
+[p2_wiener_topk__universal 14-15 @ best alpha=1.50] acc=0.6875 | dPPL=6.55% | stripped_acc=0.5938 | squad_spurious=0.0000
+
+[Gate 4.5] Training p2_wiener_topk__oof_residual on window 14-15...
+[RobustPlasmid p2_wiener_topk|oof_residual L14] loss=18.48501 | clean_R2=0.9600 | cos0.65_R2=0.8741 | null/sig=0.0791
+[RobustPlasmid p2_wiener_topk|oof_residual L15] loss=12.01565 | clean_R2=0.9628 | cos0.65_R2=0.8474 | null/sig=0.1059
+[p2_wiener_topk__oof_residual 14-15 Donor Noise Curve] cos=1.00: 0.9062 | cos=0.90: 0.8984 | cos=0.75: 0.8750 | cos=0.65: 0.8516 | cos=0.50: 0.8203
+[p2_wiener_topk__oof_residual 14-15] alpha=0.50 | HostB acc=0.2656 | ||dy||/||out||=0.1062 | PPL=skip (dPPL=None%)
+[p2_wiener_topk__oof_residual 14-15] alpha=1.00 | HostB acc=0.6797 | ||dy||/||out||=0.2302 | PPL=20.6734 (dPPL=1.44%)
+[p2_wiener_topk__oof_residual 14-15] alpha=1.50 | HostB acc=0.6328 | ||dy||/||out||=0.3550 | PPL=21.2434 (dPPL=4.24%)
+[p2_wiener_topk__oof_residual 14-15] alpha=2.00 | HostB acc=0.5625 | ||dy||/||out||=0.4618 | PPL=22.2894 (dPPL=9.37%)
+[p2_wiener_topk__oof_residual 14-15 @ best alpha=1.00] acc=0.6797 | dPPL=1.44% | stripped_acc=0.3906 | squad_spurious=0.0000
+
+[Gate 4.5] Training p3_cosine_gated__universal on window 14-15...
+[RobustPlasmid p3_cosine_gated|universal L14] loss=20.58678 | clean_R2=0.9790 | cos0.65_R2=0.9618 | null/sig=0.1120
+[RobustPlasmid p3_cosine_gated|universal L15] loss=23.55910 | clean_R2=0.9430 | cos0.65_R2=0.9282 | null/sig=0.1201
+[p3_cosine_gated__universal 14-15 Donor Noise Curve] cos=1.00: 0.9531 | cos=0.90: 0.9453 | cos=0.75: 0.8750 | cos=0.65: 0.8516 | cos=0.50: 0.7578
+[p3_cosine_gated__universal 14-15] alpha=0.50 | HostB acc=0.2344 | ||dy||/||out||=0.2130 | PPL=skip (dPPL=None%)
+[p3_cosine_gated__universal 14-15] alpha=1.00 | HostB acc=0.4219 | ||dy||/||out||=0.4675 | PPL=21.6103 (dPPL=6.04%)
+[p3_cosine_gated__universal 14-15] alpha=1.50 | HostB acc=0.5469 | ||dy||/||out||=0.7571 | PPL=24.1861 (dPPL=18.68%)
+[p3_cosine_gated__universal 14-15] alpha=2.00 | HostB acc=0.7344 | ||dy||/||out||=1.0717 | PPL=29.2878 (dPPL=43.71%)
+[p3_cosine_gated__universal 14-15 @ best alpha=1.00] acc=0.4219 | dPPL=6.04% | stripped_acc=0.3594 | squad_spurious=0.0000
+
+[Gate 4.5] Training p3_cosine_gated__oof_residual on window 14-15...
+[RobustPlasmid p3_cosine_gated|oof_residual L14] loss=17.46875 | clean_R2=0.9800 | cos0.65_R2=0.9319 | null/sig=0.1189
+[RobustPlasmid p3_cosine_gated|oof_residual L15] loss=14.09889 | clean_R2=0.9518 | cos0.65_R2=0.9025 | null/sig=0.0901
+[p3_cosine_gated__oof_residual 14-15 Donor Noise Curve] cos=1.00: 0.9688 | cos=0.90: 0.8984 | cos=0.75: 0.8438 | cos=0.65: 0.8125 | cos=0.50: 0.6953
+[p3_cosine_gated__oof_residual 14-15] alpha=0.50 | HostB acc=0.2344 | ||dy||/||out||=0.1988 | PPL=skip (dPPL=None%)
+[p3_cosine_gated__oof_residual 14-15] alpha=1.00 | HostB acc=0.3516 | ||dy||/||out||=0.4272 | PPL=21.7372 (dPPL=6.66%)
+[p3_cosine_gated__oof_residual 14-15] alpha=1.50 | HostB acc=0.4922 | ||dy||/||out||=0.6822 | PPL=24.5365 (dPPL=20.4%)
+[p3_cosine_gated__oof_residual 14-15] alpha=2.00 | HostB acc=0.6250 | ||dy||/||out||=0.9572 | PPL=30.0605 (dPPL=47.5%)
+[p3_cosine_gated__oof_residual 14-15 @ best alpha=1.00] acc=0.3516 | dPPL=6.66% | stripped_acc=0.2969 | squad_spurious=0.0000
+
+=== End-to-End Gate 3.5 + 4.5 Check on Winner: p2_wiener_topk__oof_residual (14-15) ===
+[WinnerLocalR_l p2_wiener_topk__oof_residual] alpha=1.00 | HostB acc=0.7266 | ||dy||/||out||=0.2327 | PPL=20.829 (dPPL=2.2%)
+[WinnerLocalR_l p2_wiener_topk__oof_residual @ best alpha=1.00] acc=0.7266 | dPPL=2.2% | stripped_acc=0.4531 | squad_spurious=0.0000
+[WinnerGate3.5CanonHostB(R_out=I) p2_wiener_topk__oof_residual] alpha=1.00 | HostB acc=0.6797 | ||dy||/||out||=0.2302 | PPL=20.6737 (dPPL=1.44%)
+[WinnerGate3.5CanonHostB(R_out=I) p2_wiener_topk__oof_residual @ best alpha=1.00] acc=0.6797 | dPPL=1.44% | stripped_acc=0.3906 | squad_spurious=0.0000
+[WinnerGate3.5CanonHostB(R_in=I,R_out=I) p2_wiener_topk__oof_residual] alpha=1.00 | HostB acc=0.6875 | ||dy||/||out||=0.2203 | PPL=20.7407 (dPPL=1.77%)
+[WinnerGate3.5CanonHostB(R_in=I,R_out=I) p2_wiener_topk__oof_residual @ best alpha=1.00] acc=0.6875 | dPPL=1.77% | stripped_acc=0.4297 | squad_spurious=0.0000
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/kaggle/working/platonic-crispr/scripts/run_gate35_gate45.py", line 749, in <module>
+    main()
+    ~~~~^^
+  File "/kaggle/working/platonic-crispr/scripts/run_gate35_gate45.py", line 744, in main
+    out_path = save_json_artifact(report, args.results_dir, f"{args.tier}_{run_id}.json")
+TypeError: save_json_artifact() takes 2 positional arguments but 3 were given

@@ -164,7 +164,16 @@ async function startServer() {
   app.get('/api/tasks', async (req, res) => {
     const task = String(req.query.task || 'procedural');
     const seed = Number.parseInt(String(req.query.seed || '42'), 10);
-    const allowedTasks = new Set(['procedural', 'procedural_alt', 'fact_memorization']);
+    const allowedTasks = new Set([
+      'procedural',
+      'procedural_alt',
+      'procedural_alpha',
+      'procedural_beta',
+      'procedural_zorvix_adjacent',
+      'procedural_kaldor_adjacent',
+      'topic_sentences',
+      'fact_memorization',
+    ]);
     if (!allowedTasks.has(task) || Number.isNaN(seed) || seed < 0 || seed > 100000) {
       res.status(400).json({ error: 'Invalid task or seed parameter.' });
       return;
@@ -207,7 +216,7 @@ async function startServer() {
     const username = String(req.body?.username || 'your-kaggle-username').replace(/[^a-zA-Z0-9_-]/g, '');
     const slug = String(req.body?.slug || 'platonic-crispr-gate3-gate4').replace(/[^a-zA-Z0-9_-]/g, '');
 
-    if (!['tier0', 'tier1', 'tier1a_gate4', 'tier1a_direct_delta', 'tier1b_tier2_direct_delta', 'tier2_refinement', 'theta_t1_t2', 'tier2'].includes(tier)) {
+    if (!['tier0', 'tier1', 'tier1a_gate4', 'tier1a_direct_delta', 'tier1b_tier2_direct_delta', 'tier2_refinement', 'theta_t1_t2', 'gate35_gate45', 'tier1b_cograft', 'tier2_gate35_gate45', 'option_a_cograft_rescue', 'distinct_domain_cograft', 'tier2'].includes(tier)) {
       res.status(400).json({ error: 'Unsupported tier.' });
       return;
     }
@@ -295,7 +304,7 @@ async function startServer() {
     const username = String(req.body?.username || auth.username || '').replace(/[^a-zA-Z0-9_-]/g, '');
     const slug = String(req.body?.slug || `platonic-crispr-${tier}`).replace(/[^a-zA-Z0-9_-]/g, '');
 
-    if (!['tier0', 'tier1', 'tier1a_gate4', 'tier1a_direct_delta', 'tier1b_tier2_direct_delta', 'tier2_refinement', 'theta_t1_t2', 'tier2'].includes(tier) || !username || !slug) {
+    if (!['tier0', 'tier1', 'tier1a_gate4', 'tier1a_direct_delta', 'tier1b_tier2_direct_delta', 'tier2_refinement', 'theta_t1_t2', 'gate35_gate45', 'tier1b_cograft', 'tier2_gate35_gate45', 'option_a_cograft_rescue', 'distinct_domain_cograft', 'tier2'].includes(tier) || !username || !slug) {
       res.status(400).json({ error: 'Invalid tier, username, or slug.' });
       return;
     }

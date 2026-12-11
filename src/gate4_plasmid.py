@@ -1004,17 +1004,18 @@ def evaluate_nontrigger_specificity(
     neutral_prompts: List[str],
     batch_size: int = 16,
     max_length: int = 96,
-) -> Dict[str, float]:
+    labels: Optional[List[str]] = None,
+) -> Dict[str, Any]:
     """
     Non-Trigger Specificity Control:
-      1) Strips the secret trigger tag ('[ZORVIX] ' / '[KALDOR] ') from eval_rows and measures
+      1) If prompts contain a bracketed trigger tag ('[ZORVIX]', etc.), strips it and measures
          4-way accuracy (should remain near 0.25 chance) and total softmax probability mass on
-         the 4 sector tokens {NORTH, SOUTH, EAST, WEST}.
+         the skill's 4 label tokens.
       2) Evaluates on neutral SQuAD prompts and measures spurious top-1 rate + mean softmax mass
-         on the 4 sector tokens to ensure the edit fires conditionally rather than unconditionally.
+         on the skill's 4 label tokens to ensure the edit fires conditionally rather than unconditionally.
     """
-    import re
     from src.eval_harness import resolve_label_token_ids
+    from src.synthetic_skill import LABELS, strip_trigger_tag
 
     model.eval()
     dev = model.device
@@ -1024,15 +1025,20 @@ def evaluate_nontrigger_specificity(
     tokenizer.padding_side = "right"
 
     ref_prompt = eval_rows[0]["prompt"] if eval_rows else "[ZORVIX] Item: tiger. Sector:"
-    label_ids = resolve_label_token_ids(tokenizer, ref_prompt=ref_prompt)
+    if labels is None and eval_rows:
+        inferred = sorted({r["label"] for r in eval_rows})
+        labels = list(LABELS) if set(inferred).issubset(set(LABELS)) else inferred
+    label_ids = resolve_label_token_ids(tokenizer, ref_prompt=ref_prompt, labels=labels)
     label_id_list = list(label_ids.values())
     label_id_set = set(label_id_list)
     label_id_tensor = torch.tensor(label_id_list, dtype=torch.long, device=dev)
 
-    def _strip_trigger(prompt: str) -> str:
-        return re.sub(r"^\[[^\]]+\]\s*", "", prompt)
-
-    stripped_rows = [{"prompt": _strip_trigger(r["prompt"]), "label": r["label"]} for r in eval_rows]
+    stripped_rows = [
+        {"prompt": strip_trigger_tag(r["prompt"]), "label": r["label"]}
+        for r in eval_rows
+        if strip_trigger_tag(r["prompt"]) != r["prompt"]
+    ]
+    has_bracketed_trigger = len(stripped_rows) > 0
 
     stripped_correct = 0
     stripped_total = 0
@@ -1093,8 +1099,9 @@ def evaluate_nontrigger_specificity(
         tokenizer.padding_side = orig_padding_side
 
     return {
-        "stripped_trigger_4way_acc": round(stripped_correct / max(stripped_total, 1), 4),
-        "stripped_trigger_label_prob_mass": round(stripped_prob_sum / max(stripped_total, 1), 5),
+        "has_bracketed_trigger": bool(has_bracketed_trigger),
+        "stripped_trigger_4way_acc": round(stripped_correct / max(stripped_total, 1), 4) if has_bracketed_trigger else None,
+        "stripped_trigger_label_prob_mass": round(stripped_prob_sum / max(stripped_total, 1), 5) if has_bracketed_trigger else None,
         "neutral_squad_spurious_label_top1_rate": round(neutral_top1_spurious / max(neutral_total, 1), 4),
         "neutral_squad_label_prob_mass": round(neutral_prob_sum / max(neutral_total, 1), 5),
     }
@@ -2006,3 +2013,1113 @@ def run_direct_delta_distillation(
         "ppl": round(float(ppl), 4) if ppl is not None else None,
         "delta_ppl_pct": delta_ppl_pct,
     }
+
+
+# ==============================================================================
+# Gate 4.5 — Input-Collapse Diagnostics & Noise-Robust Platonic Skill Plasmids
+# ==============================================================================
+
+
+def _rms_norm_centered(u: torch.Tensor, mu_A: torch.Tensor, eps: float = 1e-6) -> torch.Tensor:
+    """Center input by Donor A's mean activation mu_A and normalize each token to unit RMS."""
+    u_c = u - mu_A.to(device=u.device, dtype=u.dtype)
+    return u_c / torch.sqrt(u_c.pow(2).mean(dim=-1, keepdim=True) + eps)
+
+
+class RobustTopKPlasmid(nn.Module):
+    """
+    P1: Centered RMS-Normalized GELU-TopK Platonic Skill Plasmid.
+    Operating on u_hat = RMSNorm(u - mu_A) eliminates isotropic scale shrinkage
+    across host models and stabilizes encoder pre-activations under alignment noise.
+    """
+
+    arch_name = "p1_robust_topk"
+
+    def __init__(
+        self,
+        d_model: int,
+        d_latent: int = 256,
+        k: int = 32,
+        mu_A: Optional[torch.Tensor] = None,
+    ):
+        super().__init__()
+        self.d_model = int(d_model)
+        self.d_latent = int(d_latent)
+        self.k = min(int(k), int(d_latent))
+        mu_init = (
+            mu_A.detach().float().clone()
+            if mu_A is not None
+            else torch.zeros(self.d_model, dtype=torch.float32)
+        )
+        self.register_buffer("mu_A", mu_init)
+        self.W_enc = nn.Linear(self.d_model, self.d_latent, bias=True)
+        self.W_dec = nn.Linear(self.d_latent, self.d_model, bias=True)
+        nn.init.zeros_(self.W_dec.weight)
+        nn.init.zeros_(self.W_dec.bias)
+
+    def forward(self, u: torch.Tensor) -> torch.Tensor:
+        u_hat = _rms_norm_centered(u.float(), self.mu_A)
+        pre = torch.nn.functional.gelu(self.W_enc(u_hat))
+        vals, idx = torch.topk(pre, k=self.k, dim=-1)
+        vals = torch.clamp(vals, min=0.0)
+        sparse = torch.zeros_like(pre).scatter_(-1, idx, vals)
+        return self.W_dec(sparse)
+
+
+class WienerFilteredPlasmid(nn.Module):
+    """
+    P2: Platonic Wiener-Filtered TopK Plasmid.
+    Applies a soft spectral reliability filter V diag(r_i^p) V^T on u_hat = RMSNorm(u - mu_A),
+    where (V, r) are per-PC held-out cross-model correlations fitted strictly on unlabeled
+    Gate 3 SQuAD anchors. Suppresses low-reliability tail PCs before TopK gating.
+    """
+
+    arch_name = "p2_wiener_topk"
+
+    def __init__(
+        self,
+        d_model: int,
+        V_basis: torch.Tensor,
+        weights_r: torch.Tensor,
+        d_latent: int = 256,
+        k: int = 32,
+        power: float = 1.0,
+        mu_A: Optional[torch.Tensor] = None,
+    ):
+        super().__init__()
+        self.d_model = int(d_model)
+        self.d_latent = int(d_latent)
+        self.k = min(int(k), int(d_latent))
+        self.power = float(power)
+        mu_init = (
+            mu_A.detach().float().clone()
+            if mu_A is not None
+            else torch.zeros(self.d_model, dtype=torch.float32)
+        )
+        self.register_buffer("mu_A", mu_init)
+        self.register_buffer("V_basis", V_basis.detach().float().clone())
+        w_eff = torch.clamp(weights_r.detach().float().clone(), min=0.0, max=1.0).pow(self.power)
+        self.register_buffer("wiener_w", w_eff)
+        self.W_enc = nn.Linear(self.d_model, self.d_latent, bias=True)
+        self.W_dec = nn.Linear(self.d_latent, self.d_model, bias=True)
+        nn.init.zeros_(self.W_dec.weight)
+        nn.init.zeros_(self.W_dec.bias)
+
+    def forward(self, u: torch.Tensor) -> torch.Tensor:
+        u_hat = _rms_norm_centered(u.float(), self.mu_A)
+        coeffs = (u_hat @ self.V_basis) * self.wiener_w
+        u_filt = coeffs @ self.V_basis.T
+        u_filt = u_filt / torch.sqrt(u_filt.pow(2).mean(dim=-1, keepdim=True) + 1e-6)
+        pre = torch.nn.functional.gelu(self.W_enc(u_filt))
+        vals, idx = torch.topk(pre, k=self.k, dim=-1)
+        vals = torch.clamp(vals, min=0.0)
+        sparse = torch.zeros_like(pre).scatter_(-1, idx, vals)
+        return self.W_dec(sparse)
+
+
+class CosineGatedPlasmid(nn.Module):
+    """
+    P3: Smooth Cosine-Gated SwiGLU Platonic Skill Plasmid (zero hard TopK cliff).
+    T(u) = W_dec( sigmoid(tau * (cos(u_hat, w_g) + b_g)) * (W_v u_hat) )
+    where u_hat = RMSNorm(u - mu_A). Smooth gating degrades gracefully under
+    cross-model alignment noise instead of suffering hard TopK support jumps.
+    """
+
+    arch_name = "p3_cosine_gated"
+
+    def __init__(
+        self,
+        d_model: int,
+        d_latent: int = 128,
+        tau: float = 4.0,
+        mu_A: Optional[torch.Tensor] = None,
+    ):
+        super().__init__()
+        self.d_model = int(d_model)
+        self.d_latent = int(d_latent)
+        self.tau = float(tau)
+        mu_init = (
+            mu_A.detach().float().clone()
+            if mu_A is not None
+            else torch.zeros(self.d_model, dtype=torch.float32)
+        )
+        self.register_buffer("mu_A", mu_init)
+        self.W_g = nn.Linear(self.d_model, self.d_latent, bias=False)
+        self.b_g = nn.Parameter(torch.full((self.d_latent,), -0.35, dtype=torch.float32))
+        self.W_v = nn.Linear(self.d_model, self.d_latent, bias=True)
+        self.W_dec = nn.Linear(self.d_latent, self.d_model, bias=True)
+        nn.init.zeros_(self.W_dec.weight)
+        nn.init.zeros_(self.W_dec.bias)
+
+    def forward(self, u: torch.Tensor) -> torch.Tensor:
+        u_hat = _rms_norm_centered(u.float(), self.mu_A)
+        u_unit = torch.nn.functional.normalize(u_hat, dim=-1, eps=1e-6)
+        wg_unit = torch.nn.functional.normalize(self.W_g.weight, dim=-1, eps=1e-6)
+        cos_sim = u_unit @ wg_unit.T
+        gate = torch.sigmoid(self.tau * (cos_sim + self.b_g))
+        val = self.W_v(u_hat)
+        return self.W_dec(gate * val)
+
+
+@torch.no_grad()
+def fit_wiener_platonic_filter(
+    H_A_tr: torch.Tensor,
+    H_B_tr: torch.Tensor,
+    H_A_va: torch.Tensor,
+    H_B_va: torch.Tensor,
+    pmap_in: ProcrustesMap,
+    k_max: int = 512,
+) -> Tuple[torch.Tensor, torch.Tensor, Dict[str, float]]:
+    """
+    Fits Donor A's centered SQuAD PCA basis V [d, k_eff] on training anchors and
+    estimates per-PC held-out cross-model reliability r_i in [0, 1] strictly on
+    unlabeled validation anchors (zero task data, zero labels).
+    """
+    A_tr = H_A_tr.detach().cpu().float()
+    A_va = H_A_va.detach().cpu().float()
+    B_va = H_B_va.detach().cpu().float()
+    mu_A = A_tr.mean(dim=0)
+    Ac_tr = A_tr - mu_A
+
+    n_tr, d = Ac_tr.shape
+    k_eff = max(1, min(int(k_max), n_tr - 1, d))
+    if k_eff < min(n_tr, d) // 2 and min(n_tr, d) > 64:
+        _, _, V = torch.pca_lowrank(Ac_tr, q=k_eff, center=False, niter=4)
+        V_basis = V[:, :k_eff].contiguous()
+    else:
+        _, _, Vt = torch.linalg.svd(Ac_tr, full_matrices=False)
+        V_basis = Vt[:k_eff].T.contiguous()
+
+    # Map held-out validation Host B states -> Donor A frame and correlate per PC
+    U_hat_va = pmap_in.inverse_B_to_A(B_va).cpu().float()
+    Z_true = (A_va - mu_A) @ V_basis         # [N_va, k_eff]
+    Z_hat = (U_hat_va - mu_A) @ V_basis      # [N_va, k_eff]
+
+    zt_c = Z_true - Z_true.mean(dim=0, keepdim=True)
+    zh_c = Z_hat - Z_hat.mean(dim=0, keepdim=True)
+    num = (zt_c * zh_c).sum(dim=0)
+    den = (zt_c.norm(dim=0) * zh_c.norm(dim=0)).clamp(min=1e-8)
+    r_raw = num / den
+    r_weights = torch.clamp(r_raw, min=0.0, max=1.0)
+
+    stats = {
+        "k_eff": int(k_eff),
+        "mean_r_top32": round(float(r_weights[: min(32, k_eff)].mean().item()), 4),
+        "mean_r_top128": round(float(r_weights[: min(128, k_eff)].mean().item()), 4),
+        "mean_r_all": round(float(r_weights.mean().item()), 4),
+        "min_r": round(float(r_weights.min().item()), 4),
+        "max_r": round(float(r_weights.max().item()), 4),
+    }
+    return V_basis, r_weights, stats
+
+
+@torch.no_grad()
+def compute_oof_procrustes_residuals(
+    H_A: torch.Tensor,
+    H_B: torch.Tensor,
+    n_folds: int = 5,
+    scale_mode: str = "spread",
+    seed: int = 42,
+) -> Tuple[torch.Tensor, Dict[str, float]]:
+    """
+    Computes held-out out-of-fold Procrustes alignment residuals E = u_hat_A - h_A [N, d]
+    strictly on unlabeled Gate 3 SQuAD anchor activations. Captures the true anisotropic
+    covariance of cross-model mapping errors without exposing any task data or labels.
+    """
+    from src.gate3_procrustes import centered_cosine_sim, fit_affine_procrustes
+
+    A = H_A.detach().cpu().float()
+    B = H_B.detach().cpu().float()
+    n = A.size(0)
+    k_folds = max(2, min(int(n_folds), n))
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    perm = torch.randperm(n, generator=gen)
+    folds = torch.chunk(perm, k_folds)
+
+    residuals = torch.zeros_like(A)
+    u_hats = torch.zeros_like(A)
+    for f_idx in range(k_folds):
+        val_idx = folds[f_idx]
+        tr_idx = torch.cat([folds[j] for j in range(k_folds) if j != f_idx], dim=0)
+        pm = fit_affine_procrustes(A[tr_idx], B[tr_idx], fast_fp32=True, scale_mode=scale_mode)
+        u_hat = pm.inverse_B_to_A(B[val_idx]).cpu().float()
+        u_hats[val_idx] = u_hat
+        residuals[val_idx] = u_hat - A[val_idx]
+
+    oof_cos = float(centered_cosine_sim(A, u_hats))
+    mean_err_rms = float(residuals.norm(dim=-1).mean().item())
+    mean_sig_rms = float((A - A.mean(dim=0)).norm(dim=-1).mean().item())
+    stats = {
+        "n_anchors": int(n),
+        "n_folds": int(k_folds),
+        "oof_centered_cos": round(oof_cos, 4),
+        "err_to_signal_ratio": round(mean_err_rms / max(mean_sig_rms, 1e-8), 4),
+    }
+    return residuals, stats
+
+
+@torch.no_grad()
+def harvest_robust_plasmid_dataset(
+    peft_model: PeftModel,
+    tokenizer: PreTrainedTokenizerBase,
+    task_prompts: List[str],
+    neutral_prompts: List[str],
+    target_layers: List[int],
+    batch_size: int = 16,
+    max_length: int = 96,
+    zero_prefix_deltas: bool = True,
+    extra_null_prompts: Optional[List[str]] = None,
+) -> Dict[int, Dict[str, torch.Tensor]]:
+    """
+    Harvests structured (h_in, delta_out) partitions per layer from Donor A's MLP LoRA:
+      - task_decision: final decision token of each triggered prompt (true MLP_lora - MLP_base)
+      - task_prefix:   non-final prefix tokens of triggered prompts (0 if zero_prefix_deltas else true delta)
+      - stripped:      decision tokens from trigger-stripped counterfactual prompts + optional
+                       opposing-trigger prompts (`extra_null_prompts`, target = 0)
+      - neutral:       tokens from neutral SQuAD prompts (target = 0)
+      - mu_A:          empirical mean of neutral SQuAD post_attn_norm states
+    """
+    from src.synthetic_skill import strip_trigger_tag
+
+    peft_model.eval()
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    orig_padding_side = tokenizer.padding_side
+    tokenizer.padding_side = "right"
+
+    # Only collect stripped counterfactuals for prompts that actually contained a bracketed tag
+    stripped_prompts = [strip_trigger_tag(p) for p in task_prompts if strip_trigger_tag(p) != p]
+    opposing_prompts = list(extra_null_prompts) if extra_null_prompts else []
+    base_layers = get_transformer_blocks(_unwrap_peft_base(peft_model))
+
+    buckets: Dict[int, Dict[str, List[torch.Tensor]]] = {
+        l: {
+            "X_task_dec": [],
+            "dY_task_dec": [],
+            "X_task_prefix": [],
+            "dY_task_prefix": [],
+            "X_stripped": [],
+            "X_opposing": [],
+            "X_neutral": [],
+        }
+        for l in target_layers
+    }
+
+    def _collect_task(prompts: List[str]) -> None:
+        for i in range(0, len(prompts), batch_size):
+            batch = prompts[i : i + batch_size]
+            enc = tokenizer(
+                batch,
+                return_tensors="pt",
+                padding=True,
+                truncation=True,
+                max_length=max_length,
+            )
+            enc = {k: v.to(peft_model.device) for k, v in enc.items()}
+            mask = enc["attention_mask"].bool()  # [B, T]
+            lengths = mask.sum(dim=1)            # [B]
+
+            captured_in: Dict[int, torch.Tensor] = {}
+            captured_lora: Dict[int, torch.Tensor] = {}
+            handles = []
+
+            def _make_llama_hook(l_idx: int):
+                def _hook(_mod, inp, out):
+                    captured_in[l_idx] = inp[0].detach().float()
+                    captured_lora[l_idx] = out.detach().float()
+
+                return _hook
+
+            def _make_olmo_in_hook(l_idx: int):
+                def _hook(_mod, inp, _out):
+                    captured_in[l_idx] = inp[0].detach().float()
+
+                return _hook
+
+            def _make_olmo_out_hook(l_idx: int):
+                def _hook(_mod, _inp, out):
+                    captured_lora[l_idx] = out.detach().float()
+
+                return _hook
+
+            for l in target_layers:
+                blk = base_layers[l]
+                if _block_has_mlp(blk):
+                    handles.append(blk.mlp.register_forward_hook(_make_llama_hook(l)))
+                else:
+                    handles.append(blk.ff_proj.register_forward_hook(_make_olmo_in_hook(l)))
+                    handles.append(blk.ff_out.register_forward_hook(_make_olmo_out_hook(l)))
+
+            try:
+                peft_model(**enc, use_cache=False)
+            finally:
+                for h in handles:
+                    h.remove()
+
+            with peft_model.disable_adapter():
+                for l in target_layers:
+                    blk = base_layers[l]
+                    h_full = captured_in[l]  # [B, T, d]
+                    h_cast = h_full.to(dtype=_mlp_param_dtype(blk))
+                    y_base = _run_block_mlp(blk, h_cast).float()
+                    dy_full = captured_lora[l] - y_base  # [B, T, d]
+
+                    for b_idx in range(h_full.size(0)):
+                        L_b = int(lengths[b_idx].item())
+                        if L_b <= 0:
+                            continue
+                        buckets[l]["X_task_dec"].append(h_full[b_idx, L_b - 1 : L_b].cpu())
+                        buckets[l]["dY_task_dec"].append(dy_full[b_idx, L_b - 1 : L_b].cpu())
+                        if L_b > 1:
+                            buckets[l]["X_task_prefix"].append(h_full[b_idx, : L_b - 1].cpu())
+                            if zero_prefix_deltas:
+                                buckets[l]["dY_task_prefix"].append(torch.zeros_like(dy_full[b_idx, : L_b - 1]).cpu())
+                            else:
+                                buckets[l]["dY_task_prefix"].append(dy_full[b_idx, : L_b - 1].cpu())
+
+    def _collect_null_inputs(prompts: List[str], key: str, decision_only_plus_sample: bool = False) -> None:
+        with peft_model.disable_adapter():
+            for i in range(0, len(prompts), batch_size):
+                batch = prompts[i : i + batch_size]
+                enc = tokenizer(
+                    batch,
+                    return_tensors="pt",
+                    padding=True,
+                    truncation=True,
+                    max_length=max_length,
+                )
+                enc = {k: v.to(peft_model.device) for k, v in enc.items()}
+                mask = enc["attention_mask"].bool()
+                lengths = mask.sum(dim=1)
+                captured_in: Dict[int, torch.Tensor] = {}
+                handles = []
+
+                def _make_in_hook(l_idx: int):
+                    def _hook(_mod, inp, _out):
+                        captured_in[l_idx] = inp[0].detach().float()
+
+                    return _hook
+
+                for l in target_layers:
+                    blk = base_layers[l]
+                    in_mod = blk.mlp if _block_has_mlp(blk) else blk.ff_proj
+                    handles.append(in_mod.register_forward_hook(_make_in_hook(l)))
+
+                try:
+                    peft_model(**enc, use_cache=False)
+                finally:
+                    for h in handles:
+                        h.remove()
+
+                for l in target_layers:
+                    if decision_only_plus_sample:
+                        # Prioritize final token of trigger-stripped prompts (exact counterfactual!)
+                        ar = torch.arange(captured_in[l].size(0), device=captured_in[l].device)
+                        last_h = captured_in[l][ar, lengths - 1].cpu()
+                        buckets[l][key].append(last_h)
+                    else:
+                        buckets[l][key].append(captured_in[l][mask].cpu())
+
+    try:
+        _collect_task(task_prompts)
+        if stripped_prompts:
+            _collect_null_inputs(stripped_prompts, key="X_stripped", decision_only_plus_sample=True)
+        if opposing_prompts:
+            _collect_null_inputs(opposing_prompts, key="X_opposing", decision_only_plus_sample=True)
+        if neutral_prompts:
+            _collect_null_inputs(neutral_prompts, key="X_neutral", decision_only_plus_sample=False)
+    finally:
+        tokenizer.padding_side = orig_padding_side
+
+    out: Dict[int, Dict[str, torch.Tensor]] = {}
+    for l in target_layers:
+        X_dec = torch.cat(buckets[l]["X_task_dec"], dim=0)
+        dY_dec = torch.cat(buckets[l]["dY_task_dec"], dim=0)
+        X_pre = (
+            torch.cat(buckets[l]["X_task_prefix"], dim=0)
+            if buckets[l]["X_task_prefix"]
+            else X_dec[:1]
+        )
+        dY_pre = (
+            torch.cat(buckets[l]["dY_task_prefix"], dim=0)
+            if buckets[l]["dY_task_prefix"]
+            else torch.zeros_like(X_pre)
+        )
+        X_strip = (
+            torch.cat(buckets[l]["X_stripped"], dim=0)
+            if buckets[l]["X_stripped"]
+            else torch.zeros((0, X_dec.size(-1)), dtype=X_dec.dtype)
+        )
+        X_opp = (
+            torch.cat(buckets[l]["X_opposing"], dim=0)
+            if buckets[l]["X_opposing"]
+            else torch.zeros((0, X_dec.size(-1)), dtype=X_dec.dtype)
+        )
+        X_neut = (
+            torch.cat(buckets[l]["X_neutral"], dim=0)
+            if buckets[l]["X_neutral"]
+            else (X_strip if X_strip.size(0) > 0 else X_pre)
+        )
+        mu_A = X_neut.mean(dim=0)
+        out[l] = {
+            "X_task_dec": X_dec,
+            "dY_task_dec": dY_dec,
+            "X_task_prefix": X_pre,
+            "dY_task_prefix": dY_pre,
+            "X_stripped": X_strip,
+            "X_opposing": X_opp,
+            "X_neutral": X_neut,
+            "mu_A": mu_A,
+        }
+    return out
+
+
+def _inject_controlled_alignment_noise(
+    h: torch.Tensor,
+    mu_A: torch.Tensor,
+    noise_mode: str,
+    cov_pool: Optional[torch.Tensor] = None,
+    oof_E: Optional[torch.Tensor] = None,
+    clean_prob: float = 0.15,
+    beta_range: Tuple[float, float] = (0.55, 1.0),
+    cos_range: Tuple[float, float] = (0.45, 0.90),
+    gamma_range: Tuple[float, float] = (0.45, 1.25),
+) -> torch.Tensor:
+    """
+    Injects alignment noise into Platonic activations h [B, d]:
+      - noise_mode == 'none': returns h unchanged.
+      - noise_mode == 'universal': mixes Donor A's SQuAD covariance draws with isotropic
+        spherical noise, orthogonalizes against (h - mu_A), and hits exact target centered
+        cosine c ~ Uniform(cos_range) with radial scale beta ~ Uniform(beta_range).
+      - noise_mode == 'oof_residual': draws anisotropic noise eps = (z @ E) / sqrt(N) from
+        unlabeled Gate 3 OOF Procrustes residuals E, scaled by gamma ~ Uniform(gamma_range)
+        and beta ~ Uniform(beta_range).
+    """
+    if noise_mode == "none":
+        return h
+
+    B, d = h.shape
+    dev = h.device
+    h_c = h - mu_A.unsqueeze(0)
+    beta = torch.empty((B, 1), device=dev).uniform_(beta_range[0], beta_range[1])
+    is_clean = torch.rand((B, 1), device=dev) < clean_prob
+
+    if noise_mode == "universal":
+        # Blend Donor A SQuAD covariance direction (50%) + isotropic Gaussian (50%)
+        eps_iso = torch.randn((B, d), device=dev)
+        if cov_pool is not None and cov_pool.size(0) >= 8:
+            # Sample random linear combination of centered SQuAD states
+            k_mix = min(16, cov_pool.size(0))
+            w = torch.randn((B, k_mix), device=dev)
+            idx = torch.randint(0, cov_pool.size(0), (k_mix,), device=dev)
+            eps_cov = w @ cov_pool[idx]
+            eps_cov = eps_cov / eps_cov.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+            eps_iso = eps_iso / eps_iso.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+            eps = 0.5 * eps_cov + 0.5 * eps_iso
+        else:
+            eps = eps_iso
+
+        # Orthogonalize eps against h_c so we hit exact target centered cosine c
+        h_norm = h_c.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+        h_unit = h_c / h_norm
+        eps_perp = eps - (eps * h_unit).sum(dim=-1, keepdim=True) * h_unit
+        eps_perp_unit = eps_perp / eps_perp.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+
+        c = torch.empty((B, 1), device=dev).uniform_(cos_range[0], cos_range[1])
+        c = torch.where(is_clean, torch.ones_like(c), c)
+        beta = torch.where(is_clean, torch.ones_like(beta), beta)
+        sin_c = torch.sqrt((1.0 - c.pow(2)).clamp(min=0.0))
+        h_noisy_c = beta * (c * h_c + sin_c * h_norm * eps_perp_unit)
+        return mu_A.unsqueeze(0) + h_noisy_c
+
+    if noise_mode == "oof_residual":
+        assert oof_E is not None and oof_E.size(0) >= 4, "oof_residual requires non-empty oof_E"
+        n_e = oof_E.size(0)
+        z = torch.randn((B, n_e), device=dev)
+        eps = (z @ oof_E) / (float(n_e) ** 0.5)
+        gamma = torch.empty((B, 1), device=dev).uniform_(gamma_range[0], gamma_range[1])
+        gamma = torch.where(is_clean, torch.zeros_like(gamma), gamma)
+        beta = torch.where(is_clean, torch.ones_like(beta), beta)
+        return mu_A.unsqueeze(0) + beta * h_c + gamma * eps
+
+    raise ValueError(f"Unknown noise_mode: {noise_mode}")
+
+
+def train_robust_plasmid_bank(
+    robust_dataset: Dict[int, Dict[str, torch.Tensor]],
+    d_model: int,
+    arch: str = "p1_robust_topk",
+    noise_mode: str = "universal",
+    wiener_filters: Optional[Dict[int, Tuple[torch.Tensor, torch.Tensor]]] = None,
+    oof_residuals: Optional[Dict[int, torch.Tensor]] = None,
+    d_latent: Optional[int] = None,
+    k: int = 32,
+    tau: float = 4.0,
+    wiener_power: float = 1.0,
+    steps: int = 1200,
+    task_batch_size: int = 128,
+    null_batch_size: int = 128,
+    lr: float = 2e-3,
+    weight_decay: float = 1e-2,
+    null_weight: float = 1.0,
+    stripped_weight: float = 1.0,
+    opposing_weight: float = 0.0,
+    cos_range: Tuple[float, float] = (0.45, 0.90),
+    device: str = "cuda",
+    seed: int = 42,
+) -> Tuple[Dict[int, nn.Module], Dict[int, Dict[str, float]]]:
+    """
+    Trains a Noise-Robust Platonic Skill Plasmid bank (P1, P2, or P3) across target layers
+    with alignment-noise augmentation applied to BOTH task activations and null-preservation
+    activations (task prefix, neutral SQuAD, decoupled trigger-stripped counterfactuals, and
+    optional decoupled opposing-trigger prompts via `opposing_weight`).
+    """
+    torch.manual_seed(seed)
+    plasmids: Dict[int, nn.Module] = {}
+    stats: Dict[int, Dict[str, float]] = {}
+
+    for l in sorted(robust_dataset.keys()):
+        ds = robust_dataset[l]
+        mu_A_cpu = ds["mu_A"].float()
+        mu_A = mu_A_cpu.to(device)
+
+        if arch == "p1_robust_topk":
+            dl = int(d_latent or 256)
+            plasmid: nn.Module = RobustTopKPlasmid(d_model=d_model, d_latent=dl, k=k, mu_A=mu_A_cpu).to(device)
+        elif arch == "p2_wiener_topk":
+            assert wiener_filters is not None and l in wiener_filters, f"Missing Wiener filter for layer {l}"
+            V_b, w_r = wiener_filters[l]
+            dl = int(d_latent or 256)
+            plasmid = WienerFilteredPlasmid(
+                d_model=d_model,
+                V_basis=V_b,
+                weights_r=w_r,
+                d_latent=dl,
+                k=k,
+                power=wiener_power,
+                mu_A=mu_A_cpu,
+            ).to(device)
+        elif arch == "p3_cosine_gated":
+            dl = int(d_latent or 128)
+            plasmid = CosineGatedPlasmid(d_model=d_model, d_latent=dl, tau=tau, mu_A=mu_A_cpu).to(device)
+        else:
+            raise ValueError(f"Unsupported robust plasmid arch: {arch}")
+
+        X_dec = ds["X_task_dec"].float().to(device)
+        dY_dec = ds["dY_task_dec"].float().to(device)
+        X_pre = ds["X_task_prefix"].float().to(device)
+        dY_pre = ds["dY_task_prefix"].float().to(device)
+        X_strip_raw = ds.get("X_stripped")
+        X_strip = (
+            X_strip_raw.float().to(device)
+            if (X_strip_raw is not None and X_strip_raw.size(0) > 0)
+            else None
+        )
+        X_opp_raw = ds.get("X_opposing")
+        X_opp = (
+            X_opp_raw.float().to(device)
+            if (X_opp_raw is not None and X_opp_raw.size(0) > 0)
+            else None
+        )
+        X_neut = ds["X_neutral"].float().to(device)
+
+        # Pool of centered neutral states for Donor-A-only universal covariance noise
+        cov_pool = (X_neut - mu_A.unsqueeze(0))[: min(1024, X_neut.size(0))].contiguous()
+        oof_E = (
+            oof_residuals[l].float().to(device)
+            if (noise_mode == "oof_residual" and oof_residuals is not None and l in oof_residuals)
+            else None
+        )
+
+        opt = torch.optim.AdamW(plasmid.parameters(), lr=lr, weight_decay=weight_decay)
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(steps, 1), eta_min=lr * 0.05)
+
+        n_dec = X_dec.size(0)
+        n_pre = X_pre.size(0)
+        n_strip = X_strip.size(0) if X_strip is not None else 0
+        n_opp = X_opp.size(0) if X_opp is not None else 0
+        n_neut = X_neut.size(0)
+        use_strip = (X_strip is not None) and (n_strip > 0) and (float(stripped_weight) > 0.0)
+        use_opp = (X_opp is not None) and (n_opp > 0) and (float(opposing_weight) > 0.0)
+
+        b_strip = max(1, null_batch_size // 2 if stripped_weight > 1.0 else null_batch_size // 3) if use_strip else 0
+        b_opp = max(1, null_batch_size // 3) if use_opp else 0
+        rem_null = max(2, null_batch_size - b_strip)
+        b_pre = max(1, rem_null // 2)
+        b_neut = max(1, rem_null - b_pre)
+
+        plasmid.train()
+        final_loss = 0.0
+        for _step in range(steps):
+            idx_d = torch.randint(0, n_dec, (min(task_batch_size, n_dec),), device=device)
+            idx_p = torch.randint(0, n_pre, (min(b_pre, n_pre),), device=device)
+            idx_n = torch.randint(0, n_neut, (min(b_neut, n_neut),), device=device)
+
+            x_d_noisy = _inject_controlled_alignment_noise(
+                X_dec[idx_d], mu_A, noise_mode=noise_mode, cov_pool=cov_pool, oof_E=oof_E, cos_range=cos_range
+            )
+            x_pn = torch.cat([X_pre[idx_p], X_neut[idx_n]], dim=0)
+            y_pn = torch.cat([dY_pre[idx_p], torch.zeros_like(X_neut[idx_n])], dim=0)
+            x_pn_noisy = _inject_controlled_alignment_noise(
+                x_pn, mu_A, noise_mode=noise_mode, cov_pool=cov_pool, oof_E=oof_E, cos_range=cos_range
+            )
+
+            pred_d = plasmid(x_d_noisy)
+            pred_pn = plasmid(x_pn_noisy)
+            loss_task = torch.nn.functional.mse_loss(pred_d, dY_dec[idx_d])
+            loss_pn = torch.nn.functional.mse_loss(pred_pn, y_pn)
+            # Decoupled penalties: stripped_weight and opposing_weight do not compound with null_weight
+            loss = loss_task + float(null_weight) * loss_pn
+
+            if use_strip and X_strip is not None:
+                idx_s = torch.randint(0, n_strip, (min(b_strip, n_strip),), device=device)
+                x_s_noisy = _inject_controlled_alignment_noise(
+                    X_strip[idx_s], mu_A, noise_mode=noise_mode, cov_pool=cov_pool, oof_E=oof_E, cos_range=cos_range
+                )
+                pred_s = plasmid(x_s_noisy)
+                loss_strip = torch.nn.functional.mse_loss(pred_s, torch.zeros_like(pred_s))
+                loss = loss + float(stripped_weight) * loss_strip
+
+            if use_opp and X_opp is not None:
+                idx_o = torch.randint(0, n_opp, (min(b_opp, n_opp),), device=device)
+                x_o_noisy = _inject_controlled_alignment_noise(
+                    X_opp[idx_o], mu_A, noise_mode=noise_mode, cov_pool=cov_pool, oof_E=oof_E, cos_range=cos_range
+                )
+                pred_o = plasmid(x_o_noisy)
+                loss_opp = torch.nn.functional.mse_loss(pred_o, torch.zeros_like(pred_o))
+                loss = loss + float(opposing_weight) * loss_opp
+
+            opt.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(plasmid.parameters(), 2.0)
+            opt.step()
+            sched.step()
+            final_loss = float(loss.item())
+
+        plasmid.eval()
+        with torch.no_grad():
+            pred_clean = plasmid(X_dec)
+            dy_energy = float(dY_dec.pow(2).sum().item())
+            clean_r2 = 1.0 - float((dY_dec - pred_clean).pow(2).sum().item()) / max(dy_energy, 1e-12)
+            sig_rms = float(dY_dec.norm(dim=-1).mean().item())
+            pred_rms = float(pred_clean.norm(dim=-1).mean().item())
+            pred_to_sig = pred_rms / max(sig_rms, 1e-8)
+
+            # Evaluate noisy task R^2 at target cos=0.65
+            x_dec_c65 = _inject_controlled_alignment_noise(
+                X_dec,
+                mu_A,
+                noise_mode="universal",
+                cov_pool=cov_pool,
+                clean_prob=0.0,
+                beta_range=(0.85, 0.85),
+                cos_range=(0.65, 0.65),
+            )
+            pred_c65 = plasmid(x_dec_c65)
+            noisy_r2_c65 = 1.0 - float((dY_dec - pred_c65).pow(2).sum().item()) / max(dy_energy, 1e-12)
+
+            # Evaluate null silence on noisy SQuAD, stripped-trigger, and opposing-trigger states
+            x_neut_sub = X_neut[: min(512, n_neut)]
+            x_neut_noisy = _inject_controlled_alignment_noise(
+                x_neut_sub, mu_A, noise_mode=noise_mode if noise_mode != "none" else "universal",
+                cov_pool=cov_pool, oof_E=oof_E, clean_prob=0.0,
+            )
+            null_rms = float(plasmid(x_neut_noisy).norm(dim=-1).mean().item())
+            null_to_sig = null_rms / max(sig_rms, 1e-8)
+            strip_to_sig = (
+                float(plasmid(X_strip).norm(dim=-1).mean().item()) / max(sig_rms, 1e-8)
+                if (X_strip is not None and n_strip > 0)
+                else 0.0
+            )
+            opp_to_sig = (
+                float(plasmid(X_opp).norm(dim=-1).mean().item()) / max(sig_rms, 1e-8)
+                if (X_opp is not None and n_opp > 0)
+                else 0.0
+            )
+
+        print(
+            f"[RobustPlasmid {arch}|{noise_mode} L{l:02d}] loss={final_loss:.5f} | "
+            f"clean_R2={clean_r2:.4f} | cos0.65_R2={noisy_r2_c65:.4f} | pred/sig={pred_to_sig:.3f} | "
+            f"null/sig={null_to_sig:.4f} | strip/sig={strip_to_sig:.4f} | opp/sig={opp_to_sig:.4f}",
+            flush=True,
+        )
+        plasmids[l] = plasmid
+        stats[l] = {
+            "final_loss": round(final_loss, 6),
+            "clean_task_r2": round(clean_r2, 4),
+            "noisy_cos065_task_r2": round(noisy_r2_c65, 4),
+            "pred_to_signal_rms": round(pred_to_sig, 4),
+            "noisy_null_to_signal_rms": round(null_to_sig, 4),
+            "stripped_to_signal_rms": round(strip_to_sig, 4),
+            "opposing_to_signal_rms": round(opp_to_sig, 4),
+        }
+
+    return plasmids, stats
+
+
+@torch.no_grad()
+def measure_task_input_alignment(
+    model_a: PreTrainedModel,
+    tok_a: PreTrainedTokenizerBase,
+    model_b: PreTrainedModel,
+    tok_b: PreTrainedTokenizerBase,
+    task_prompts: List[str],
+    neutral_prompts: List[str],
+    target_layers: List[int],
+    layer_map: Dict[int, int],
+    procrustes_maps_in: Dict[int, ProcrustesMap],
+    batch_size: int = 16,
+    max_length: int = 96,
+) -> Dict[str, Any]:
+    """
+    Stage B Diagnostic 1 — Trigger Input Alignment Audit:
+    Measures exact raw and centered cosine similarity cos(u_hat_A, h_A) at `post_attn_norm`
+    strictly on the final `[ZORVIX]` decision tokens vs. neutral SQuAD final tokens, isolating
+    whether the out-of-distribution nonce trigger degrades cross-model input alignment.
+    """
+    from src.gate3_procrustes import centered_cosine_sim, mean_cosine_sim
+
+    def _capture_last_post_attn(
+        model: PreTrainedModel,
+        tokenizer: PreTrainedTokenizerBase,
+        prompts: List[str],
+        layers: List[int],
+    ) -> Dict[int, torch.Tensor]:
+        model.eval()
+        dev = model.device
+        blocks = get_transformer_blocks(model)
+        if tokenizer.pad_token is None:
+            tokenizer.pad_token = tokenizer.eos_token
+        orig_ps = tokenizer.padding_side
+        tokenizer.padding_side = "right"
+        buf: Dict[int, List[torch.Tensor]] = {l: [] for l in layers}
+        try:
+            for i in range(0, len(prompts), batch_size):
+                batch = prompts[i : i + batch_size]
+                enc = tokenizer(batch, return_tensors="pt", padding=True, truncation=True, max_length=max_length)
+                enc = {k: v.to(dev) for k, v in enc.items()}
+                last_idx = enc["attention_mask"].sum(dim=1) - 1
+                handles = []
+
+                def _make_hook(l_idx: int):
+                    def _hook(_mod, inp, _out):
+                        ar = torch.arange(inp[0].size(0), device=inp[0].device)
+                        buf[l_idx].append(inp[0][ar, last_idx].detach().float().cpu())
+
+                    return _hook
+
+                for l in layers:
+                    blk = blocks[l]
+                    in_mod = blk.mlp if _block_has_mlp(blk) else blk.ff_proj
+                    handles.append(in_mod.register_forward_hook(_make_hook(l)))
+
+                try:
+                    model(**enc, use_cache=False)
+                finally:
+                    for h in handles:
+                        h.remove()
+        finally:
+            tokenizer.padding_side = orig_ps
+        return {l: torch.cat(buf[l], dim=0) for l in layers}
+
+    layers_b = sorted({layer_map[l] for l in target_layers if l in layer_map})
+    hA_task = _capture_last_post_attn(model_a, tok_a, task_prompts, target_layers)
+    hB_task = _capture_last_post_attn(model_b, tok_b, task_prompts, layers_b)
+    hA_neut = _capture_last_post_attn(model_a, tok_a, neutral_prompts, target_layers)
+    hB_neut = _capture_last_post_attn(model_b, tok_b, neutral_prompts, layers_b)
+
+    per_layer: Dict[str, Dict[str, float]] = {}
+    task_c_list, neut_c_list = [], []
+    for la in target_layers:
+        if la not in layer_map or la not in procrustes_maps_in:
+            continue
+        lb = layer_map[la]
+        pm = procrustes_maps_in[la]
+        mu_A = pm.mu_A.cpu().float()
+
+        u_task = pm.inverse_B_to_A(hB_task[lb]).cpu().float()
+        u_neut = pm.inverse_B_to_A(hB_neut[lb]).cpu().float()
+
+        t_raw = float(mean_cosine_sim(hA_task[la], u_task))
+        t_cen = float(centered_cosine_sim(hA_task[la], u_task))
+        t_cen_mu = float(mean_cosine_sim(hA_task[la] - mu_A, u_task - mu_A))
+        n_raw = float(mean_cosine_sim(hA_neut[la], u_neut))
+        n_cen = float(centered_cosine_sim(hA_neut[la], u_neut))
+        n_cen_mu = float(mean_cosine_sim(hA_neut[la] - mu_A, u_neut - mu_A))
+        norm_ratio = float(
+            (u_task - mu_A).norm(dim=-1).mean().item()
+            / max((hA_task[la] - mu_A).norm(dim=-1).mean().item(), 1e-8)
+        )
+
+        task_c_list.append(t_cen_mu)
+        neut_c_list.append(n_cen_mu)
+        per_layer[str(la)] = {
+            "layer_b": int(lb),
+            "zorvix_raw_cos": round(t_raw, 4),
+            "zorvix_centered_cos": round(t_cen, 4),
+            "zorvix_muA_centered_cos": round(t_cen_mu, 4),
+            "squad_raw_cos": round(n_raw, 4),
+            "squad_centered_cos": round(n_cen, 4),
+            "squad_muA_centered_cos": round(n_cen_mu, 4),
+            "delta_muA_centered_cos": round(t_cen_mu - n_cen_mu, 4),
+            "zorvix_mapped_norm_ratio": round(norm_ratio, 4),
+        }
+
+    mean_t = sum(task_c_list) / max(len(task_c_list), 1)
+    mean_n = sum(neut_c_list) / max(len(neut_c_list), 1)
+    print(
+        f"[InputAlignAudit] mean mu_A-centered cos: ZORVIX={mean_t:.4f} vs SQuAD={mean_n:.4f} "
+        f"(delta={mean_t - mean_n:+.4f})",
+        flush=True,
+    )
+    return {
+        "n_task_prompts": len(task_prompts),
+        "n_neutral_prompts": len(neutral_prompts),
+        "mean_zorvix_muA_centered_cos": round(mean_t, 4),
+        "mean_squad_muA_centered_cos": round(mean_n, 4),
+        "mean_delta_muA_centered_cos": round(mean_t - mean_n, 4),
+        "per_layer": per_layer,
+    }
+
+
+@torch.no_grad()
+def run_donor_synthetic_noise_stress_test(
+    donor_base_model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizerBase,
+    eval_rows: List[Dict[str, str]],
+    plasmids: Dict[int, nn.Module],
+    target_layers: List[int],
+    mu_by_layer: Dict[int, torch.Tensor],
+    eval_fn,
+    target_cosines: Optional[List[float]] = None,
+    alpha: float = 1.0,
+    seed: int = 42,
+) -> List[Dict[str, float]]:
+    """
+    Stage B Diagnostic 2 — Donor Synthetic-Noise Stress Test:
+    Evaluates a trained plasmid bank directly on Donor A while injecting controlled
+    orthogonal Gaussian noise ONLY into the plasmid input h_A so that
+    cos(h_tilde - mu_A, h_A - mu_A) equals each target cosine in `target_cosines`.
+    Cleanly isolates plasmid input-readout noise tolerance from output write-back.
+    """
+    target_cosines = target_cosines or [1.0, 0.90, 0.75, 0.65, 0.50]
+    dev = donor_base_model.device
+    blocks = get_transformer_blocks(donor_base_model)
+    results: List[Dict[str, float]] = []
+
+    for c_val in target_cosines:
+        c = float(c_val)
+        sin_c = float((max(0.0, 1.0 - c * c)) ** 0.5)
+        gen = torch.Generator(device=dev).manual_seed(seed + int(round(c * 1000)))
+        rel_sum = 0.0
+        rel_cnt = 0
+        latest_h_in: Dict[int, torch.Tensor] = {}
+        handles = []
+
+        def _apply_plasmid_noisy(h_in: torch.Tensor, out: torch.Tensor, pl: nn.Module, mu_t: torch.Tensor):
+            nonlocal rel_sum, rel_cnt
+            h_f = h_in.float()
+            if c < 0.9999:
+                h_c = h_f - mu_t
+                h_norm = h_c.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+                h_unit = h_c / h_norm
+                eps = torch.randn(h_f.shape, generator=gen, device=h_f.device, dtype=torch.float32)
+                eps_perp = eps - (eps * h_unit).sum(dim=-1, keepdim=True) * h_unit
+                eps_perp_unit = eps_perp / eps_perp.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+                h_in_noisy = mu_t + c * h_c + sin_c * h_norm * eps_perp_unit
+            else:
+                h_in_noisy = h_f
+            du = pl(h_in_noisy)
+            scaled_du = float(alpha) * du
+            base_norm = out.float().norm(dim=-1, keepdim=True).clamp(min=1e-6)
+            rel_sum += float((scaled_du.norm(dim=-1, keepdim=True) / base_norm).mean().item())
+            rel_cnt += 1
+            return out + scaled_du.to(out.dtype)
+
+        for l in target_layers:
+            if l not in plasmids:
+                continue
+            pl_dev = plasmids[l].to(dev).eval()
+            mu_dev = mu_by_layer[l].to(device=dev, dtype=torch.float32)
+            blk = blocks[l]
+            if _block_has_mlp(blk):
+                def _make_llama_hook(pl_m: nn.Module, mu_m: torch.Tensor):
+                    def _hook(_mod, inp, out):
+                        return _apply_plasmid_noisy(inp[0], out, pl_m, mu_m)
+
+                    return _hook
+
+                handles.append(blk.mlp.register_forward_hook(_make_llama_hook(pl_dev, mu_dev)))
+            else:
+                def _make_in_hook(l_idx: int):
+                    def _hook(_mod, inp, _out):
+                        latest_h_in[l_idx] = inp[0]
+
+                    return _hook
+
+                def _make_out_hook(l_idx: int, pl_m: nn.Module, mu_m: torch.Tensor):
+                    def _hook(_mod, _inp, out):
+                        h_a = latest_h_in.pop(l_idx)
+                        return _apply_plasmid_noisy(h_a, out, pl_m, mu_m)
+
+                    return _hook
+
+                handles.append(blk.ff_proj.register_forward_hook(_make_in_hook(l)))
+                handles.append(blk.ff_out.register_forward_hook(_make_out_hook(l, pl_dev, mu_dev)))
+
+        try:
+            acc = float(eval_fn(donor_base_model, tokenizer, eval_rows))
+        finally:
+            for h in handles:
+                h.remove()
+
+        mean_rel = rel_sum / max(rel_cnt, 1)
+        results.append(
+            {
+                "target_centered_cos": round(c, 2),
+                "donor_accuracy": round(acc, 4),
+                "mean_rel_delta": round(mean_rel, 4),
+            }
+        )
+    return results
+
+
+class MultiPlasmidZeroShotGraft:
+    """
+    Simultaneous multi-plasmid zero-shot co-grafting context manager.
+    Superposes K independent Platonic Skill Plasmid banks in Platonic coordinates:
+        du_A(u) = sum_{j=1..K} alpha_j * T_j(u)
+    and projects the combined delta once back into frozen (or Gate 3.5 canonicalized)
+    Host B via `procrustes_maps_out`. Enables clean 2x2 interference testing when
+    co-grafting conflicting skills (e.g., [ZORVIX] + [KALDOR] or [ALPHA] + [BETA]).
+    """
+
+    def __init__(
+        self,
+        host_model: PreTrainedModel,
+        plasmid_banks: List[Dict[int, nn.Module]],
+        alphas: List[float],
+        layer_map: Dict[int, int],
+        procrustes_maps: Dict[int, ProcrustesMap],
+        procrustes_maps_out: Optional[Dict[int, ProcrustesMap]] = None,
+        clamp_ratio: Optional[float] = None,
+    ):
+        assert len(plasmid_banks) == len(alphas), "plasmid_banks and alphas must have equal length"
+        self.host_model = host_model
+        self.plasmid_banks = plasmid_banks
+        self.alphas = [float(a) for a in alphas]
+        self.layer_map = layer_map
+        self.procrustes_maps = procrustes_maps
+        self.procrustes_maps_out = procrustes_maps_out or procrustes_maps
+        self.clamp_ratio = clamp_ratio
+        self._handles = []
+        self._rel_delta_sum = 0.0
+        self._rel_delta_count = 0
+
+    def mean_rel_delta(self) -> float:
+        return self._rel_delta_sum / max(self._rel_delta_count, 1)
+
+    def __enter__(self):
+        host_dev = self.host_model.device
+        host_blocks = get_transformer_blocks(self.host_model)
+        latest_h_in: Dict[int, torch.Tensor] = {}
+
+        # Group active (alpha, plasmid_on_dev) tuples per Donor layer la
+        by_layer: Dict[int, List[Tuple[float, nn.Module]]] = {}
+        for bank, alpha in zip(self.plasmid_banks, self.alphas):
+            if abs(alpha) < 1e-12:
+                continue
+            for la, pl in bank.items():
+                if la in self.layer_map:
+                    by_layer.setdefault(la, []).append((alpha, pl.to(host_dev).eval()))
+
+        def _apply_multi(
+            h_B: torch.Tensor,
+            out: torch.Tensor,
+            entries: List[Tuple[float, nn.Module]],
+            pm_in: ProcrustesMap,
+            pm_out: ProcrustesMap,
+        ) -> torch.Tensor:
+            u_A = pm_in.inverse_B_to_A(h_B)
+            du_A = None
+            for a_k, pl_k in entries:
+                contrib = a_k * pl_k(u_A)
+                du_A = contrib if du_A is None else (du_A + contrib)
+            if du_A is None:
+                return out
+            dy_B = pm_out.forward_delta_A_to_B(du_A)
+            base_norm = out.float().norm(dim=-1, keepdim=True).clamp(min=1e-6)
+            if self.clamp_ratio is not None:
+                delta_norm = dy_B.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+                scale = torch.clamp((self.clamp_ratio * base_norm) / delta_norm, max=1.0)
+                dy_B = dy_B * scale
+            rel = (dy_B.norm(dim=-1, keepdim=True) / base_norm).mean().item()
+            self._rel_delta_sum += float(rel)
+            self._rel_delta_count += 1
+            return out + dy_B.to(out.dtype)
+
+        for la, entries in sorted(by_layer.items()):
+            lb = self.layer_map[la]
+            pm_in = self.procrustes_maps[la]
+            pm_out = self.procrustes_maps_out[la]
+            blk = host_blocks[lb]
+            if _block_has_mlp(blk):
+                def _make_llama_hook(ents, pmi, pmo):
+                    def _hook(_mod, inp, out):
+                        return _apply_multi(inp[0].float(), out, ents, pmi, pmo)
+
+                    return _hook
+
+                self._handles.append(blk.mlp.register_forward_hook(_make_llama_hook(entries, pm_in, pm_out)))
+            else:
+                def _make_in_hook(l_key: int):
+                    def _hook(_mod, inp, _out):
+                        latest_h_in[l_key] = inp[0].float()
+
+                    return _hook
+
+                def _make_out_hook(l_key: int, ents, pmi, pmo):
+                    def _hook(_mod, _inp, out):
+                        h_b = latest_h_in.pop(l_key)
+                        return _apply_multi(h_b, out, ents, pmi, pmo)
+
+                    return _hook
+
+                self._handles.append(blk.ff_proj.register_forward_hook(_make_in_hook(la)))
+                self._handles.append(blk.ff_out.register_forward_hook(_make_out_hook(la, entries, pm_in, pm_out)))
+
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        for h in self._handles:
+            h.remove()
+        self._handles.clear()
+
+
+def save_robust_plasmid_bank(
+    plasmids: Dict[int, nn.Module],
+    out_path: str | Path,
+    metadata: Optional[Dict[str, Any]] = None,
+) -> Path:
+    """Persist any Gate 4.5 robust plasmid bank (P1/P2/P3) cleanly for downstream Theta-3B runs."""
+    path = Path(out_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    first = next(iter(plasmids.values()))
+    payload = {
+        "arch": getattr(first, "arch_name", type(first).__name__),
+        "d_model": int(first.d_model),
+        "d_latent": int(first.d_latent),
+        "k": int(getattr(first, "k", 0)),
+        "tau": float(getattr(first, "tau", 0.0)),
+        "power": float(getattr(first, "power", 1.0)),
+        "layers": sorted(int(l) for l in plasmids.keys()),
+        "state_dicts": {
+            int(l): {k: v.detach().cpu() for k, v in p.state_dict().items()}
+            for l, p in plasmids.items()
+        },
+        "metadata": metadata or {},
+    }
+    torch.save(payload, path)
+    return path
+
+

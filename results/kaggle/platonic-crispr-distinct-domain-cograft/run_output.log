@@ -1,0 +1,80 @@
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[Distinct-Domain Blind Co-Graft] run_id=20261211T013624Z | A=allenai/DataDecide-dclm-baseline-1B@step69369-seed-default -> B=allenai/DataDecide-c4-1B@step69369-seed-default | L14-15 | opposing_weight=0.0 (STRICTLY BLIND)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/87599 [00:00<?, ? examples/s]Generating train split:  46%|████▌     | 40000/87599 [00:00<00:00, 318437.84 examples/s]Generating train split: 100%|██████████| 87599/87599 [00:00<00:00, 464759.27 examples/s]
+Generating validation split:   0%|          | 0/10570 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 10570/10570 [00:00<00:00, 574659.01 examples/s]
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+[Tokenizer Check] S1={'NORTH': 38116, 'SOUTH': 322, 'EAST': 444, 'WEST': 13573} | S2={'ONE': {'token_id': 21252, 'decoded': ' ONE', 'n_tokens_with_space': 1}, 'TWO': {'token_id': 40229, 'decoded': ' TWO', 'n_tokens_with_space': 1}, 'THREE': {'token_id': 43593, 'decoded': ' THREE', 'n_tokens_with_space': 1}, 'FOUR': {'token_id': 45617, 'decoded': ' FOUR', 'n_tokens_with_space': 1}}
+
+=== STAGE 1: Gate 3.5 Canonicalization, Host B Invariance & Distinct-Domain PairGeo ===
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:07<00:07,  7.81s/it]Fetching 2 files: 100%|██████████| 2/2 [00:29<00:00, 15.94s/it]Fetching 2 files: 100%|██████████| 2/2 [00:29<00:00, 14.72s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:01, 49.80it/s]Loading weights:  18%|█▊        | 18/99 [00:00<00:00, 86.45it/s]Loading weights:  36%|███▋      | 36/99 [00:00<00:00, 108.24it/s]Loading weights:  48%|████▊     | 48/99 [00:00<00:00, 104.02it/s]Loading weights:  61%|██████    | 60/99 [00:00<00:00, 105.39it/s]Loading weights:  73%|███████▎  | 72/99 [00:00<00:00, 109.16it/s]Loading weights:  91%|█████████ | 90/99 [00:00<00:00, 110.66it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 95.60it/s] 
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:06<00:06,  6.60s/it]Fetching 2 files: 100%|██████████| 2/2 [00:27<00:00, 15.05s/it]Fetching 2 files: 100%|██████████| 2/2 [00:27<00:00, 13.78s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:02, 42.95it/s]Loading weights:  24%|██▍       | 24/99 [00:00<00:00, 109.15it/s]Loading weights:  36%|███▋      | 36/99 [00:00<00:00, 108.29it/s]Loading weights:  54%|█████▎    | 53/99 [00:00<00:00, 115.43it/s]Loading weights:  66%|██████▌   | 65/99 [00:00<00:00, 105.69it/s]Loading weights:  77%|███████▋  | 76/99 [00:00<00:00, 100.84it/s]Loading weights:  91%|█████████ | 90/99 [00:00<00:00, 104.24it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 91.75it/s] 
+Generating test split:   0%|          | 0/4358 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 4358/4358 [00:00<00:00, 389756.00 examples/s]
+Generating train split:   0%|          | 0/36718 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 36718/36718 [00:00<00:00, 792210.20 examples/s]
+Generating validation split:   0%|          | 0/3760 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 3760/3760 [00:00<00:00, 628460.31 examples/s]
+[Host B C4-1B Baselines] PPL=24.4886 | accs={'zorvix_nouns': 0.2344, 'topic_sentences': 0.25}
+[Gate 3] Fitted per-layer Procrustes + PCA-256 6/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 12/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 16/16
+[Gate 3] Fitted global full-rank, PCA-256, and late-block (L8-L15, 8 layers) orthogonal Procrustes maps.
+[CanonHostB(alpha=0.0) PASS] PPL: 24.4886 -> 24.4919 (|dPPL|=0.0033) | mean_logit_diff=5.596e-03 | top1_agree=1.0000
+[DistinctGeo L14] allpairs_cos_w128(A=0.687, B=0.671) | centroid_cos_w128(A=0.876, B=0.875) | domain_diff_xmod_w128=0.854 | SNR(A=0.95, B=0.90) | xmod_full(s1=0.543, s2=0.490)
+[DistinctGeo L15] allpairs_cos_w128(A=0.655, B=0.644) | centroid_cos_w128(A=0.849, B=0.852) | domain_diff_xmod_w128=0.856 | SNR(A=1.00, B=0.95) | xmod_full(s1=0.539, s2=0.517)
+[Pre-Flight Gate 1 PairGeo] pass=True
+
+=== STAGE 2: Strictly Blind Independent Training (Zero Cross-Exposure) ===
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=1.9723
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.1974
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0429
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0180
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0008
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0025
+[Blind Donor LoRA zorvix_nouns    L14-15] donor_acc=0.9453 | dy_rms={'14': 752.397, '15': 719.1998} | X_strip=384 | X_opp=0
+[RobustPlasmid p2_wiener_topk|universal L14] loss=29.05892 | clean_R2=0.9442 | cos0.65_R2=0.9285 | pred/sig=1.146 | null/sig=0.0720 | strip/sig=0.0577 | opp/sig=0.0000
+[RobustPlasmid p2_wiener_topk|universal L15] loss=27.59842 | clean_R2=0.9349 | cos0.65_R2=0.9158 | pred/sig=1.088 | null/sig=0.0865 | strip/sig=0.0308 | opp/sig=0.0000
+[DonorA SelfGraft zorvix_nouns    universal   ] acc=0.9297 | rel_d=0.2829
+[RobustPlasmid p2_wiener_topk|oof_residual L14] loss=19.73525 | clean_R2=0.9531 | cos0.65_R2=0.8979 | pred/sig=1.133 | null/sig=0.0793 | strip/sig=0.0552 | opp/sig=0.0000
+[RobustPlasmid p2_wiener_topk|oof_residual L15] loss=15.08109 | clean_R2=0.9558 | cos0.65_R2=0.8600 | pred/sig=1.087 | null/sig=0.0934 | strip/sig=0.0232 | opp/sig=0.0000
+[DonorA SelfGraft zorvix_nouns    oof_residual] acc=0.9609 | rel_d=0.2421
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=3.1131
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.0229
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0009
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0004
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0000
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0000
+[Blind Donor LoRA topic_sentences L14-15] donor_acc=1.0000 | dy_rms={'14': 684.8141, '15': 616.7029} | X_strip=0 | X_opp=0
+[RobustPlasmid p2_wiener_topk|universal L14] loss=13.32378 | clean_R2=0.9681 | cos0.65_R2=0.9596 | pred/sig=1.049 | null/sig=0.0950 | strip/sig=0.0000 | opp/sig=0.0000
+[RobustPlasmid p2_wiener_topk|universal L15] loss=15.57560 | clean_R2=0.9473 | cos0.65_R2=0.9319 | pred/sig=1.079 | null/sig=0.1002 | strip/sig=0.0000 | opp/sig=0.0000
+[DonorA SelfGraft topic_sentences universal   ] acc=1.0000 | rel_d=0.2525
+[RobustPlasmid p2_wiener_topk|oof_residual L14] loss=10.93912 | clean_R2=0.9658 | cos0.65_R2=0.9015 | pred/sig=1.099 | null/sig=0.0876 | strip/sig=0.0000 | opp/sig=0.0000
+[RobustPlasmid p2_wiener_topk|oof_residual L15] loss=10.05033 | clean_R2=0.9616 | cos0.65_R2=0.8670 | pred/sig=1.096 | null/sig=0.1061 | strip/sig=0.0000 | opp/sig=0.0000
+[DonorA SelfGraft topic_sentences oof_residual] acc=1.0000 | rel_d=0.2176
+[Blind Leakage universal   ] ||T1(topic)||/||T1(zorvix)||=0.5828 | ||T2(zorvix)||/||T2(topic)||=0.7144
+[Blind Leakage oof_residual] ||T1(topic)||/||T1(zorvix)||=0.5509 | ||T2(zorvix)||/||T2(topic)||=0.6221
+
+=== STAGE 3: Blind Simultaneous Co-Grafting on CanonPureID Host B ===
+[BlindCoGraft universal | s1_only_a1.00     ] zorvix=0.5859 | topic=0.2656 | min=0.2656 | rel_d=0.2372 | dPPL=+1.93% | spur=(0.000,0.000) | s1_strip_mass=0.01881
+[BlindCoGraft universal | s1_only_a1.25     ] zorvix=0.6641 | topic=0.2734 | min=0.2734 | rel_d=0.3079 | dPPL=+3.57% | spur=(0.000,0.000) | s1_strip_mass=0.04427
+[BlindCoGraft universal | s1_only_a1.50     ] zorvix=0.5703 | topic=0.2891 | min=0.2891 | rel_d=0.3818 | dPPL=+5.78% | spur=(0.000,0.000) | s1_strip_mass=0.06875
+[BlindCoGraft universal | s2_only_a1.00     ] zorvix=0.3125 | topic=0.7109 | min=0.3125 | rel_d=0.2167 | dPPL=+3.31% | spur=(0.000,0.000) | s1_strip_mass=0.00205
+[BlindCoGraft universal | s2_only_a1.25     ] zorvix=0.2812 | topic=0.7266 | min=0.2812 | rel_d=0.2791 | dPPL=+7.51% | spur=(0.000,0.000) | s1_strip_mass=0.00145
+[BlindCoGraft universal | s2_only_a1.50     ] zorvix=0.2344 | topic=0.7578 | min=0.2344 | rel_d=0.3449 | dPPL=+16.26% | spur=(0.000,0.000) | s1_strip_mass=0.00101
+[BlindCoGraft universal | cograft_a1.00     ] zorvix=0.5391 | topic=0.7344 | min=0.5391 | rel_d=0.3770 | dPPL=+7.06% | spur=(0.000,0.000) | s1_strip_mass=0.01258
+[BlindCoGraft universal | cograft_a1.25     ] zorvix=0.4688 | topic=0.7500 | min=0.4688 | rel_d=0.4865 | dPPL=+15.21% | spur=(0.000,0.000) | s1_strip_mass=0.01811
+[BlindCoGraft universal | cograft_a1.50     ] zorvix=0.4531 | topic=0.7578 | min=0.4531 | rel_d=0.5974 | dPPL=+29.73% | spur=(0.000,0.000) | s1_strip_mass=0.0166
+[BlindCoGraft oof_residual | s1_only_a1.00     ] zorvix=0.5391 | topic=0.2891 | min=0.2891 | rel_d=0.1953 | dPPL=+1.34% | spur=(0.000,0.000) | s1_strip_mass=0.01949
+[BlindCoGraft oof_residual | s1_only_a1.25     ] zorvix=0.6562 | topic=0.2734 | min=0.2734 | rel_d=0.2524 | dPPL=+2.21% | spur=(0.000,0.000) | s1_strip_mass=0.04794
+[BlindCoGraft oof_residual | s1_only_a1.50     ] zorvix=0.6250 | topic=0.2812 | min=0.2812 | rel_d=0.3108 | dPPL=+3.30% | spur=(0.000,0.000) | s1_strip_mass=0.0782
+[BlindCoGraft oof_residual | s2_only_a1.00     ] zorvix=0.2812 | topic=0.7578 | min=0.2812 | rel_d=0.1738 | dPPL=+2.49% | spur=(0.000,0.000) | s1_strip_mass=0.00254
+[BlindCoGraft oof_residual | s2_only_a1.25     ] zorvix=0.2969 | topic=0.7500 | min=0.2969 | rel_d=0.2224 | dPPL=+4.54% | spur=(0.000,0.000) | s1_strip_mass=0.0019
+[BlindCoGraft oof_residual | s2_only_a1.50     ] zorvix=0.2969 | topic=0.7500 | min=0.2969 | rel_d=0.2721 | dPPL=+7.98% | spur=(0.000,0.000) | s1_strip_mass=0.00147
+[BlindCoGraft oof_residual | cograft_a1.00     ] zorvix=0.5781 | topic=0.7500 | min=0.5781 | rel_d=0.3124 | dPPL=+4.62% | spur=(0.000,0.000) | s1_strip_mass=0.0161
+[BlindCoGraft oof_residual | cograft_a1.25     ] zorvix=0.5938 | topic=0.7578 | min=0.5938 | rel_d=0.3993 | dPPL=+8.38% | spur=(0.000,0.000) | s1_strip_mass=0.02677
+[BlindCoGraft oof_residual | cograft_a1.50     ] zorvix=0.5156 | topic=0.7422 | min=0.5156 | rel_d=0.4851 | dPPL=+13.62% | spur=(0.000,0.000) | s1_strip_mass=0.02348
+[Export] Saved 5 plasmid/canonicalization artifacts to artifacts/distinct_domain_plasmids
+
+[Distinct-Domain Blind Co-Graft] Saved report -> results/distinct_domain_cograft_20261211T013624Z.json | BEST=oof_residual (zorvix=0.5781, topic=0.7500, min_dual=0.5781, dPPL=+4.62%) | VERDICT=DISTINCT_DOMAIN_BLIND_COGRAFT_PARTIAL_PASS | elapsed=717.9s

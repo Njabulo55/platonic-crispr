@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Optional
+from typing import Any, Dict, Optional
 
 import torch
 import torch.nn as nn
@@ -236,6 +236,141 @@ def apply_global_rotation(model: PreTrainedModel, R: torch.Tensor) -> None:
 
     if not is_tied:
         _rot_in(model.lm_head.weight)
+
+
+class OrthogonalBoundaryBlock(nn.Module):
+    """
+    Lightweight boundary wrapper inserted at `blocks[split_layer]` for Gate 3.5
+    Late-Zone Weight Canonicalization. Maps incoming native residual activations
+    `x -> x @ R_late.T` (column vector `R_late @ x`) once upon entering the
+    canonicalized late zone, while transparently forwarding attribute access
+    (`mlp`, `ff_proj`, `ff_out`, `self_attn`, etc.) to the inner block.
+    """
+
+    def __init__(self, block: nn.Module, R_late: torch.Tensor):
+        super().__init__()
+        self.block = block
+        self.register_buffer("R_late", R_late.detach().to(dtype=torch.float32).clone())
+
+    def __getattr__(self, name: str):
+        try:
+            return super().__getattr__(name)
+        except AttributeError:
+            return getattr(self._modules["block"], name)
+
+    def _rotate_tensor(self, x: torch.Tensor) -> torch.Tensor:
+        if x.dtype in (torch.float32, torch.float64):
+            R_mat = self.R_late.to(device=x.device, dtype=torch.float64)
+            return (x.to(torch.float64) @ R_mat.T).to(x.dtype)
+        R_mat = self.R_late.to(device=x.device, dtype=torch.float32)
+        return (x.to(torch.float32) @ R_mat.T).to(x.dtype)
+
+    def forward(self, *args, **kwargs):
+        if len(args) > 0 and isinstance(args[0], torch.Tensor):
+            new_args = (self._rotate_tensor(args[0]),) + args[1:]
+            return self.block(*new_args, **kwargs)
+        if "hidden_states" in kwargs and isinstance(kwargs["hidden_states"], torch.Tensor):
+            new_kwargs = dict(kwargs)
+            new_kwargs["hidden_states"] = self._rotate_tensor(kwargs["hidden_states"])
+            return self.block(*args, **new_kwargs)
+        if "x" in kwargs and isinstance(kwargs["x"], torch.Tensor):
+            new_kwargs = dict(kwargs)
+            new_kwargs["x"] = self._rotate_tensor(kwargs["x"])
+            return self.block(*args, **new_kwargs)
+        return self.block(*args, **kwargs)
+
+
+@torch.no_grad()
+def fold_late_zone_canonicalization(
+    model: PreTrainedModel,
+    R_late: torch.Tensor,
+    split_layer: int,
+    apply_rmsnorm_fold: bool = True,
+) -> Dict[str, Any]:
+    """
+    Gate 3.5 — Late-Zone Weight Canonicalization:
+      1. Folds RMSNorm gains into subsequent linear layers (and unties lm_head).
+      2. Leaves `embed_tokens` and early blocks `0 .. split_layer - 1` untouched in native basis.
+      3. Inserts a single fixed orthogonal boundary map `x -> x @ R_late.T` entering
+         `blocks[split_layer]` via `OrthogonalBoundaryBlock`.
+      4. Permanently folds `R_late` into all input/output linear projections of
+         `blocks[split_layer .. L-1]` and `lm_head` (`transformer.ff_out` for `hf_olmo`)
+         in float64 precision (`W_in @ R_late.T`, `R_late @ W_out`).
+
+    Because late blocks and `lm_head` operate in the rotated coordinate system while
+    RMSNorm commutes with orthogonal maps after gain folding, end-to-end model logits
+    remain mathematically invariant (`< 1e-4` in FP32).
+    """
+    d = get_hidden_size(model)
+    n_layers = get_num_layers(model)
+    assert 0 <= split_layer < n_layers, f"split_layer={split_layer} out of range [0, {n_layers - 1}]"
+    assert R_late.shape == (d, d), f"Expected {(d, d)}, got {R_late.shape}"
+
+    R64 = R_late.detach().to(dtype=torch.float64)
+    eye = torch.eye(d, dtype=torch.float64, device=R64.device)
+    ortho_err = float(torch.max(torch.abs(R64.T @ R64 - eye)).item())
+    assert ortho_err < 1e-4, f"Matrix R_late is not orthogonal! max_err={ortho_err:.2e}"
+
+    if apply_rmsnorm_fold:
+        fold_rmsnorm_gains(model)
+    else:
+        untie_lm_head(model)
+
+    def _rot_in(weight: torch.Tensor) -> None:
+        orig_dtype = weight.dtype
+        R_dev = R64.to(weight.device)
+        weight.data.copy_((weight.data.to(torch.float64) @ R_dev.T).to(orig_dtype))
+
+    def _rot_out(linear: nn.Linear) -> None:
+        orig_dtype = linear.weight.dtype
+        R_dev = R64.to(linear.weight.device)
+        linear.weight.data.copy_((R_dev @ linear.weight.data.to(torch.float64)).to(orig_dtype))
+        if linear.bias is not None:
+            linear.bias.data.copy_((R_dev @ linear.bias.data.to(torch.float64)).to(orig_dtype))
+
+    blocks = get_transformer_blocks(model)
+    param_dev = next(blocks[split_layer].parameters()).device
+    if isinstance(blocks[split_layer], OrthogonalBoundaryBlock):
+        prev_R64 = blocks[split_layer].R_late.detach().to(device=R64.device, dtype=torch.float64)
+        composed = (R64 @ prev_R64).to(device=param_dev, dtype=torch.float32)
+        blocks[split_layer].R_late.data.copy_(composed)
+    else:
+        blocks[split_layer] = OrthogonalBoundaryBlock(
+            blocks[split_layer],
+            R_late.detach().to(device=param_dev, dtype=torch.float32),
+        )
+
+    rotated_layers: list[int] = []
+    if is_hf_olmo(model):
+        tr = model.model.transformer
+        for l_idx in range(split_layer, n_layers):
+            blk = blocks[l_idx].block if isinstance(blocks[l_idx], OrthogonalBoundaryBlock) else blocks[l_idx]
+            _rot_in(blk.att_proj.weight)
+            _rot_out(blk.attn_out)
+            _rot_in(blk.ff_proj.weight)
+            _rot_out(blk.ff_out)
+            rotated_layers.append(l_idx)
+        ff_out = getattr(tr, "ff_out", None)
+        if ff_out is not None:
+            _rot_in(ff_out.weight)
+    else:
+        for l_idx in range(split_layer, n_layers):
+            blk = blocks[l_idx].block if isinstance(blocks[l_idx], OrthogonalBoundaryBlock) else blocks[l_idx]
+            for proj_name in ("q_proj", "k_proj", "v_proj"):
+                _rot_in(getattr(blk.self_attn, proj_name).weight)
+            _rot_out(blk.self_attn.o_proj)
+            for proj_name in ("gate_proj", "up_proj"):
+                _rot_in(getattr(blk.mlp, proj_name).weight)
+            _rot_out(blk.mlp.down_proj)
+            rotated_layers.append(l_idx)
+        _rot_in(model.lm_head.weight)
+
+    return {
+        "split_layer": int(split_layer),
+        "rotated_layers": rotated_layers,
+        "ortho_err": round(ortho_err, 8),
+        "rmsnorm_folded": bool(apply_rmsnorm_fold),
+    }
 
 
 def random_orthogonal_matrix(

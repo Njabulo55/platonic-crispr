@@ -1,0 +1,295 @@
+[{"stream_name":"stderr","time":7.584533643,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.58457649,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.584582536,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.584586514,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.161387027,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.161417046,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.161421538,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.16142511,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":9.323375033,"data":"Extracted platonic-crispr to /kaggle/working/platonic-crispr\n"}
+,{"stream_name":"stdout","time":29.03003218,"data":"\u001b[31mERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\r\n"}
+,{"stream_name":"stdout","time":29.03008771,"data":"ai2-olmo 0.6.0 requires ai2-olmo-core==0.1.0, which is not installed.\r\n"}
+,{"stream_name":"stdout","time":29.030096472,"data":"ai2-olmo 0.6.0 requires numpy\u003c2, but you have numpy 2.1.3 which is incompatible.\u001b[0m\u001b[31m\r\n"}
+,{"stream_name":"stdout","time":29.346888919,"data":"\u001b[0mThu Dec 10 22:42:42 2026       \r\n"}
+,{"stream_name":"stdout","time":29.346920196,"data":"+-----------------------------------------------------------------------------------------+\r\n"}
+,{"stream_name":"stdout","time":29.346925712,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\r\n"}
+,{"stream_name":"stdout","time":29.346931154,"data":"+-----------------------------------------+------------------------+----------------------+\r\n"}
+,{"stream_name":"stdout","time":29.34693659,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\r\n"}
+,{"stream_name":"stdout","time":29.346942052,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\r\n"}
+,{"stream_name":"stdout","time":29.346947496,"data":"|                                         |                        |               MIG M. |\r\n"}
+,{"stream_name":"stdout","time":29.346952956,"data":"|=========================================+========================+======================|\r\n"}
+,{"stream_name":"stdout","time":29.397360265,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\r\n"}
+,{"stream_name":"stdout","time":29.397382509,"data":"| N/A   55C    P8             12W /   70W |       0MiB /  15360MiB |      0%      Default |\r\n"}
+,{"stream_name":"stdout","time":29.397388359,"data":"|                                         |                        |                  N/A |\r\n"}
+,{"stream_name":"stdout","time":29.397393528,"data":"+-----------------------------------------+------------------------+----------------------+\r\n"}
+,{"stream_name":"stdout","time":29.397398706,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\r\n"}
+,{"stream_name":"stdout","time":29.397403946,"data":"| N/A   54C    P8             13W /   70W |       0MiB /  15360MiB |      0%      Default |\r\n"}
+,{"stream_name":"stdout","time":29.397423341,"data":"|                                         |                        |                  N/A |\r\n"}
+,{"stream_name":"stdout","time":29.397428373,"data":"+-----------------------------------------+------------------------+----------------------+\r\n"}
+,{"stream_name":"stdout","time":29.397433587,"data":"\r\n"}
+,{"stream_name":"stdout","time":29.397438856,"data":"+-----------------------------------------------------------------------------------------+\r\n"}
+,{"stream_name":"stdout","time":29.397444031,"data":"| Processes:                                                                              |\r\n"}
+,{"stream_name":"stdout","time":29.397449224,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\r\n"}
+,{"stream_name":"stdout","time":29.397454407,"data":"|        ID   ID                                                               Usage      |\r\n"}
+,{"stream_name":"stdout","time":29.397459559,"data":"|=========================================================================================|\r\n"}
+,{"stream_name":"stdout","time":29.397463448,"data":"|  No running processes found                                                             |\r\n"}
+,{"stream_name":"stdout","time":29.39747144,"data":"+-----------------------------------------------------------------------------------------+\r\n"}
+,{"stream_name":"stdout","time":29.851120187,"data":"/kaggle/working/platonic-crispr\n"}
+,{"stream_name":"stdout","time":35.841362707,"data":"test_gate3_verdict_matrix (test_pure_logic.TestConfigAndKillGates.test_gate3_verdict_matrix) ... ok\r\n"}
+,{"stream_name":"stdout","time":35.841390067,"data":"test_gate4_verdict_matrix (test_pure_logic.TestConfigAndKillGates.test_gate4_verdict_matrix) ... ok\r\n"}
+,{"stream_name":"stdout","time":35.841394683,"data":"test_json_artifact_and_run_id (test_pure_logic.TestConfigAndKillGates.test_json_artifact_and_run_id) ... ok\r\n"}
+,{"stream_name":"stdout","time":35.841398668,"data":"test_parse_layer_range (test_pure_logic.TestConfigAndKillGates.test_parse_layer_range) ... ok\r\n"}
+,{"stream_name":"stdout","time":35.841402136,"data":"test_gate35_gate45_kaggle_notebook_generation (test_pure_logic.TestGate35Gate45Packaging.test_gate35_gate45_kaggle_notebook_generation) ... ok\r\n"}
+,{"stream_name":"stdout","time":35.942800017,"data":"test_bundle_contains_core_files (test_pure_logic.TestKagglePackager.test_bundle_contains_core_files) ... ok\r\n"}
+,{"stream_name":"stdout","time":35.942826899,"data":"test_content_word_prefix_excludes_punctuation_and_stopwords (test_pure_logic.TestKagglePackager.test_content_word_prefix_excludes_punctuation_and_stopwords) ... ok\r\n"}
+,{"stream_name":"stdout","time":35.94283186,"data":"test_exact_rmsnorm_fold_and_orthogonal_rotation_invariance (test_pure_logic.TestPureMathGaugeInvariance.test_exact_rmsnorm_fold_and_orthogonal_rotation_invariance) ... ok\r\n"}
+,{"stream_name":"stdout","time":58.96881452,"data":"test_procrustes_exact_recovery_and_plasmid_sparsity (test_pure_logic.TestPyTorchModules.test_procrustes_exact_recovery_and_plasmid_sparsity) ... [DeltaAlign L10-\u003eL10] decision_tok cos: raw=-0.0059 | local_aff=+1.0000 | late_stk=1.0 | global=+1.0000 | pca256=None | transpose_chk=+0.2879 | norm_ratio=1.000 | in_pca256_energy=None\r\n"}
+,{"stream_name":"stdout","time":58.968848914,"data":"[Gate 3] Fitted per-layer Procrustes + PCA-8 4/4\r\n"}
+,{"stream_name":"stdout","time":58.968853555,"data":"[Gate 3] Fitted global full-rank, PCA-8, and late-block (L2-L3, 2 layers) orthogonal Procrustes maps.\r\n"}
+,{"stream_name":"stdout","time":59.17080289,"data":"[Gate 3] Computed 6x4 Linear CKA layer matrix | mean_row_max_CKA=0.7963\r\n"}
+,{"stream_name":"stdout","time":59.273363673,"data":"ok\r\n"}
+,{"stream_name":"stdout","time":59.78004822,"data":"test_synthetic_llama_fold_rotate_graft_and_theta_bridge (test_pure_logic.TestPyTorchModules.test_synthetic_llama_fold_rotate_graft_and_theta_bridge) ... [RobustPlasmid p1_robust_topk|universal L02] loss=0.03751 | clean_R2=0.1142 | cos0.65_R2=0.0653 | null/sig=0.1053\r\n"}
+,{"stream_name":"stdout","time":59.833096363,"data":"[RobustPlasmid p2_wiener_topk|oof_residual L02] loss=0.03737 | clean_R2=0.1564 | cos0.65_R2=0.0829 | null/sig=0.1374\r\n"}
+,{"stream_name":"stdout","time":59.881637765,"data":"[RobustPlasmid p3_cosine_gated|universal L02] loss=0.03569 | clean_R2=0.0894 | cos0.65_R2=0.0446 | null/sig=0.0711\r\n"}
+,{"stream_name":"stdout","time":59.881659915,"data":"ok\r\n"}
+,{"stream_name":"stdout","time":59.983174122,"data":"test_all_python_files_compile_cleanly (test_pure_logic.TestRepoSyntaxAndImports.test_all_python_files_compile_cleanly) ... ok\r\n"}
+,{"stream_name":"stdout","time":59.983199382,"data":"test_internal_import_symbols_exist (test_pure_logic.TestRepoSyntaxAndImports.test_internal_import_symbols_exist)\r\n"}
+,{"stream_name":"stdout","time":60.288098779,"data":"AST-verify that every `from src.X import Y` / `from scripts.X import Y` resolves. ... ok\r\n"}
+,{"stream_name":"stdout","time":60.288126454,"data":"test_notebook_and_shell_syntax (test_pure_logic.TestRepoSyntaxAndImports.test_notebook_and_shell_syntax) ... ok\r\n"}
+,{"stream_name":"stdout","time":60.288131493,"data":"test_yaml_configs_exist_and_nonempty (test_pure_logic.TestRepoSyntaxAndImports.test_yaml_configs_exist_and_nonempty) ... ok\r\n"}
+,{"stream_name":"stdout","time":60.288135513,"data":"test_fact_memorization_dataset (test_pure_logic.TestSyntheticSkills.test_fact_memorization_dataset) ... ok\r\n"}
+,{"stream_name":"stdout","time":60.288139347,"data":"test_procedural_dataset_disjoint_split_and_determinism (test_pure_logic.TestSyntheticSkills.test_procedural_dataset_disjoint_split_and_determinism) ... ok\r\n"}
+,{"stream_name":"stdout","time":60.288143305,"data":"test_secondary_kaldor_dataset_permutes_labels (test_pure_logic.TestSyntheticSkills.test_secondary_kaldor_dataset_permutes_labels) ... ok\r\n"}
+,{"stream_name":"stdout","time":60.288147276,"data":"test_semantic_bank_has_32_unique_nouns_per_class_no_overlap (test_pure_logic.TestSyntheticSkills.test_semantic_bank_has_32_unique_nouns_per_class_no_overlap) ... ok\r\n"}
+,{"stream_name":"stdout","time":60.288152933,"data":"test_task_dispatcher (test_pure_logic.TestSyntheticSkills.test_task_dispatcher) ... ok\r\n"}
+,{"stream_name":"stdout","time":60.288161705,"data":"\r\n"}
+,{"stream_name":"stdout","time":60.288164705,"data":"----------------------------------------------------------------------\r\n"}
+,{"stream_name":"stdout","time":60.288167319,"data":"Ran 19 tests in 24.438s\r\n"}
+,{"stream_name":"stdout","time":60.288169791,"data":"\r\n"}
+,{"stream_name":"stdout","time":60.288172125,"data":"OK\r\n"}
+,{"stream_name":"stdout","time":73.811923007,"data":"[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.\r\n"}
+,{"stream_name":"stdout","time":73.811952157,"data":"[Gate3.5+4.5] run_id=20261210T224327Z | A=allenai/DataDecide-dclm-baseline-1B@step69369-seed-default -\u003e B=allenai/DataDecide-dclm-baseline-1B@step69369-seed-large-aux-2 | windows=['10-13', '14-15'] | split_layer=8 | dtype=torch.float16\r\n"}
+,{"stream_name":"stdout","time":74.065214122,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\r\n"}
+,{"stream_name":"stdout","time":77.356223597,"data":"\rGenerating train split:   0%|          | 0/87599 [00:00\u003c?, ? examples/s]\rGenerating train split:  48%|████▊     | 42000/87599 [00:00\u003c00:00, 330232.30 examples/s]\rGenerating train split: 100%|██████████| 87599/87599 [00:00\u003c00:00, 467764.48 examples/s]\r\n"}
+,{"stream_name":"stdout","time":77.356280799,"data":"\rGenerating validation split:   0%|          | 0/10570 [00:00\u003c?, ? examples/s]\rGenerating validation split: 100%|██████████| 10570/10570 [00:00\u003c00:00, 678042.26 examples/s]\r\n"}
+,{"stream_name":"stdout","time":78.063493562,"data":"[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.\r\n"}
+,{"stream_name":"stdout","time":79.528597046,"data":"[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.\r\n"}
+,{"stream_name":"stdout","time":80.692152706,"data":"\r\n"}
+,{"stream_name":"stdout","time":80.692183189,"data":"=== STAGE A: Gate 3.5 Late-Zone Weight Canonicalization ===\r\n"}
+,{"stream_name":"stdout","time":130.728165979,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:04\u003c00:04,  4.58s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:28\u003c00:00, 16.01s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:28\u003c00:00, 14.29s/it]\r\n"}
+,{"stream_name":"stdout","time":145.031673712,"data":"\rLoading weights:   0%|          | 0/99 [00:00\u003c?, ?it/s]\rLoading weights:   6%|▌         | 6/99 [00:00\u003c00:01, 57.23it/s]\rLoading weights:  18%|█▊        | 18/99 [00:00\u003c00:00, 93.42it/s]\rLoading weights:  36%|███▋      | 36/99 [00:00\u003c00:00, 101.74it/s]\rLoading weights:  55%|█████▍    | 54/99 [00:00\u003c00:00, 113.10it/s]\rLoading weights:  72%|███████▏  | 71/99 [00:00\u003c00:00, 129.80it/s]\rLoading weights:  86%|████████▌ | 85/99 [00:00\u003c00:00, 119.78it/s]\rLoading weights:  99%|█████████▉| 98/99 [00:00\u003c00:00, 91.74it/s] \rLoading weights: 100%|██████████| 99/99 [00:00\u003c00:00, 100.70it/s]\r\n"}
+,{"stream_name":"stdout","time":146.348329952,"data":"[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!\r\n"}
+,{"stream_name":"stdout","time":202.280572306,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:06\u003c00:06,  6.90s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:27\u003c00:00, 14.97s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:27\u003c00:00, 13.76s/it]\r\n"}
+,{"stream_name":"stdout","time":216.709014568,"data":"\rLoading weights:   0%|          | 0/99 [00:00\u003c?, ?it/s]\rLoading weights:   6%|▌         | 6/99 [00:00\u003c00:02, 45.81it/s]\rLoading weights:  24%|██▍       | 24/99 [00:00\u003c00:00, 90.62it/s]\rLoading weights:  42%|████▏     | 42/99 [00:00\u003c00:00, 102.32it/s]\rLoading weights:  55%|█████▍    | 54/99 [00:00\u003c00:00, 105.33it/s]\rLoading weights:  67%|██████▋   | 66/99 [00:00\u003c00:00, 102.46it/s]\rLoading weights:  85%|████████▍ | 84/99 [00:00\u003c00:00, 103.16it/s]\rLoading weights:  98%|█████████▊| 97/99 [00:01\u003c00:00, 87.46it/s] \rLoading weights: 100%|██████████| 99/99 [00:01\u003c00:00, 93.43it/s]\r\n"}
+,{"stream_name":"stdout","time":246.413137998,"data":"\rGenerating test split:   0%|          | 0/4358 [00:00\u003c?, ? examples/s]\rGenerating test split: 100%|██████████| 4358/4358 [00:00\u003c00:00, 399571.04 examples/s]\r\n"}
+,{"stream_name":"stdout","time":246.458180005,"data":"\rGenerating train split:   0%|          | 0/36718 [00:00\u003c?, ? examples/s]\rGenerating train split: 100%|██████████| 36718/36718 [00:00\u003c00:00, 759936.51 examples/s]\r\n"}
+,{"stream_name":"stdout","time":246.458208607,"data":"\rGenerating validation split:   0%|          | 0/3760 [00:00\u003c?, ? examples/s]\rGenerating validation split: 100%|██████████| 3760/3760 [00:00\u003c00:00, 613498.13 examples/s]\r\n"}
+,{"stream_name":"stdout","time":251.268374081,"data":"[Baselines] Donor A acc=0.2500 | Host B acc=0.2188 | Host B WikiText2 PPL=20.3799\r\n"}
+,{"stream_name":"stdout","time":298.231240504,"data":"[Gate 3] Fitted per-layer Procrustes + PCA-256 6/16\r\n"}
+,{"stream_name":"stdout","time":344.79821094,"data":"[Gate 3] Fitted per-layer Procrustes + PCA-256 12/16\r\n"}
+,{"stream_name":"stdout","time":375.787746642,"data":"[Gate 3] Fitted per-layer Procrustes + PCA-256 16/16\r\n"}
+,{"stream_name":"stdout","time":394.716052662,"data":"[Gate 3] Fitted global full-rank, PCA-256, and late-block (L8-L15, 8 layers) orthogonal Procrustes maps.\r\n"}
+,{"stream_name":"stdout","time":432.697647041,"data":"[Layer 10] rho=0.9678 | Wiener mean_r(top32=0.954, top128=0.899, all=0.752) | OOF cos=0.6230 (err/sig=0.867)\r\n"}
+,{"stream_name":"stdout","time":445.497887396,"data":"[Layer 11] rho=0.9752 | Wiener mean_r(top32=0.954, top128=0.901, all=0.758) | OOF cos=0.6313 (err/sig=0.857)\r\n"}
+,{"stream_name":"stdout","time":458.466067881,"data":"[Layer 12] rho=0.9997 | Wiener mean_r(top32=0.957, top128=0.905, all=0.759) | OOF cos=0.6364 (err/sig=0.852)\r\n"}
+,{"stream_name":"stdout","time":471.388186037,"data":"[Layer 13] rho=0.9780 | Wiener mean_r(top32=0.957, top128=0.904, all=0.754) | OOF cos=0.6368 (err/sig=0.852)\r\n"}
+,{"stream_name":"stdout","time":484.298313272,"data":"[Layer 14] rho=0.9412 | Wiener mean_r(top32=0.956, top128=0.901, all=0.742) | OOF cos=0.6348 (err/sig=0.856)\r\n"}
+,{"stream_name":"stdout","time":497.164695298,"data":"[Layer 15] rho=0.7868 | Wiener mean_r(top32=0.953, top128=0.894, all=0.719) | OOF cos=0.6293 (err/sig=0.862)\r\n"}
+,{"stream_name":"stdout","time":500.816996725,"data":"[Gate 3.5] Running FP32 Late-Zone Canonicalization functional invariance check...\r\n"}
+,{"stream_name":"stdout","time":510.338804226,"data":"\rLoading weights:   0%|          | 0/99 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 99/99 [00:00\u003c00:00, 2795.79it/s]\r\n"}
+,{"stream_name":"stdout","time":531.621698439,"data":"[Gate 3.5 PASS] FP32 max_logit_diff=2.584e-04 (\u003c1e-3) | mean_diff=5.562e-06 | top1_agree=1.0000 | Direct lm_head top1: 0.0000 -\u003e 0.9573 (cos -0.0008 -\u003e 0.3737)\r\n"}
+,{"stream_name":"stdout","time":533.242883852,"data":"\r\n"}
+,{"stream_name":"stdout","time":533.242913624,"data":"=== STAGE B: Input-Collapse Diagnostics ===\r\n"}
+,{"stream_name":"stdout","time":536.329907826,"data":"[InputAlignAudit] mean mu_A-centered cos: ZORVIX=0.4841 vs SQuAD=0.6489 (delta=-0.1648)\r\n"}
+,{"stream_name":"stdout","time":536.329939246,"data":"\r\n"}
+,{"stream_name":"stdout","time":536.329944211,"data":"[Donor LoRA] Training Donor A LoRA on window 10-13 ([10, 11, 12, 13])...\r\n"}
+,{"stream_name":"stdout","time":538.510896083,"data":"[Donor LoRA] Epoch 1/6 | steps=24 | loss=1.6767\r\n"}
+,{"stream_name":"stdout","time":540.440949334,"data":"[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.1237\r\n"}
+,{"stream_name":"stdout","time":542.310479382,"data":"[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0040\r\n"}
+,{"stream_name":"stdout","time":544.183773105,"data":"[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0006\r\n"}
+,{"stream_name":"stdout","time":546.055714925,"data":"[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0002\r\n"}
+,{"stream_name":"stdout","time":547.927182881,"data":"[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0001\r\n"}
+,{"stream_name":"stdout","time":551.213375226,"data":"[Donor LoRA 10-13] Donor A unseen-noun accuracy = 0.9531\r\n"}
+,{"stream_name":"stdout","time":551.213402809,"data":"\r\n"}
+,{"stream_name":"stdout","time":551.213406187,"data":"[Donor LoRA] Training Donor A LoRA on window 14-15 ([14, 15])...\r\n"}
+,{"stream_name":"stdout","time":552.883772237,"data":"[Donor LoRA] Epoch 1/6 | steps=24 | loss=2.0238\r\n"}
+,{"stream_name":"stdout","time":554.503938456,"data":"[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.1337\r\n"}
+,{"stream_name":"stdout","time":556.070685558,"data":"[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0689\r\n"}
+,{"stream_name":"stdout","time":557.687824953,"data":"[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0099\r\n"}
+,{"stream_name":"stdout","time":559.256673567,"data":"[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0024\r\n"}
+,{"stream_name":"stdout","time":560.87284689,"data":"[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0021\r\n"}
+,{"stream_name":"stdout","time":564.1143506,"data":"[Donor LoRA 14-15] Donor A unseen-noun accuracy = 0.9609\r\n"}
+,{"stream_name":"stdout","time":564.11438618,"data":"\r\n"}
+,{"stream_name":"stdout","time":564.114390881,"data":"[Stage B Baseline] Training noiseless TopKResidualPlasmid on 10-13...\r\n"}
+,{"stream_name":"stdout","time":570.795840325,"data":"[Plasmid L10] N=7271 | final MSE=0.02995 | delta R^2=0.9886\r\n"}
+,{"stream_name":"stdout","time":574.78693469,"data":"[Plasmid L11] N=7271 | final MSE=0.03598 | delta R^2=0.9842\r\n"}
+,{"stream_name":"stdout","time":578.779233884,"data":"[Plasmid L12] N=7271 | final MSE=0.05815 | delta R^2=0.9841\r\n"}
+,{"stream_name":"stdout","time":582.776638653,"data":"[Plasmid L13] N=7271 | final MSE=0.17793 | delta R^2=0.9854\r\n"}
+,{"stream_name":"stdout","time":599.931440653,"data":"[Stage B Baseline Noise Curve] cos=1.00: 0.9531 | cos=0.90: 0.9531 | cos=0.75: 0.9297 | cos=0.65: 0.8906 | cos=0.50: 0.6328\r\n"}
+,{"stream_name":"stdout","time":608.318917227,"data":"[BaselineNoiselessTopK 10-13] alpha=1.00 | HostB acc=0.2031 | ||dy||/||out||=0.1171 | PPL=20.3972 (dPPL=0.09%)\r\n"}
+,{"stream_name":"stdout","time":615.572007076,"data":"[BaselineNoiselessTopK 10-13] alpha=1.50 | HostB acc=0.2188 | ||dy||/||out||=0.1781 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":616.383910472,"data":"[BaselineNoiselessTopK 10-13 @ best alpha=1.00] acc=0.2031 | dPPL=0.09% | stripped_acc=0.2188 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":616.383940309,"data":"\r\n"}
+,{"stream_name":"stdout","time":616.383945903,"data":"=== STAGE C: Gate 4.5 Noise-Robust Platonic Skill Plasmids ===\r\n"}
+,{"stream_name":"stdout","time":616.383950854,"data":"\r\n"}
+,{"stream_name":"stdout","time":616.383954683,"data":"--- Window 10-13 ([10, 11, 12, 13]) ---\r\n"}
+,{"stream_name":"stdout","time":620.232271834,"data":"\r\n"}
+,{"stream_name":"stdout","time":620.232310719,"data":"[Gate 4.5] Training p1_robust_topk__universal on window 10-13...\r\n"}
+,{"stream_name":"stdout","time":625.799812305,"data":"[RobustPlasmid p1_robust_topk|universal L10] loss=0.54130 | clean_R2=0.9747 | cos0.65_R2=0.9749 | null/sig=0.0710\r\n"}
+,{"stream_name":"stdout","time":631.314166319,"data":"[RobustPlasmid p1_robust_topk|universal L11] loss=0.56612 | clean_R2=0.9756 | cos0.65_R2=0.9725 | null/sig=0.0862\r\n"}
+,{"stream_name":"stdout","time":636.829678011,"data":"[RobustPlasmid p1_robust_topk|universal L12] loss=1.20542 | clean_R2=0.9551 | cos0.65_R2=0.9589 | null/sig=0.1079\r\n"}
+,{"stream_name":"stdout","time":642.396544015,"data":"[RobustPlasmid p1_robust_topk|universal L13] loss=5.84229 | clean_R2=0.9460 | cos0.65_R2=0.9552 | null/sig=0.1176\r\n"}
+,{"stream_name":"stdout","time":659.951872838,"data":"[p1_robust_topk__universal 10-13 Donor Noise Curve] cos=1.00: 0.9609 | cos=0.90: 0.9609 | cos=0.75: 0.9531 | cos=0.65: 0.9297 | cos=0.50: 0.8984\r\n"}
+,{"stream_name":"stdout","time":667.213175786,"data":"[p1_robust_topk__universal 10-13] alpha=0.50 | HostB acc=0.2109 | ||dy||/||out||=0.0843 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":675.590781848,"data":"[p1_robust_topk__universal 10-13] alpha=1.00 | HostB acc=0.2812 | ||dy||/||out||=0.1810 | PPL=21.0522 (dPPL=3.3%)\r\n"}
+,{"stream_name":"stdout","time":683.964944555,"data":"[p1_robust_topk__universal 10-13] alpha=1.50 | HostB acc=0.5234 | ||dy||/||out||=0.2947 | PPL=22.8198 (dPPL=11.97%)\r\n"}
+,{"stream_name":"stdout","time":692.391877463,"data":"[p1_robust_topk__universal 10-13] alpha=2.00 | HostB acc=0.7812 | ||dy||/||out||=0.4287 | PPL=27.7696 (dPPL=36.26%)\r\n"}
+,{"stream_name":"stdout","time":693.202822283,"data":"[p1_robust_topk__universal 10-13 @ best alpha=1.00] acc=0.2812 | dPPL=3.3% | stripped_acc=0.2266 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":693.202859098,"data":"\r\n"}
+,{"stream_name":"stdout","time":693.202865531,"data":"[Gate 4.5] Training p1_robust_topk__oof_residual on window 10-13...\r\n"}
+,{"stream_name":"stdout","time":697.759891996,"data":"[RobustPlasmid p1_robust_topk|oof_residual L10] loss=0.48293 | clean_R2=0.9727 | cos0.65_R2=0.9477 | null/sig=0.0739\r\n"}
+,{"stream_name":"stdout","time":702.260493406,"data":"[RobustPlasmid p1_robust_topk|oof_residual L11] loss=0.42857 | clean_R2=0.9779 | cos0.65_R2=0.9348 | null/sig=0.0866\r\n"}
+,{"stream_name":"stdout","time":706.825728266,"data":"[RobustPlasmid p1_robust_topk|oof_residual L12] loss=0.82039 | clean_R2=0.9627 | cos0.65_R2=0.9298 | null/sig=0.0984\r\n"}
+,{"stream_name":"stdout","time":711.372880078,"data":"[RobustPlasmid p1_robust_topk|oof_residual L13] loss=3.13900 | clean_R2=0.9633 | cos0.65_R2=0.9118 | null/sig=0.0938\r\n"}
+,{"stream_name":"stdout","time":728.952775428,"data":"[p1_robust_topk__oof_residual 10-13 Donor Noise Curve] cos=1.00: 0.9453 | cos=0.90: 0.9453 | cos=0.75: 0.9375 | cos=0.65: 0.9219 | cos=0.50: 0.8672\r\n"}
+,{"stream_name":"stdout","time":736.262669593,"data":"[p1_robust_topk__oof_residual 10-13] alpha=0.50 | HostB acc=0.2109 | ||dy||/||out||=0.0550 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":744.687582183,"data":"[p1_robust_topk__oof_residual 10-13] alpha=1.00 | HostB acc=0.2266 | ||dy||/||out||=0.1155 | PPL=20.7614 (dPPL=1.87%)\r\n"}
+,{"stream_name":"stdout","time":751.943422602,"data":"[p1_robust_topk__oof_residual 10-13] alpha=1.50 | HostB acc=0.3359 | ||dy||/||out||=0.1854 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":760.358977432,"data":"[p1_robust_topk__oof_residual 10-13] alpha=2.00 | HostB acc=0.4922 | ||dy||/||out||=0.2687 | PPL=23.7994 (dPPL=16.78%)\r\n"}
+,{"stream_name":"stdout","time":761.170817239,"data":"[p1_robust_topk__oof_residual 10-13 @ best alpha=1.00] acc=0.2266 | dPPL=1.87% | stripped_acc=0.1953 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":761.170852222,"data":"\r\n"}
+,{"stream_name":"stdout","time":761.170858816,"data":"[Gate 4.5] Training p2_wiener_topk__universal on window 10-13...\r\n"}
+,{"stream_name":"stdout","time":767.144811308,"data":"[RobustPlasmid p2_wiener_topk|universal L10] loss=0.71367 | clean_R2=0.9772 | cos0.65_R2=0.9704 | null/sig=0.0883\r\n"}
+,{"stream_name":"stdout","time":773.117159848,"data":"[RobustPlasmid p2_wiener_topk|universal L11] loss=0.67946 | clean_R2=0.9719 | cos0.65_R2=0.9651 | null/sig=0.1063\r\n"}
+,{"stream_name":"stdout","time":779.045451701,"data":"[RobustPlasmid p2_wiener_topk|universal L12] loss=1.68266 | clean_R2=0.9575 | cos0.65_R2=0.9409 | null/sig=0.1324\r\n"}
+,{"stream_name":"stdout","time":784.958463633,"data":"[RobustPlasmid p2_wiener_topk|universal L13] loss=7.83819 | clean_R2=0.9537 | cos0.65_R2=0.9354 | null/sig=0.1395\r\n"}
+,{"stream_name":"stdout","time":802.636124542,"data":"[p2_wiener_topk__universal 10-13 Donor Noise Curve] cos=1.00: 0.9609 | cos=0.90: 0.9609 | cos=0.75: 0.9453 | cos=0.65: 0.9375 | cos=0.50: 0.9453\r\n"}
+,{"stream_name":"stdout","time":809.952463402,"data":"[p2_wiener_topk__universal 10-13] alpha=0.50 | HostB acc=0.2188 | ||dy||/||out||=0.0925 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":818.51630616,"data":"[p2_wiener_topk__universal 10-13] alpha=1.00 | HostB acc=0.6719 | ||dy||/||out||=0.2163 | PPL=21.0705 (dPPL=3.39%)\r\n"}
+,{"stream_name":"stdout","time":827.144886314,"data":"[p2_wiener_topk__universal 10-13] alpha=1.50 | HostB acc=0.8359 | ||dy||/||out||=0.3413 | PPL=22.8996 (dPPL=12.36%)\r\n"}
+,{"stream_name":"stdout","time":835.723452998,"data":"[p2_wiener_topk__universal 10-13] alpha=2.00 | HostB acc=0.8359 | ||dy||/||out||=0.4659 | PPL=28.5288 (dPPL=39.99%)\r\n"}
+,{"stream_name":"stdout","time":836.586336445,"data":"[p2_wiener_topk__universal 10-13 @ best alpha=1.00] acc=0.6719 | dPPL=3.39% | stripped_acc=0.3828 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":836.58636315,"data":"\r\n"}
+,{"stream_name":"stdout","time":836.58636744,"data":"[Gate 4.5] Training p2_wiener_topk__oof_residual on window 10-13...\r\n"}
+,{"stream_name":"stdout","time":841.607617916,"data":"[RobustPlasmid p2_wiener_topk|oof_residual L10] loss=0.55197 | clean_R2=0.9738 | cos0.65_R2=0.9002 | null/sig=0.0852\r\n"}
+,{"stream_name":"stdout","time":846.611338175,"data":"[RobustPlasmid p2_wiener_topk|oof_residual L11] loss=0.49824 | clean_R2=0.9794 | cos0.65_R2=0.9018 | null/sig=0.0983\r\n"}
+,{"stream_name":"stdout","time":851.568396357,"data":"[RobustPlasmid p2_wiener_topk|oof_residual L12] loss=1.05686 | clean_R2=0.9705 | cos0.65_R2=0.8893 | null/sig=0.1335\r\n"}
+,{"stream_name":"stdout","time":856.579096602,"data":"[RobustPlasmid p2_wiener_topk|oof_residual L13] loss=4.16841 | clean_R2=0.9728 | cos0.65_R2=0.8832 | null/sig=0.1408\r\n"}
+,{"stream_name":"stdout","time":874.549341495,"data":"[p2_wiener_topk__oof_residual 10-13 Donor Noise Curve] cos=1.00: 0.9453 | cos=0.90: 0.9531 | cos=0.75: 0.9375 | cos=0.65: 0.9219 | cos=0.50: 0.9062\r\n"}
+,{"stream_name":"stdout","time":881.854904479,"data":"[p2_wiener_topk__oof_residual 10-13] alpha=0.50 | HostB acc=0.2109 | ||dy||/||out||=0.0718 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":890.537337436,"data":"[p2_wiener_topk__oof_residual 10-13] alpha=1.00 | HostB acc=0.3828 | ||dy||/||out||=0.1642 | PPL=20.705 (dPPL=1.6%)\r\n"}
+,{"stream_name":"stdout","time":899.060528744,"data":"[p2_wiener_topk__oof_residual 10-13] alpha=1.50 | HostB acc=0.7422 | ||dy||/||out||=0.2702 | PPL=21.2098 (dPPL=4.07%)\r\n"}
+,{"stream_name":"stdout","time":907.587488925,"data":"[p2_wiener_topk__oof_residual 10-13] alpha=2.00 | HostB acc=0.7734 | ||dy||/||out||=0.3740 | PPL=22.1848 (dPPL=8.86%)\r\n"}
+,{"stream_name":"stdout","time":908.44421031,"data":"[p2_wiener_topk__oof_residual 10-13 @ best alpha=2.00] acc=0.7734 | dPPL=8.86% | stripped_acc=0.6172 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":908.444248843,"data":"\r\n"}
+,{"stream_name":"stdout","time":908.444253005,"data":"[Gate 4.5] Training p3_cosine_gated__universal on window 10-13...\r\n"}
+,{"stream_name":"stdout","time":914.717042509,"data":"[RobustPlasmid p3_cosine_gated|universal L10] loss=0.69517 | clean_R2=0.9855 | cos0.65_R2=0.9766 | null/sig=0.1036\r\n"}
+,{"stream_name":"stdout","time":920.942250163,"data":"[RobustPlasmid p3_cosine_gated|universal L11] loss=0.67307 | clean_R2=0.9744 | cos0.65_R2=0.9684 | null/sig=0.0992\r\n"}
+,{"stream_name":"stdout","time":927.168545765,"data":"[RobustPlasmid p3_cosine_gated|universal L12] loss=1.74394 | clean_R2=0.9515 | cos0.65_R2=0.9357 | null/sig=0.1280\r\n"}
+,{"stream_name":"stdout","time":933.44358651,"data":"[RobustPlasmid p3_cosine_gated|universal L13] loss=8.27384 | clean_R2=0.9463 | cos0.65_R2=0.9275 | null/sig=0.1350\r\n"}
+,{"stream_name":"stdout","time":951.057787715,"data":"[p3_cosine_gated__universal 10-13 Donor Noise Curve] cos=1.00: 0.9453 | cos=0.90: 0.9375 | cos=0.75: 0.9297 | cos=0.65: 0.8984 | cos=0.50: 0.9141\r\n"}
+,{"stream_name":"stdout","time":958.409399669,"data":"[p3_cosine_gated__universal 10-13] alpha=0.50 | HostB acc=0.2266 | ||dy||/||out||=0.2491 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":966.839206973,"data":"[p3_cosine_gated__universal 10-13] alpha=1.00 | HostB acc=0.3047 | ||dy||/||out||=0.7483 | PPL=22.7727 (dPPL=11.74%)\r\n"}
+,{"stream_name":"stdout","time":975.311928798,"data":"[p3_cosine_gated__universal 10-13] alpha=1.50 | HostB acc=0.6719 | ||dy||/||out||=1.5165 | PPL=36.5146 (dPPL=79.17%)\r\n"}
+,{"stream_name":"stdout","time":983.797188351,"data":"[p3_cosine_gated__universal 10-13] alpha=2.00 | HostB acc=0.8047 | ||dy||/||out||=2.2927 | PPL=104.3422 (dPPL=411.99%)\r\n"}
+,{"stream_name":"stdout","time":984.603378401,"data":"[p3_cosine_gated__universal 10-13 @ best alpha=2.00] acc=0.8047 | dPPL=411.99% | stripped_acc=0.6562 | squad_spurious=0.0625\r\n"}
+,{"stream_name":"stdout","time":984.603410437,"data":"\r\n"}
+,{"stream_name":"stdout","time":984.603426814,"data":"[Gate 4.5] Training p3_cosine_gated__oof_residual on window 10-13...\r\n"}
+,{"stream_name":"stdout","time":989.863791654,"data":"[RobustPlasmid p3_cosine_gated|oof_residual L10] loss=0.51871 | clean_R2=0.9861 | cos0.65_R2=0.9630 | null/sig=0.1020\r\n"}
+,{"stream_name":"stdout","time":995.125409058,"data":"[RobustPlasmid p3_cosine_gated|oof_residual L11] loss=0.54318 | clean_R2=0.9757 | cos0.65_R2=0.9580 | null/sig=0.0983\r\n"}
+,{"stream_name":"stdout","time":1000.382883988,"data":"[RobustPlasmid p3_cosine_gated|oof_residual L12] loss=1.17588 | clean_R2=0.9590 | cos0.65_R2=0.9237 | null/sig=0.1083\r\n"}
+,{"stream_name":"stdout","time":1005.693497193,"data":"[RobustPlasmid p3_cosine_gated|oof_residual L13] loss=4.29102 | clean_R2=0.9626 | cos0.65_R2=0.9050 | null/sig=0.1040\r\n"}
+,{"stream_name":"stdout","time":1023.516000836,"data":"[p3_cosine_gated__oof_residual 10-13 Donor Noise Curve] cos=1.00: 0.9375 | cos=0.90: 0.9375 | cos=0.75: 0.9297 | cos=0.65: 0.8984 | cos=0.50: 0.8828\r\n"}
+,{"stream_name":"stdout","time":1030.813330023,"data":"[p3_cosine_gated__oof_residual 10-13] alpha=0.50 | HostB acc=0.2188 | ||dy||/||out||=0.1990 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":1039.28302707,"data":"[p3_cosine_gated__oof_residual 10-13] alpha=1.00 | HostB acc=0.2578 | ||dy||/||out||=0.5335 | PPL=22.4117 (dPPL=9.97%)\r\n"}
+,{"stream_name":"stdout","time":1047.756179786,"data":"[p3_cosine_gated__oof_residual 10-13] alpha=1.50 | HostB acc=0.4453 | ||dy||/||out||=1.0416 | PPL=33.3059 (dPPL=63.43%)\r\n"}
+,{"stream_name":"stdout","time":1056.242980348,"data":"[p3_cosine_gated__oof_residual 10-13] alpha=2.00 | HostB acc=0.6797 | ||dy||/||out||=1.6073 | PPL=87.0382 (dPPL=327.08%)\r\n"}
+,{"stream_name":"stdout","time":1057.048207736,"data":"[p3_cosine_gated__oof_residual 10-13 @ best alpha=1.00] acc=0.2578 | dPPL=9.97% | stripped_acc=0.2422 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":1057.048238437,"data":"\r\n"}
+,{"stream_name":"stdout","time":1057.048243521,"data":"--- Window 14-15 ([14, 15]) ---\r\n"}
+,{"stream_name":"stdout","time":1060.646165568,"data":"\r\n"}
+,{"stream_name":"stdout","time":1060.646200245,"data":"[Gate 4.5] Training p1_robust_topk__universal on window 14-15...\r\n"}
+,{"stream_name":"stdout","time":1066.158733085,"data":"[RobustPlasmid p1_robust_topk|universal L14] loss=21.50426 | clean_R2=0.9178 | cos0.65_R2=0.9525 | null/sig=0.0637\r\n"}
+,{"stream_name":"stdout","time":1071.670907358,"data":"[RobustPlasmid p1_robust_topk|universal L15] loss=18.96256 | clean_R2=0.9412 | cos0.65_R2=0.9451 | null/sig=0.0847\r\n"}
+,{"stream_name":"stdout","time":1087.977811353,"data":"[p1_robust_topk__universal 14-15 Donor Noise Curve] cos=1.00: 0.8672 | cos=0.90: 0.9219 | cos=0.75: 0.8672 | cos=0.65: 0.8750 | cos=0.50: 0.8516\r\n"}
+,{"stream_name":"stdout","time":1093.19691924,"data":"[p1_robust_topk__universal 14-15] alpha=0.50 | HostB acc=0.2344 | ||dy||/||out||=0.0705 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":1099.338922402,"data":"[p1_robust_topk__universal 14-15] alpha=1.00 | HostB acc=0.3359 | ||dy||/||out||=0.1469 | PPL=20.6204 (dPPL=1.18%)\r\n"}
+,{"stream_name":"stdout","time":1105.520660485,"data":"[p1_robust_topk__universal 14-15] alpha=1.50 | HostB acc=0.5078 | ||dy||/||out||=0.2370 | PPL=21.0253 (dPPL=3.17%)\r\n"}
+,{"stream_name":"stdout","time":1111.706814276,"data":"[p1_robust_topk__universal 14-15] alpha=2.00 | HostB acc=0.6641 | ||dy||/||out||=0.3417 | PPL=21.8088 (dPPL=7.01%)\r\n"}
+,{"stream_name":"stdout","time":1112.364678778,"data":"[p1_robust_topk__universal 14-15 @ best alpha=2.00] acc=0.6641 | dPPL=7.01% | stripped_acc=0.3359 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":1112.36471231,"data":"\r\n"}
+,{"stream_name":"stdout","time":1112.364717587,"data":"[Gate 4.5] Training p1_robust_topk__oof_residual on window 14-15...\r\n"}
+,{"stream_name":"stdout","time":1116.91692487,"data":"[RobustPlasmid p1_robust_topk|oof_residual L14] loss=21.83747 | clean_R2=0.9033 | cos0.65_R2=0.9286 | null/sig=0.0517\r\n"}
+,{"stream_name":"stdout","time":1121.432115879,"data":"[RobustPlasmid p1_robust_topk|oof_residual L15] loss=10.43170 | clean_R2=0.9530 | cos0.65_R2=0.9082 | null/sig=0.0787\r\n"}
+,{"stream_name":"stdout","time":1137.820849628,"data":"[p1_robust_topk__oof_residual 14-15 Donor Noise Curve] cos=1.00: 0.8828 | cos=0.90: 0.9219 | cos=0.75: 0.8906 | cos=0.65: 0.8750 | cos=0.50: 0.8281\r\n"}
+,{"stream_name":"stdout","time":1142.946144694,"data":"[p1_robust_topk__oof_residual 14-15] alpha=0.50 | HostB acc=0.2188 | ||dy||/||out||=0.0466 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":1148.984949715,"data":"[p1_robust_topk__oof_residual 14-15] alpha=1.00 | HostB acc=0.2656 | ||dy||/||out||=0.0936 | PPL=20.5699 (dPPL=0.93%)\r\n"}
+,{"stream_name":"stdout","time":1154.173519821,"data":"[p1_robust_topk__oof_residual 14-15] alpha=1.50 | HostB acc=0.3516 | ||dy||/||out||=0.1419 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":1160.35966728,"data":"[p1_robust_topk__oof_residual 14-15] alpha=2.00 | HostB acc=0.4375 | ||dy||/||out||=0.1925 | PPL=21.4151 (dPPL=5.08%)\r\n"}
+,{"stream_name":"stdout","time":1161.019611881,"data":"[p1_robust_topk__oof_residual 14-15 @ best alpha=2.00] acc=0.4375 | dPPL=5.08% | stripped_acc=0.2656 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":1161.019647603,"data":"\r\n"}
+,{"stream_name":"stdout","time":1161.019651826,"data":"[Gate 4.5] Training p2_wiener_topk__universal on window 14-15...\r\n"}
+,{"stream_name":"stdout","time":1166.942788952,"data":"[RobustPlasmid p2_wiener_topk|universal L14] loss=21.01493 | clean_R2=0.9584 | cos0.65_R2=0.9446 | null/sig=0.0877\r\n"}
+,{"stream_name":"stdout","time":1172.86161755,"data":"[RobustPlasmid p2_wiener_topk|universal L15] loss=22.46915 | clean_R2=0.9412 | cos0.65_R2=0.9283 | null/sig=0.1006\r\n"}
+,{"stream_name":"stdout","time":1189.418031318,"data":"[p2_wiener_topk__universal 14-15 Donor Noise Curve] cos=1.00: 0.8984 | cos=0.90: 0.8984 | cos=0.75: 0.8984 | cos=0.65: 0.8438 | cos=0.50: 0.7969\r\n"}
+,{"stream_name":"stdout","time":1194.68609418,"data":"[p2_wiener_topk__universal 14-15] alpha=0.50 | HostB acc=0.3125 | ||dy||/||out||=0.1313 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":1200.925709927,"data":"[p2_wiener_topk__universal 14-15] alpha=1.00 | HostB acc=0.6641 | ||dy||/||out||=0.2826 | PPL=20.7331 (dPPL=1.73%)\r\n"}
+,{"stream_name":"stdout","time":1207.218094605,"data":"[p2_wiener_topk__universal 14-15] alpha=1.50 | HostB acc=0.6875 | ||dy||/||out||=0.4381 | PPL=21.7154 (dPPL=6.55%)\r\n"}
+,{"stream_name":"stdout","time":1213.451468613,"data":"[p2_wiener_topk__universal 14-15] alpha=2.00 | HostB acc=0.6562 | ||dy||/||out||=0.5882 | PPL=23.7806 (dPPL=16.69%)\r\n"}
+,{"stream_name":"stdout","time":1214.110852565,"data":"[p2_wiener_topk__universal 14-15 @ best alpha=1.50] acc=0.6875 | dPPL=6.55% | stripped_acc=0.5938 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":1214.110885891,"data":"\r\n"}
+,{"stream_name":"stdout","time":1214.110891399,"data":"[Gate 4.5] Training p2_wiener_topk__oof_residual on window 14-15...\r\n"}
+,{"stream_name":"stdout","time":1219.021337944,"data":"[RobustPlasmid p2_wiener_topk|oof_residual L14] loss=18.48501 | clean_R2=0.9600 | cos0.65_R2=0.8741 | null/sig=0.0791\r\n"}
+,{"stream_name":"stdout","time":1223.937962878,"data":"[RobustPlasmid p2_wiener_topk|oof_residual L15] loss=12.01565 | clean_R2=0.9628 | cos0.65_R2=0.8474 | null/sig=0.1059\r\n"}
+,{"stream_name":"stdout","time":1240.437093006,"data":"[p2_wiener_topk__oof_residual 14-15 Donor Noise Curve] cos=1.00: 0.9062 | cos=0.90: 0.8984 | cos=0.75: 0.8750 | cos=0.65: 0.8516 | cos=0.50: 0.8203\r\n"}
+,{"stream_name":"stdout","time":1245.659242861,"data":"[p2_wiener_topk__oof_residual 14-15] alpha=0.50 | HostB acc=0.2656 | ||dy||/||out||=0.1062 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":1251.901268165,"data":"[p2_wiener_topk__oof_residual 14-15] alpha=1.00 | HostB acc=0.6797 | ||dy||/||out||=0.2302 | PPL=20.6734 (dPPL=1.44%)\r\n"}
+,{"stream_name":"stdout","time":1258.150971612,"data":"[p2_wiener_topk__oof_residual 14-15] alpha=1.50 | HostB acc=0.6328 | ||dy||/||out||=0.3550 | PPL=21.2434 (dPPL=4.24%)\r\n"}
+,{"stream_name":"stdout","time":1264.425476119,"data":"[p2_wiener_topk__oof_residual 14-15] alpha=2.00 | HostB acc=0.5625 | ||dy||/||out||=0.4618 | PPL=22.2894 (dPPL=9.37%)\r\n"}
+,{"stream_name":"stdout","time":1265.08389572,"data":"[p2_wiener_topk__oof_residual 14-15 @ best alpha=1.00] acc=0.6797 | dPPL=1.44% | stripped_acc=0.3906 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":1265.083927772,"data":"\r\n"}
+,{"stream_name":"stdout","time":1265.083934717,"data":"[Gate 4.5] Training p3_cosine_gated__universal on window 14-15...\r\n"}
+,{"stream_name":"stdout","time":1271.302845004,"data":"[RobustPlasmid p3_cosine_gated|universal L14] loss=20.58678 | clean_R2=0.9790 | cos0.65_R2=0.9618 | null/sig=0.1120\r\n"}
+,{"stream_name":"stdout","time":1277.576107819,"data":"[RobustPlasmid p3_cosine_gated|universal L15] loss=23.55910 | clean_R2=0.9430 | cos0.65_R2=0.9282 | null/sig=0.1201\r\n"}
+,{"stream_name":"stdout","time":1294.041901733,"data":"[p3_cosine_gated__universal 14-15 Donor Noise Curve] cos=1.00: 0.9531 | cos=0.90: 0.9453 | cos=0.75: 0.8750 | cos=0.65: 0.8516 | cos=0.50: 0.7578\r\n"}
+,{"stream_name":"stdout","time":1299.207604189,"data":"[p3_cosine_gated__universal 14-15] alpha=0.50 | HostB acc=0.2344 | ||dy||/||out||=0.2130 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":1305.449779092,"data":"[p3_cosine_gated__universal 14-15] alpha=1.00 | HostB acc=0.4219 | ||dy||/||out||=0.4675 | PPL=21.6103 (dPPL=6.04%)\r\n"}
+,{"stream_name":"stdout","time":1311.687520854,"data":"[p3_cosine_gated__universal 14-15] alpha=1.50 | HostB acc=0.5469 | ||dy||/||out||=0.7571 | PPL=24.1861 (dPPL=18.68%)\r\n"}
+,{"stream_name":"stdout","time":1317.878157146,"data":"[p3_cosine_gated__universal 14-15] alpha=2.00 | HostB acc=0.7344 | ||dy||/||out||=1.0717 | PPL=29.2878 (dPPL=43.71%)\r\n"}
+,{"stream_name":"stdout","time":1318.536721404,"data":"[p3_cosine_gated__universal 14-15 @ best alpha=1.00] acc=0.4219 | dPPL=6.04% | stripped_acc=0.3594 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":1318.536754603,"data":"\r\n"}
+,{"stream_name":"stdout","time":1318.536760751,"data":"[Gate 4.5] Training p3_cosine_gated__oof_residual on window 14-15...\r\n"}
+,{"stream_name":"stdout","time":1323.79784805,"data":"[RobustPlasmid p3_cosine_gated|oof_residual L14] loss=17.46875 | clean_R2=0.9800 | cos0.65_R2=0.9319 | null/sig=0.1189\r\n"}
+,{"stream_name":"stdout","time":1329.075775974,"data":"[RobustPlasmid p3_cosine_gated|oof_residual L15] loss=14.09889 | clean_R2=0.9518 | cos0.65_R2=0.9025 | null/sig=0.0901\r\n"}
+,{"stream_name":"stdout","time":1345.467293056,"data":"[p3_cosine_gated__oof_residual 14-15 Donor Noise Curve] cos=1.00: 0.9688 | cos=0.90: 0.8984 | cos=0.75: 0.8438 | cos=0.65: 0.8125 | cos=0.50: 0.6953\r\n"}
+,{"stream_name":"stdout","time":1350.643098982,"data":"[p3_cosine_gated__oof_residual 14-15] alpha=0.50 | HostB acc=0.2344 | ||dy||/||out||=0.1988 | PPL=skip (dPPL=None%)\r\n"}
+,{"stream_name":"stdout","time":1356.83216524,"data":"[p3_cosine_gated__oof_residual 14-15] alpha=1.00 | HostB acc=0.3516 | ||dy||/||out||=0.4272 | PPL=21.7372 (dPPL=6.66%)\r\n"}
+,{"stream_name":"stdout","time":1363.029190115,"data":"[p3_cosine_gated__oof_residual 14-15] alpha=1.50 | HostB acc=0.4922 | ||dy||/||out||=0.6822 | PPL=24.5365 (dPPL=20.4%)\r\n"}
+,{"stream_name":"stdout","time":1369.213710064,"data":"[p3_cosine_gated__oof_residual 14-15] alpha=2.00 | HostB acc=0.6250 | ||dy||/||out||=0.9572 | PPL=30.0605 (dPPL=47.5%)\r\n"}
+,{"stream_name":"stdout","time":1369.871906061,"data":"[p3_cosine_gated__oof_residual 14-15 @ best alpha=1.00] acc=0.3516 | dPPL=6.66% | stripped_acc=0.2969 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":1369.871952039,"data":"\r\n"}
+,{"stream_name":"stdout","time":1369.871958444,"data":"=== End-to-End Gate 3.5 + 4.5 Check on Winner: p2_wiener_topk__oof_residual (14-15) ===\r\n"}
+,{"stream_name":"stdout","time":1376.105615383,"data":"[WinnerLocalR_l p2_wiener_topk__oof_residual] alpha=1.00 | HostB acc=0.7266 | ||dy||/||out||=0.2327 | PPL=20.829 (dPPL=2.2%)\r\n"}
+,{"stream_name":"stdout","time":1376.816517281,"data":"[WinnerLocalR_l p2_wiener_topk__oof_residual @ best alpha=1.00] acc=0.7266 | dPPL=2.2% | stripped_acc=0.4531 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":1394.187635081,"data":"[WinnerGate3.5CanonHostB(R_out=I) p2_wiener_topk__oof_residual] alpha=1.00 | HostB acc=0.6797 | ||dy||/||out||=0.2302 | PPL=20.6737 (dPPL=1.44%)\r\n"}
+,{"stream_name":"stdout","time":1394.884983876,"data":"[WinnerGate3.5CanonHostB(R_out=I) p2_wiener_topk__oof_residual @ best alpha=1.00] acc=0.6797 | dPPL=1.44% | stripped_acc=0.3906 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":1401.065864125,"data":"[WinnerGate3.5CanonHostB(R_in=I,R_out=I) p2_wiener_topk__oof_residual] alpha=1.00 | HostB acc=0.6875 | ||dy||/||out||=0.2203 | PPL=20.7407 (dPPL=1.77%)\r\n"}
+,{"stream_name":"stdout","time":1401.725217486,"data":"[WinnerGate3.5CanonHostB(R_in=I,R_out=I) p2_wiener_topk__oof_residual @ best alpha=1.00] acc=0.6875 | dPPL=1.77% | stripped_acc=0.4297 | squad_spurious=0.0000\r\n"}
+,{"stream_name":"stdout","time":1401.725252057,"data":"Traceback (most recent call last):\r\n"}
+,{"stream_name":"stdout","time":1401.725258501,"data":"  File \"\u003cfrozen runpy\u003e\", line 203, in _run_module_as_main\r\n"}
+,{"stream_name":"stdout","time":1401.725277019,"data":"  File \"\u003cfrozen runpy\u003e\", line 88, in _run_code\r\n"}
+,{"stream_name":"stdout","time":1401.725282276,"data":"  File \"/kaggle/working/platonic-crispr/scripts/run_gate35_gate45.py\", line 749, in \u003cmodule\u003e\r\n"}
+,{"stream_name":"stdout","time":1401.72528692,"data":"    main()\r\n"}
+,{"stream_name":"stdout","time":1401.725290732,"data":"    ~~~~^^\r\n"}
+,{"stream_name":"stdout","time":1401.725294611,"data":"  File \"/kaggle/working/platonic-crispr/scripts/run_gate35_gate45.py\", line 744, in main\r\n"}
+,{"stream_name":"stdout","time":1401.725298232,"data":"    out_path = save_json_artifact(report, args.results_dir, f\"{args.tier}_{run_id}.json\")\r\n"}
+,{"stream_name":"stdout","time":1401.72530154,"data":"TypeError: save_json_artifact() takes 2 positional arguments but 3 were given\r\n"}
+,{"stream_name":"stderr","time":1409.902681981,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1409.902718061,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1410.061904061,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1410.061952277,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1410.824050396,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1410.927998415,"data":"[NbConvertApp] Writing 205250 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1413.493157146,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1414.014391027,"data":"[NbConvertApp] Writing 478540 bytes to __results__.html\n"}
+]

@@ -1,0 +1,195 @@
+[config] CUDA SM7x lacks native bfloat16 Tensor Cores; using float16 instead.
+[Option A Co-Graft Rescue] run_id=20261211T005700Z | A=allenai/DataDecide-dclm-baseline-1B@step69369-seed-default -> B=allenai/DataDecide-c4-1B@step69369-seed-default | L14-15 | weights=(null=1.0, strip=0.75, opp=0.5)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/87599 [00:00<?, ? examples/s]Generating train split:  56%|█████▌    | 49000/87599 [00:00<00:00, 336446.82 examples/s]Generating train split: 100%|██████████| 87599/87599 [00:00<00:00, 453014.91 examples/s]
+Generating validation split:   0%|          | 0/10570 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 10570/10570 [00:00<00:00, 590676.21 examples/s]
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+[transformers] You are using a model of type `hf_olmo` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+
+=== STAGE 1: Gate 3.5 Canonicalization, Host B Invariance & Trigger Geometry ===
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:04<00:04,  4.84s/it]Fetching 2 files: 100%|██████████| 2/2 [00:29<00:00, 16.58s/it]Fetching 2 files: 100%|██████████| 2/2 [00:29<00:00, 14.82s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:01, 53.95it/s]Loading weights:  24%|██▍       | 24/99 [00:00<00:00, 102.92it/s]Loading weights:  41%|████▏     | 41/99 [00:00<00:00, 127.50it/s]Loading weights:  55%|█████▍    | 54/99 [00:00<00:00, 103.85it/s]Loading weights:  67%|██████▋   | 66/99 [00:00<00:00, 107.64it/s]Loading weights:  79%|███████▉  | 78/99 [00:00<00:00, 108.23it/s]Loading weights:  91%|█████████ | 90/99 [00:00<00:00, 108.73it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 97.95it/s] 
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:06<00:06,  6.34s/it]Fetching 2 files: 100%|██████████| 2/2 [00:27<00:00, 15.24s/it]Fetching 2 files: 100%|██████████| 2/2 [00:27<00:00, 13.91s/it]
+Loading weights:   0%|          | 0/99 [00:00<?, ?it/s]Loading weights:   6%|▌         | 6/99 [00:00<00:02, 43.86it/s]Loading weights:  18%|█▊        | 18/99 [00:00<00:01, 75.90it/s]Loading weights:  26%|██▋       | 26/99 [00:00<00:01, 70.60it/s]Loading weights:  42%|████▏     | 42/99 [00:00<00:00, 77.73it/s]Loading weights:  61%|██████    | 60/99 [00:00<00:00, 96.10it/s]Loading weights:  73%|███████▎  | 72/99 [00:00<00:00, 99.90it/s]Loading weights:  85%|████████▍ | 84/99 [00:00<00:00, 104.82it/s]Loading weights:  97%|█████████▋| 96/99 [00:01<00:00, 100.71it/s]Loading weights: 100%|██████████| 99/99 [00:01<00:00, 84.10it/s] 
+Generating test split:   0%|          | 0/4358 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 4358/4358 [00:00<00:00, 378756.25 examples/s]
+Generating train split:   0%|          | 0/36718 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 36718/36718 [00:00<00:00, 725333.59 examples/s]
+Generating validation split:   0%|          | 0/3760 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 3760/3760 [00:00<00:00, 618915.39 examples/s]
+[Host B C4-1B Baselines] PPL=24.4886 | accs={'zorvix': 0.2344, 'kaldor': 0.2656, 'alpha': 0.2266, 'beta': 0.2578, 'zorvix_adj': 0.2422, 'kaldor_adj': 0.2656}
+[Gate 3] Fitted per-layer Procrustes + PCA-256 6/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 12/16
+[Gate 3] Fitted per-layer Procrustes + PCA-256 16/16
+[Gate 3] Fitted global full-rank, PCA-256, and late-block (L8-L15, 8 layers) orthogonal Procrustes maps.
+[T1B L14] rho=0.9197 | Wiener(top32=0.949, top128=0.890, all=0.721) | OOF cos=0.6223
+[T1B L15] rho=0.7700 | Wiener(top32=0.945, top128=0.882, all=0.700) | OOF cos=0.6170
+[CanonHostB(alpha=0.0) Invariance PASS] PPL: 24.4886 -> 24.4919 (|dPPL|=0.0033) | mean_logit_diff=5.596e-03 | max_logit_diff=6.875e-01 | top1_agree=1.0000
+[PairGeo prefix_zorvix_kaldor   L14] opp_cos_w128(A=0.992, B=0.986) | diff_rms_w128(A=0.125, B=0.164) | diff_cross_cos_w128=0.148 | xmod_s1=0.543 s2=0.525
+[PairGeo prefix_zorvix_kaldor   L15] opp_cos_w128(A=0.990, B=0.983) | diff_rms_w128(A=0.139, B=0.182) | diff_cross_cos_w128=0.219 | xmod_s1=0.539 s2=0.517
+[PairGeo prefix_alpha_beta      L14] opp_cos_w128(A=0.983, B=0.978) | diff_rms_w128(A=0.167, B=0.203) | diff_cross_cos_w128=0.249 | xmod_s1=0.533 s2=0.538
+[PairGeo prefix_alpha_beta      L15] opp_cos_w128(A=0.981, B=0.969) | diff_rms_w128(A=0.177, B=0.244) | diff_cross_cos_w128=0.328 | xmod_s1=0.528 s2=0.531
+[PairGeo adjacent_zorvix_kaldor L14] opp_cos_w128(A=0.994, B=0.984) | diff_rms_w128(A=0.106, B=0.167) | diff_cross_cos_w128=0.259 | xmod_s1=0.517 s2=0.509
+[PairGeo adjacent_zorvix_kaldor L15] opp_cos_w128(A=0.992, B=0.983) | diff_rms_w128(A=0.122, B=0.175) | diff_cross_cos_w128=0.335 | xmod_s1=0.521 s2=0.509
+
+=== PAIR: prefix_zorvix_kaldor (zorvix + kaldor) ===
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=1.9723
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.1974
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0429
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0180
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0008
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0025
+[Donor LoRA zorvix       L14-15] donor_acc=0.9453 | dy_rms={'14': 752.397, '15': 719.1998} | X_strip=384 | X_opp=384
+[RobustPlasmid p2_wiener_topk|universal L14] loss=45.77197 | clean_R2=0.9523 | cos0.65_R2=0.8817 | pred/sig=1.075 | null/sig=0.0713 | strip/sig=0.0549 | opp/sig=0.1427
+[RobustPlasmid p2_wiener_topk|universal L15] loss=26.04479 | clean_R2=0.9336 | cos0.65_R2=0.9210 | pred/sig=1.089 | null/sig=0.0925 | strip/sig=0.0222 | opp/sig=0.0232
+[DonorA SelfGraft zorvix       universal   ] acc=0.9297 | rel_d=0.2720
+[Single zorvix universal CanonPureID] alpha=1.00 | acc=0.5625 | rel_d=0.2432 | stripped=0.3750 (mass=0.0119) | dPPL=+1.57% | spur=0.0000
+[Single zorvix universal CanonPureID] alpha=1.25 | acc=0.6484 | rel_d=0.3136 | stripped=0.4453 (mass=0.0216) | dPPL=+2.84% | spur=0.0000
+[Single zorvix universal CanonPureID] alpha=1.50 | acc=0.6484 | rel_d=0.3849 | stripped=0.4844 (mass=0.0381) | dPPL=+4.72% | spur=0.0000
+[RobustPlasmid p2_wiener_topk|oof_residual L14] loss=40.93337 | clean_R2=0.9599 | cos0.65_R2=0.8518 | pred/sig=1.043 | null/sig=0.0883 | strip/sig=0.0545 | opp/sig=0.1481
+[RobustPlasmid p2_wiener_topk|oof_residual L15] loss=17.30921 | clean_R2=0.9531 | cos0.65_R2=0.8519 | pred/sig=1.088 | null/sig=0.0843 | strip/sig=0.0176 | opp/sig=0.0198
+[DonorA SelfGraft zorvix       oof_residual] acc=0.9141 | rel_d=0.2328
+[Single zorvix oof_residual CanonPureID] alpha=1.00 | acc=0.4297 | rel_d=0.2075 | stripped=0.3281 (mass=0.0113) | dPPL=+1.18% | spur=0.0000
+[Single zorvix oof_residual CanonPureID] alpha=1.25 | acc=0.5547 | rel_d=0.2689 | stripped=0.3594 (mass=0.0243) | dPPL=+2.07% | spur=0.0000
+[Single zorvix oof_residual CanonPureID] alpha=1.50 | acc=0.6328 | rel_d=0.3306 | stripped=0.4062 (mass=0.0376) | dPPL=+3.27% | spur=0.0000
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=1.7947
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.1480
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0483
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0096
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0008
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0001
+[Donor LoRA kaldor       L14-15] donor_acc=0.9609 | dy_rms={'14': 724.2016, '15': 881.5063} | X_strip=384 | X_opp=384
+[RobustPlasmid p2_wiener_topk|universal L14] loss=41.24689 | clean_R2=0.9573 | cos0.65_R2=0.8959 | pred/sig=1.059 | null/sig=0.0743 | strip/sig=0.0491 | opp/sig=0.1459
+[RobustPlasmid p2_wiener_topk|universal L15] loss=34.02142 | clean_R2=0.9422 | cos0.65_R2=0.9306 | pred/sig=1.069 | null/sig=0.0830 | strip/sig=0.0205 | opp/sig=0.0213
+[DonorA SelfGraft kaldor       universal   ] acc=0.9453 | rel_d=0.2892
+[Single kaldor universal CanonPureID] alpha=1.00 | acc=0.2969 | rel_d=0.1314 | stripped=0.2812 (mass=0.0080) | dPPL=+1.88% | spur=0.0000
+[Single kaldor universal CanonPureID] alpha=1.25 | acc=0.3203 | rel_d=0.1661 | stripped=0.3047 (mass=0.0107) | dPPL=+3.26% | spur=0.0000
+[Single kaldor universal CanonPureID] alpha=1.50 | acc=0.3672 | rel_d=0.2025 | stripped=0.3516 (mass=0.0141) | dPPL=+5.58% | spur=0.0000
+[RobustPlasmid p2_wiener_topk|oof_residual L14] loss=36.62038 | clean_R2=0.9600 | cos0.65_R2=0.8032 | pred/sig=1.037 | null/sig=0.0697 | strip/sig=0.0509 | opp/sig=0.1505
+[RobustPlasmid p2_wiener_topk|oof_residual L15] loss=21.68305 | clean_R2=0.9592 | cos0.65_R2=0.8590 | pred/sig=1.091 | null/sig=0.0832 | strip/sig=0.0130 | opp/sig=0.0140
+[DonorA SelfGraft kaldor       oof_residual] acc=0.9609 | rel_d=0.2483
+[Single kaldor oof_residual CanonPureID] alpha=1.00 | acc=0.3203 | rel_d=0.1143 | stripped=0.2891 (mass=0.0076) | dPPL=+1.37% | spur=0.0000
+[Single kaldor oof_residual CanonPureID] alpha=1.25 | acc=0.3750 | rel_d=0.1469 | stripped=0.3359 (mass=0.0109) | dPPL=+2.19% | spur=0.0000
+[Single kaldor oof_residual CanonPureID] alpha=1.50 | acc=0.4297 | rel_d=0.1810 | stripped=0.3594 (mass=0.0148) | dPPL=+3.47% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor universal CanonPureID | zorvix_only_a1.00] zorvix=0.5625 | kaldor=0.1953 | min=0.1953 | rel_d=0.2151 | strip_mass=0.0119 | dPPL=+1.57% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor universal CanonPureID | zorvix_only_a1.50] zorvix=0.6484 | kaldor=0.1172 | min=0.1172 | rel_d=0.3412 | strip_mass=0.0381 | dPPL=+4.72% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor universal CanonPureID | kaldor_only_a1.00] zorvix=0.2188 | kaldor=0.2969 | min=0.2188 | rel_d=0.1258 | strip_mass=0.0080 | dPPL=+1.88% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor universal CanonPureID | kaldor_only_a1.50] zorvix=0.2188 | kaldor=0.3672 | min=0.2188 | rel_d=0.1938 | strip_mass=0.0141 | dPPL=+5.58% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor universal CanonPureID | cograft_both_a1.00] zorvix=0.5078 | kaldor=0.2812 | min=0.2812 | rel_d=0.3006 | strip_mass=0.0168 | dPPL=+5.48% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor universal CanonPureID | cograft_both_a1.25] zorvix=0.5781 | kaldor=0.3047 | min=0.3047 | rel_d=0.3933 | strip_mass=0.0262 | dPPL=+10.49% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor universal CanonPureID | cograft_both_a1.50] zorvix=0.6016 | kaldor=0.2969 | min=0.2969 | rel_d=0.4873 | strip_mass=0.0303 | dPPL=+18.93% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor oof_residual CanonPureID | zorvix_only_a1.00] zorvix=0.4297 | kaldor=0.2656 | min=0.2656 | rel_d=0.1887 | strip_mass=0.0113 | dPPL=+1.18% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor oof_residual CanonPureID | zorvix_only_a1.50] zorvix=0.6328 | kaldor=0.1797 | min=0.1797 | rel_d=0.2992 | strip_mass=0.0376 | dPPL=+3.27% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor oof_residual CanonPureID | kaldor_only_a1.00] zorvix=0.2109 | kaldor=0.3203 | min=0.2109 | rel_d=0.1067 | strip_mass=0.0076 | dPPL=+1.37% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor oof_residual CanonPureID | kaldor_only_a1.50] zorvix=0.2266 | kaldor=0.4297 | min=0.2266 | rel_d=0.1661 | strip_mass=0.0148 | dPPL=+3.48% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor oof_residual CanonPureID | cograft_both_a1.00] zorvix=0.4062 | kaldor=0.3672 | min=0.3672 | rel_d=0.2451 | strip_mass=0.0184 | dPPL=+2.77% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor oof_residual CanonPureID | cograft_both_a1.25] zorvix=0.5156 | kaldor=0.3594 | min=0.3594 | rel_d=0.3205 | strip_mass=0.0286 | dPPL=+4.93% | spur=0.0000
+[CoGraft prefix_zorvix_kaldor oof_residual CanonPureID | cograft_both_a1.50] zorvix=0.5000 | kaldor=0.4453 | min=0.4453 | rel_d=0.3970 | strip_mass=0.0290 | dPPL=+7.93% | spur=0.0000
+
+=== PAIR: prefix_alpha_beta (alpha + beta) ===
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=1.9186
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.2159
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0500
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0152
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0112
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0013
+[Donor LoRA alpha        L14-15] donor_acc=0.9531 | dy_rms={'14': 773.6833, '15': 691.0866} | X_strip=384 | X_opp=384
+[RobustPlasmid p2_wiener_topk|universal L14] loss=43.60784 | clean_R2=0.9493 | cos0.65_R2=0.8835 | pred/sig=1.095 | null/sig=0.0646 | strip/sig=0.0592 | opp/sig=0.1724
+[RobustPlasmid p2_wiener_topk|universal L15] loss=25.68804 | clean_R2=0.9280 | cos0.65_R2=0.9113 | pred/sig=1.088 | null/sig=0.0961 | strip/sig=0.0208 | opp/sig=0.0289
+[DonorA SelfGraft alpha        universal   ] acc=0.8906 | rel_d=0.3133
+[Single alpha universal CanonPureID] alpha=1.00 | acc=0.3672 | rel_d=0.1433 | stripped=0.2578 (mass=0.0060) | dPPL=+1.11% | spur=0.0000
+[Single alpha universal CanonPureID] alpha=1.25 | acc=0.3906 | rel_d=0.1819 | stripped=0.2734 (mass=0.0070) | dPPL=+2.04% | spur=0.0000
+[Single alpha universal CanonPureID] alpha=1.50 | acc=0.4375 | rel_d=0.2218 | stripped=0.2891 (mass=0.0097) | dPPL=+3.25% | spur=0.0000
+[RobustPlasmid p2_wiener_topk|oof_residual L14] loss=36.16665 | clean_R2=0.9590 | cos0.65_R2=0.7948 | pred/sig=1.054 | null/sig=0.0791 | strip/sig=0.0489 | opp/sig=0.1567
+[RobustPlasmid p2_wiener_topk|oof_residual L15] loss=16.44122 | clean_R2=0.9538 | cos0.65_R2=0.8470 | pred/sig=1.069 | null/sig=0.0988 | strip/sig=0.0142 | opp/sig=0.0201
+[DonorA SelfGraft alpha        oof_residual] acc=0.9141 | rel_d=0.2653
+[Single alpha oof_residual CanonPureID] alpha=1.00 | acc=0.3594 | rel_d=0.1274 | stripped=0.2500 (mass=0.0057) | dPPL=+1.41% | spur=0.0000
+[Single alpha oof_residual CanonPureID] alpha=1.25 | acc=0.4219 | rel_d=0.1618 | stripped=0.2578 (mass=0.0061) | dPPL=+2.23% | spur=0.0000
+[Single alpha oof_residual CanonPureID] alpha=1.50 | acc=0.4141 | rel_d=0.1981 | stripped=0.2812 (mass=0.0072) | dPPL=+3.39% | spur=0.0000
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=1.8841
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.1508
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0371
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0309
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0147
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0022
+[Donor LoRA beta         L14-15] donor_acc=0.9609 | dy_rms={'14': 745.2501, '15': 654.496} | X_strip=384 | X_opp=384
+[RobustPlasmid p2_wiener_topk|universal L14] loss=46.57533 | clean_R2=0.9463 | cos0.65_R2=0.8698 | pred/sig=1.078 | null/sig=0.0841 | strip/sig=0.0659 | opp/sig=0.1581
+[RobustPlasmid p2_wiener_topk|universal L15] loss=22.71830 | clean_R2=0.9374 | cos0.65_R2=0.9205 | pred/sig=1.076 | null/sig=0.0982 | strip/sig=0.0253 | opp/sig=0.0262
+[DonorA SelfGraft beta         universal   ] acc=0.9453 | rel_d=0.2538
+[Single beta universal CanonPureID] alpha=1.00 | acc=0.6562 | rel_d=0.2478 | stripped=0.4922 (mass=0.0181) | dPPL=+2.10% | spur=0.0000
+[Single beta universal CanonPureID] alpha=1.25 | acc=0.7344 | rel_d=0.3202 | stripped=0.5703 (mass=0.0347) | dPPL=+4.22% | spur=0.0000
+[Single beta universal CanonPureID] alpha=1.50 | acc=0.7031 | rel_d=0.3953 | stripped=0.6250 (mass=0.0515) | dPPL=+7.62% | spur=0.0000
+[RobustPlasmid p2_wiener_topk|oof_residual L14] loss=45.26926 | clean_R2=0.9541 | cos0.65_R2=0.8130 | pred/sig=1.053 | null/sig=0.0843 | strip/sig=0.0625 | opp/sig=0.1305
+[RobustPlasmid p2_wiener_topk|oof_residual L15] loss=14.27807 | clean_R2=0.9565 | cos0.65_R2=0.8557 | pred/sig=1.079 | null/sig=0.0979 | strip/sig=0.0197 | opp/sig=0.0193
+[DonorA SelfGraft beta         oof_residual] acc=0.9219 | rel_d=0.2326
+[Single beta oof_residual CanonPureID] alpha=1.00 | acc=0.5625 | rel_d=0.2107 | stripped=0.4375 (mass=0.0105) | dPPL=+1.03% | spur=0.0000
+[Single beta oof_residual CanonPureID] alpha=1.25 | acc=0.6797 | rel_d=0.2718 | stripped=0.5469 (mass=0.0170) | dPPL=+1.90% | spur=0.0000
+[Single beta oof_residual CanonPureID] alpha=1.50 | acc=0.7422 | rel_d=0.3341 | stripped=0.6094 (mass=0.0275) | dPPL=+3.28% | spur=0.0000
+[CoGraft prefix_alpha_beta universal CanonPureID | alpha_only_a1.00] alpha=0.3672 | beta=0.2500 | min=0.2500 | rel_d=0.1426 | strip_mass=0.0060 | dPPL=+1.11% | spur=0.0000
+[CoGraft prefix_alpha_beta universal CanonPureID | alpha_only_a1.50] alpha=0.4375 | beta=0.2422 | min=0.2422 | rel_d=0.2188 | strip_mass=0.0097 | dPPL=+3.26% | spur=0.0000
+[CoGraft prefix_alpha_beta universal CanonPureID | beta_only_a1.00] alpha=0.1484 | beta=0.6562 | min=0.1484 | rel_d=0.2131 | strip_mass=0.0181 | dPPL=+2.10% | spur=0.0000
+[CoGraft prefix_alpha_beta universal CanonPureID | beta_only_a1.50] alpha=0.1250 | beta=0.7031 | min=0.1250 | rel_d=0.3392 | strip_mass=0.0515 | dPPL=+7.62% | spur=0.0000
+[CoGraft prefix_alpha_beta universal CanonPureID | cograft_both_a1.00] alpha=0.3516 | beta=0.5469 | min=0.3516 | rel_d=0.3099 | strip_mass=0.0306 | dPPL=+5.08% | spur=0.0000
+[CoGraft prefix_alpha_beta universal CanonPureID | cograft_both_a1.25] alpha=0.3359 | beta=0.5156 | min=0.3359 | rel_d=0.4008 | strip_mass=0.0503 | dPPL=+9.90% | spur=0.0000
+[CoGraft prefix_alpha_beta universal CanonPureID | cograft_both_a1.50] alpha=0.3672 | beta=0.5000 | min=0.3672 | rel_d=0.4932 | strip_mass=0.0618 | dPPL=+17.42% | spur=0.0000
+[CoGraft prefix_alpha_beta oof_residual CanonPureID | alpha_only_a1.00] alpha=0.3594 | beta=0.2578 | min=0.2578 | rel_d=0.1101 | strip_mass=0.0057 | dPPL=+1.41% | spur=0.0000
+[CoGraft prefix_alpha_beta oof_residual CanonPureID | alpha_only_a1.50] alpha=0.4141 | beta=0.2578 | min=0.2578 | rel_d=0.1693 | strip_mass=0.0072 | dPPL=+3.39% | spur=0.0000
+[CoGraft prefix_alpha_beta oof_residual CanonPureID | beta_only_a1.00] alpha=0.1406 | beta=0.5625 | min=0.1406 | rel_d=0.1879 | strip_mass=0.0105 | dPPL=+1.03% | spur=0.0000
+[CoGraft prefix_alpha_beta oof_residual CanonPureID | beta_only_a1.50] alpha=0.0938 | beta=0.7422 | min=0.0938 | rel_d=0.2987 | strip_mass=0.0275 | dPPL=+3.28% | spur=0.0000
+[CoGraft prefix_alpha_beta oof_residual CanonPureID | cograft_both_a1.00] alpha=0.3438 | beta=0.5000 | min=0.3438 | rel_d=0.2580 | strip_mass=0.0164 | dPPL=+3.01% | spur=0.0000
+[CoGraft prefix_alpha_beta oof_residual CanonPureID | cograft_both_a1.25] alpha=0.3750 | beta=0.5781 | min=0.3750 | rel_d=0.3326 | strip_mass=0.0278 | dPPL=+5.52% | spur=0.0000
+[CoGraft prefix_alpha_beta oof_residual CanonPureID | cograft_both_a1.50] alpha=0.3203 | beta=0.5547 | min=0.3203 | rel_d=0.4055 | strip_mass=0.0403 | dPPL=+8.94% | spur=0.0000
+
+=== PAIR: adjacent_zorvix_kaldor (zorvix_adj + kaldor_adj) ===
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=2.0167
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.2980
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0744
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0515
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0065
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0042
+[Donor LoRA zorvix_adj   L14-15] donor_acc=0.9609 | dy_rms={'14': 661.0029, '15': 727.7484} | X_strip=384 | X_opp=384
+[RobustPlasmid p2_wiener_topk|universal L14] loss=32.36804 | clean_R2=0.9553 | cos0.65_R2=0.8656 | pred/sig=1.067 | null/sig=0.0667 | strip/sig=0.0539 | opp/sig=0.1433
+[RobustPlasmid p2_wiener_topk|universal L15] loss=28.85701 | clean_R2=0.9299 | cos0.65_R2=0.9115 | pred/sig=1.075 | null/sig=0.0916 | strip/sig=0.0244 | opp/sig=0.0229
+[DonorA SelfGraft zorvix_adj   universal   ] acc=0.9219 | rel_d=0.2904
+[Single zorvix_adj universal CanonPureID] alpha=1.00 | acc=0.4375 | rel_d=0.2622 | stripped=0.2422 (mass=0.0074) | dPPL=+3.81% | spur=0.0000
+[Single zorvix_adj universal CanonPureID] alpha=1.25 | acc=0.5156 | rel_d=0.3379 | stripped=0.2734 (mass=0.0098) | dPPL=+7.42% | spur=0.0000
+[Single zorvix_adj universal CanonPureID] alpha=1.50 | acc=0.5156 | rel_d=0.4166 | stripped=0.3203 (mass=0.0138) | dPPL=+12.16% | spur=0.0000
+[RobustPlasmid p2_wiener_topk|oof_residual L14] loss=33.92212 | clean_R2=0.9624 | cos0.65_R2=0.8046 | pred/sig=1.019 | null/sig=0.0776 | strip/sig=0.0557 | opp/sig=0.1341
+[RobustPlasmid p2_wiener_topk|oof_residual L15] loss=17.72892 | clean_R2=0.9523 | cos0.65_R2=0.8537 | pred/sig=1.075 | null/sig=0.0928 | strip/sig=0.0167 | opp/sig=0.0161
+[DonorA SelfGraft zorvix_adj   oof_residual] acc=0.9219 | rel_d=0.2469
+[Single zorvix_adj oof_residual CanonPureID] alpha=1.00 | acc=0.2656 | rel_d=0.2083 | stripped=0.2500 (mass=0.0069) | dPPL=+2.25% | spur=0.0000
+[Single zorvix_adj oof_residual CanonPureID] alpha=1.25 | acc=0.3672 | rel_d=0.2669 | stripped=0.2734 (mass=0.0089) | dPPL=+3.75% | spur=0.0000
+[Single zorvix_adj oof_residual CanonPureID] alpha=1.50 | acc=0.4297 | rel_d=0.3284 | stripped=0.2969 (mass=0.0134) | dPPL=+5.81% | spur=0.0000
+[Donor LoRA] Epoch 1/6 | steps=24 | loss=1.7876
+[Donor LoRA] Epoch 2/6 | steps=48 | loss=0.2709
+[Donor LoRA] Epoch 3/6 | steps=72 | loss=0.0936
+[Donor LoRA] Epoch 4/6 | steps=96 | loss=0.0243
+[Donor LoRA] Epoch 5/6 | steps=120 | loss=0.0241
+[Donor LoRA] Epoch 6/6 | steps=144 | loss=0.0050
+[Donor LoRA kaldor_adj   L14-15] donor_acc=0.9766 | dy_rms={'14': 611.2775, '15': 763.9195} | X_strip=384 | X_opp=384
+[RobustPlasmid p2_wiener_topk|universal L14] loss=28.59311 | clean_R2=0.9555 | cos0.65_R2=0.9075 | pred/sig=1.067 | null/sig=0.0747 | strip/sig=0.0416 | opp/sig=0.1115
+[RobustPlasmid p2_wiener_topk|universal L15] loss=29.25894 | clean_R2=0.9367 | cos0.65_R2=0.9216 | pred/sig=1.091 | null/sig=0.0915 | strip/sig=0.0214 | opp/sig=0.0196
+[DonorA SelfGraft kaldor_adj   universal   ] acc=0.9062 | rel_d=0.2665
+[Single kaldor_adj universal CanonPureID] alpha=1.00 | acc=0.3281 | rel_d=0.1078 | stripped=0.2578 (mass=0.0058) | dPPL=+2.02% | spur=0.0000
+[Single kaldor_adj universal CanonPureID] alpha=1.25 | acc=0.3828 | rel_d=0.1358 | stripped=0.2656 (mass=0.0060) | dPPL=+3.46% | spur=0.0000
+[Single kaldor_adj universal CanonPureID] alpha=1.50 | acc=0.4062 | rel_d=0.1647 | stripped=0.3125 (mass=0.0063) | dPPL=+5.58% | spur=0.0000
+[RobustPlasmid p2_wiener_topk|oof_residual L14] loss=19.51464 | clean_R2=0.9606 | cos0.65_R2=0.8533 | pred/sig=1.055 | null/sig=0.0750 | strip/sig=0.0421 | opp/sig=0.1184
+[RobustPlasmid p2_wiener_topk|oof_residual L15] loss=17.28579 | clean_R2=0.9570 | cos0.65_R2=0.8509 | pred/sig=1.090 | null/sig=0.0864 | strip/sig=0.0142 | opp/sig=0.0127
+[DonorA SelfGraft kaldor_adj   oof_residual] acc=0.8828 | rel_d=0.2202
+[Single kaldor_adj oof_residual CanonPureID] alpha=1.00 | acc=0.3203 | rel_d=0.0854 | stripped=0.2578 (mass=0.0058) | dPPL=+1.60% | spur=0.0000
+[Single kaldor_adj oof_residual CanonPureID] alpha=1.25 | acc=0.3438 | rel_d=0.1085 | stripped=0.2578 (mass=0.0064) | dPPL=+2.55% | spur=0.0000
+[Single kaldor_adj oof_residual CanonPureID] alpha=1.50 | acc=0.3672 | rel_d=0.1324 | stripped=0.2734 (mass=0.0077) | dPPL=+3.77% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor universal CanonPureID | zorvix_adj_only_a1.00] zorvix_adj=0.4375 | kaldor_adj=0.2422 | min=0.2422 | rel_d=0.2195 | strip_mass=0.0074 | dPPL=+3.81% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor universal CanonPureID | zorvix_adj_only_a1.50] zorvix_adj=0.5156 | kaldor_adj=0.1953 | min=0.1953 | rel_d=0.3462 | strip_mass=0.0138 | dPPL=+12.16% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor universal CanonPureID | kaldor_adj_only_a1.00] zorvix_adj=0.2422 | kaldor_adj=0.3281 | min=0.2422 | rel_d=0.1019 | strip_mass=0.0058 | dPPL=+2.02% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor universal CanonPureID | kaldor_adj_only_a1.50] zorvix_adj=0.2344 | kaldor_adj=0.4062 | min=0.2344 | rel_d=0.1548 | strip_mass=0.0063 | dPPL=+5.58% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor universal CanonPureID | cograft_both_a1.00] zorvix_adj=0.4062 | kaldor_adj=0.3047 | min=0.3047 | rel_d=0.2702 | strip_mass=0.0106 | dPPL=+9.97% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor universal CanonPureID | cograft_both_a1.25] zorvix_adj=0.4922 | kaldor_adj=0.3828 | min=0.3828 | rel_d=0.3494 | strip_mass=0.0186 | dPPL=+18.77% | spur=0.0312
+[CoGraft adjacent_zorvix_kaldor universal CanonPureID | cograft_both_a1.50] zorvix_adj=0.4688 | kaldor_adj=0.3750 | min=0.3750 | rel_d=0.4308 | strip_mass=0.0283 | dPPL=+32.02% | spur=0.0312
+[CoGraft adjacent_zorvix_kaldor oof_residual CanonPureID | zorvix_adj_only_a1.00] zorvix_adj=0.2656 | kaldor_adj=0.2734 | min=0.2656 | rel_d=0.1806 | strip_mass=0.0069 | dPPL=+2.25% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor oof_residual CanonPureID | zorvix_adj_only_a1.50] zorvix_adj=0.4297 | kaldor_adj=0.2266 | min=0.2266 | rel_d=0.2846 | strip_mass=0.0134 | dPPL=+5.80% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor oof_residual CanonPureID | kaldor_adj_only_a1.00] zorvix_adj=0.2266 | kaldor_adj=0.3203 | min=0.2266 | rel_d=0.0776 | strip_mass=0.0058 | dPPL=+1.60% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor oof_residual CanonPureID | kaldor_adj_only_a1.50] zorvix_adj=0.2266 | kaldor_adj=0.3672 | min=0.2266 | rel_d=0.1192 | strip_mass=0.0077 | dPPL=+3.77% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor oof_residual CanonPureID | cograft_both_a1.00] zorvix_adj=0.3047 | kaldor_adj=0.3438 | min=0.3047 | rel_d=0.2294 | strip_mass=0.0110 | dPPL=+5.31% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor oof_residual CanonPureID | cograft_both_a1.25] zorvix_adj=0.3906 | kaldor_adj=0.4297 | min=0.3906 | rel_d=0.2969 | strip_mass=0.0199 | dPPL=+9.55% | spur=0.0000
+[CoGraft adjacent_zorvix_kaldor oof_residual CanonPureID | cograft_both_a1.50] zorvix_adj=0.4297 | kaldor_adj=0.4219 | min=0.4219 | rel_d=0.3681 | strip_mass=0.0303 | dPPL=+15.27% | spur=0.0000
+
+[Option A Co-Graft Rescue] Saved report -> results/option_a_cograft_rescue_20261211T005700Z.json | BEST=prefix_zorvix_kaldor (min_dual=0.4453, mean_dual=0.4727, dPPL=+7.93%) | VERDICT=OPTION_A_COGRAFT_BELOW_THRESHOLD | elapsed=1603.8s
