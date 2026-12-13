@@ -1,0 +1,78 @@
+[{"stream_name":"stderr","time":12.541210218,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.541266705,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.541273622,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.541277409,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":13.454604547,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":13.454640235,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":13.454646276,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":13.454650758,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":16.260684147,"data":"Downloading tiiuae/falcon-mamba-7b (safetensors + json + tokenizer) to /kaggle/working/falcon-mamba-7b\n"}
+,{"stream_name":"stderr","time":16.667051687,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":16.667083173,"data":"\n"}
+,{"stream_name":"stderr","time":16.667088242,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":66.285058955,"data":"MANIFEST: {\n"}
+,{"stream_name":"stdout","time":66.28510281,"data":"  \"repo_id\": \"tiiuae/falcon-mamba-7b\",\n"}
+,{"stream_name":"stdout","time":66.285109362,"data":"  \"local_dir\": \"/kaggle/working/falcon-mamba-7b\",\n"}
+,{"stream_name":"stdout","time":66.285114256,"data":"  \"elapsed_sec\": 50.02,\n"}
+,{"stream_name":"stdout","time":66.285118887,"data":"  \"num_files\": 9,\n"}
+,{"stream_name":"stdout","time":66.285123278,"data":"  \"total_bytes\": 14548190942,\n"}
+,{"stream_name":"stdout","time":66.285127931,"data":"  \"total_gb\": 13.549,\n"}
+,{"stream_name":"stdout","time":66.285132064,"data":"  \"files\": [\n"}
+,{"stream_name":"stdout","time":66.285136305,"data":"    {\n"}
+,{"stream_name":"stdout","time":66.285140701,"data":"      \"name\": \"config.json\",\n"}
+,{"stream_name":"stdout","time":66.285145363,"data":"      \"gb\": 0.0\n"}
+,{"stream_name":"stdout","time":66.285149675,"data":"    },\n"}
+,{"stream_name":"stdout","time":66.28515404,"data":"    {\n"}
+,{"stream_name":"stdout","time":66.285158147,"data":"      \"name\": \"generation_config.json\",\n"}
+,{"stream_name":"stdout","time":66.285162674,"data":"      \"gb\": 0.0\n"}
+,{"stream_name":"stdout","time":66.285166635,"data":"    },\n"}
+,{"stream_name":"stdout","time":66.285171366,"data":"    {\n"}
+,{"stream_name":"stdout","time":66.285175355,"data":"      \"name\": \"model-00001-of-00003.safetensors\",\n"}
+,{"stream_name":"stdout","time":66.285180433,"data":"      \"gb\": 4.6158\n"}
+,{"stream_name":"stdout","time":66.285185146,"data":"    },\n"}
+,{"stream_name":"stdout","time":66.285189445,"data":"    {\n"}
+,{"stream_name":"stdout","time":66.285193957,"data":"      \"name\": \"model-00002-of-00003.safetensors\",\n"}
+,{"stream_name":"stdout","time":66.285198986,"data":"      \"gb\": 4.645\n"}
+,{"stream_name":"stdout","time":66.285203857,"data":"    },\n"}
+,{"stream_name":"stdout","time":66.285207923,"data":"    {\n"}
+,{"stream_name":"stdout","time":66.28522843,"data":"      \"name\": \"model-00003-of-00003.safetensors\",\n"}
+,{"stream_name":"stdout","time":66.285232892,"data":"      \"gb\": 4.2856\n"}
+,{"stream_name":"stdout","time":66.28523647,"data":"    },\n"}
+,{"stream_name":"stdout","time":66.285240017,"data":"    {\n"}
+,{"stream_name":"stdout","time":66.28524387,"data":"      \"name\": \"model.safetensors.index.json\",\n"}
+,{"stream_name":"stdout","time":66.285247758,"data":"      \"gb\": 0.0\n"}
+,{"stream_name":"stdout","time":66.285251515,"data":"    },\n"}
+,{"stream_name":"stdout","time":66.285255174,"data":"    {\n"}
+,{"stream_name":"stdout","time":66.28525865,"data":"      \"name\": \"special_tokens_map.json\",\n"}
+,{"stream_name":"stdout","time":66.28526288,"data":"      \"gb\": 0.0\n"}
+,{"stream_name":"stdout","time":66.285266203,"data":"    },\n"}
+,{"stream_name":"stdout","time":66.285269555,"data":"    {\n"}
+,{"stream_name":"stdout","time":66.285272992,"data":"      \"name\": \"tokenizer.json\",\n"}
+,{"stream_name":"stdout","time":66.285276643,"data":"      \"gb\": 0.0025\n"}
+,{"stream_name":"stdout","time":66.285280187,"data":"    },\n"}
+,{"stream_name":"stdout","time":66.285283654,"data":"    {\n"}
+,{"stream_name":"stdout","time":66.285287107,"data":"      \"name\": \"tokenizer_config.json\",\n"}
+,{"stream_name":"stdout","time":66.285291406,"data":"      \"gb\": 0.0\n"}
+,{"stream_name":"stdout","time":66.285295141,"data":"    }\n"}
+,{"stream_name":"stdout","time":66.285298426,"data":"  ],\n"}
+,{"stream_name":"stdout","time":66.285302017,"data":"  \"model_type\": \"falcon_mamba\",\n"}
+,{"stream_name":"stdout","time":66.285305834,"data":"  \"architectures\": [\n"}
+,{"stream_name":"stdout","time":66.285309539,"data":"    \"FalconMambaForCausalLM\"\n"}
+,{"stream_name":"stdout","time":66.285312919,"data":"  ],\n"}
+,{"stream_name":"stdout","time":66.285316511,"data":"  \"hidden_size\": 4096,\n"}
+,{"stream_name":"stdout","time":66.285319938,"data":"  \"num_hidden_layers\": 64,\n"}
+,{"stream_name":"stdout","time":66.285323201,"data":"  \"vocab_size\": 65024,\n"}
+,{"stream_name":"stdout","time":66.285346693,"data":"  \"tie_word_embeddings\": false,\n"}
+,{"stream_name":"stdout","time":66.285351518,"data":"  \"mixer_rms_eps\": null,\n"}
+,{"stream_name":"stdout","time":66.285355141,"data":"  \"rms_norm_eps\": null\n"}
+,{"stream_name":"stdout","time":66.28535877,"data":"}\n"}
+,{"stream_name":"stdout","time":66.287373222,"data":"SUCCESS: staged tiiuae/falcon-mamba-7b in 13.55 GB (50.02s)\n"}
+,{"stream_name":"stderr","time":70.744121061,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":70.744164173,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":75.915667364,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":75.915709706,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":78.55028386,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":78.655727094,"data":"[NbConvertApp] Writing 42090 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":82.396692503,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":83.118597483,"data":"[NbConvertApp] Writing 316569 bytes to __results__.html\n"}
+]

@@ -1,0 +1,418 @@
+
+================ SPARSE-6 MIDLATE 3-SEED PEAK-ALPHA & 3-ZONE PURE-ID LOCK-IN ================
+run_id=20261212T042242Z | Donor A=/kaggle/input/models/alexchilton/llama-3-1-8b-base/transformers/default/1 -> Host B=/kaggle/input/models/alexchilton/mistral-7b-v0-3-base/transformers/default/1
+layers=[12, 16, 20, 24, 28, 31] | seeds=[42, 123, 777] | alphas=[0.75, 1.0, 1.25, 1.5, 1.75, 2.0] | device=cuda
+[Split Hygiene PASS] train_mcq=6286 | dev_mcq=600 | test: ARC=1172, OBQA=500, WG=1267, PIQA=1838
+
+================ PHASE 1: Diag Procrustes & 3-Zone Multi-Block Canonicalization ================
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:05<28:42,  5.94s/it]
+Loading weights:   1%|          | 2/291 [00:06<12:55,  2.68s/it]
+Loading weights:  11%|█         | 31/291 [00:06<00:29,  8.85it/s]
+Loading weights:  13%|█▎        | 38/291 [00:06<00:23, 10.89it/s]
+Loading weights:  15%|█▌        | 44/291 [00:07<00:24, 10.06it/s]
+Loading weights:  17%|█▋        | 49/291 [00:08<00:26,  9.23it/s]
+Loading weights:  20%|█▉        | 58/291 [00:09<00:23,  9.79it/s]
+Loading weights:  23%|██▎       | 67/291 [00:09<00:20, 10.74it/s]
+Loading weights:  26%|██▌       | 76/291 [00:10<00:19, 11.07it/s]
+Loading weights:  29%|██▉       | 85/291 [00:11<00:18, 11.03it/s]
+Loading weights:  32%|███▏      | 94/291 [00:11<00:16, 11.79it/s]
+Loading weights:  35%|███▌      | 103/291 [00:12<00:15, 11.90it/s]
+Loading weights:  38%|███▊      | 110/291 [00:12<00:12, 15.02it/s]
+Loading weights:  39%|███▉      | 113/291 [00:13<00:15, 11.40it/s]
+Loading weights:  42%|████▏     | 121/291 [00:14<00:15, 10.93it/s]
+Loading weights:  45%|████▍     | 130/291 [00:15<00:14, 11.11it/s]
+Loading weights:  48%|████▊     | 139/291 [00:15<00:13, 11.13it/s]
+Loading weights:  51%|█████     | 148/291 [00:16<00:12, 11.43it/s]
+Loading weights:  53%|█████▎    | 155/291 [00:16<00:09, 14.67it/s]
+Loading weights:  55%|█████▍    | 159/291 [00:17<00:11, 11.27it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:18<00:11, 10.95it/s]
+Loading weights:  58%|█████▊    | 168/291 [00:18<00:10, 11.27it/s]
+Loading weights:  60%|██████    | 175/291 [00:18<00:10, 10.71it/s]
+Loading weights:  63%|██████▎   | 184/291 [00:19<00:09, 11.61it/s]
+Loading weights:  64%|██████▍   | 186/291 [00:19<00:08, 11.98it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:20<00:08, 11.33it/s]
+Loading weights:  67%|██████▋   | 195/291 [00:20<00:08, 11.72it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:21<00:08, 11.10it/s]
+Loading weights:  73%|███████▎  | 211/291 [00:22<00:07, 11.25it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:22<00:06, 11.83it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:23<00:05, 12.09it/s]
+Loading weights:  82%|████████▏ | 238/291 [00:24<00:04, 12.04it/s]
+Loading weights:  82%|████████▏ | 240/291 [00:24<00:04, 12.39it/s]
+Loading weights:  85%|████████▍ | 247/291 [00:24<00:03, 11.67it/s]
+Loading weights:  86%|████████▌ | 249/291 [00:25<00:03, 11.91it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:25<00:02, 11.71it/s]
+Loading weights:  91%|█████████ | 265/291 [00:26<00:02, 11.83it/s]
+Loading weights:  94%|█████████▍| 274/291 [00:27<00:01, 12.13it/s]
+Loading weights:  95%|█████████▍| 276/291 [00:27<00:01, 12.50it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:28<00:00, 11.48it/s]
+Loading weights: 100%|██████████| 291/291 [00:28<00:00, 10.38it/s]
+[Base Donor A (Llama-3.1-8B)] Dev=0.7200 | ARC-C test=0.5512 | OBQA=0.4600
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:01<07:24,  1.53s/it]
+Loading weights:   4%|▍         | 13/291 [00:02<00:38,  7.15it/s]
+Loading weights:   8%|▊         | 22/291 [00:02<00:29,  8.97it/s]
+Loading weights:  11%|█         | 31/291 [00:03<00:26, 10.00it/s]
+Loading weights:  14%|█▎        | 40/291 [00:04<00:22, 11.08it/s]
+Loading weights:  16%|█▌        | 47/291 [00:04<00:16, 14.68it/s]
+Loading weights:  18%|█▊        | 51/291 [00:05<00:20, 11.70it/s]
+Loading weights:  20%|█▉        | 58/291 [00:05<00:21, 11.01it/s]
+Loading weights:  23%|██▎       | 67/291 [00:06<00:19, 11.46it/s]
+Loading weights:  26%|██▌       | 76/291 [00:07<00:18, 11.81it/s]
+Loading weights:  29%|██▉       | 85/291 [00:08<00:17, 11.77it/s]
+Loading weights:  31%|███▏      | 91/291 [00:08<00:14, 14.25it/s]
+Loading weights:  32%|███▏      | 94/291 [00:08<00:16, 11.91it/s]
+Loading weights:  33%|███▎      | 96/291 [00:08<00:17, 11.33it/s]
+Loading weights:  35%|███▌      | 103/291 [00:09<00:16, 11.70it/s]
+Loading weights:  36%|███▌      | 105/291 [00:09<00:15, 11.75it/s]
+Loading weights:  38%|███▊      | 112/291 [00:10<00:16, 10.89it/s]
+Loading weights:  41%|████      | 119/291 [00:10<00:10, 15.64it/s]
+Loading weights:  42%|████▏     | 122/291 [00:11<00:15, 10.92it/s]
+Loading weights:  45%|████▍     | 130/291 [00:11<00:15, 10.68it/s]
+Loading weights:  48%|████▊     | 139/291 [00:12<00:13, 11.59it/s]
+Loading weights:  48%|████▊     | 141/291 [00:12<00:12, 11.56it/s]
+Loading weights:  51%|█████     | 148/291 [00:13<00:12, 11.67it/s]
+Loading weights:  53%|█████▎    | 154/291 [00:13<00:08, 15.24it/s]
+Loading weights:  54%|█████▍    | 157/291 [00:14<00:12, 10.94it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:14<00:10, 11.37it/s]
+Loading weights:  60%|██████    | 175/291 [00:15<00:10, 11.49it/s]
+Loading weights:  63%|██████▎   | 184/291 [00:16<00:09, 11.39it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:17<00:08, 11.60it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:17<00:07, 12.46it/s]
+Loading weights:  70%|███████   | 204/291 [00:17<00:06, 12.53it/s]
+Loading weights:  73%|███████▎  | 211/291 [00:18<00:06, 12.08it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:19<00:05, 11.86it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:20<00:05, 12.16it/s]
+Loading weights:  82%|████████▏ | 238/291 [00:20<00:04, 12.52it/s]
+Loading weights:  84%|████████▍ | 244/291 [00:20<00:03, 15.44it/s]
+Loading weights:  85%|████████▍ | 247/291 [00:21<00:03, 11.41it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:22<00:02, 12.02it/s]
+Loading weights:  89%|████████▊ | 258/291 [00:22<00:02, 12.38it/s]
+Loading weights:  91%|█████████ | 265/291 [00:22<00:02, 11.69it/s]
+Loading weights:  93%|█████████▎| 271/291 [00:23<00:01, 15.18it/s]
+Loading weights:  94%|█████████▍| 274/291 [00:23<00:01, 11.01it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:24<00:00, 11.36it/s]
+Loading weights: 100%|██████████| 291/291 [00:24<00:00, 11.89it/s]
+[Phase 1 3-Zone (L12-15 / L16-23 / L24-31) FP32 Invariance PASS] mean_diff=2.690e-06 | max_diff=8.106e-05 | top1=1.000000 | |dPPL|=0.000001
+[Geom L12 Z0] Diag_val=0.5678 (OOF=0.5444, W=0.630) | 3Zone_PureID=0.5315 (gap=-0.0363, W=0.596) | rho=0.336
+[Geom L16 Z1] Diag_val=0.6110 (OOF=0.5839, W=0.669) | 3Zone_PureID=0.5475 (gap=-0.0635, W=0.609) | rho=0.427
+[Geom L20 Z1] Diag_val=0.6195 (OOF=0.5884, W=0.701) | 3Zone_PureID=0.6177 (gap=-0.0018, W=0.697) | rho=0.679
+[Geom L24 Z2] Diag_val=0.5776 (OOF=0.5428, W=0.667) | 3Zone_PureID=0.5347 (gap=-0.0429, W=0.628) | rho=0.617
+[Geom L28 Z2] Diag_val=0.5271 (OOF=0.4947, W=0.599) | 3Zone_PureID=0.5321 (gap=+0.0050, W=0.606) | rho=0.621
+[Geom L31 Z2] Diag_val=0.5276 (OOF=0.4974, W=0.550) | 3Zone_PureID=0.5104 (gap=-0.0172, W=0.541) | rho=0.316
+
+================ PHASE 2: 3-Seed `sparse_6_midlate` Donor LoRAs & Plasmids ================
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:00<00:30,  9.46it/s]
+Loading weights:  26%|██▋       | 77/291 [00:00<00:00, 436.06it/s]
+Loading weights:  48%|████▊     | 139/291 [00:00<00:00, 504.84it/s]
+Loading weights:  69%|██████▊   | 200/291 [00:00<00:00, 531.33it/s]
+Loading weights:  89%|████████▊ | 258/291 [00:00<00:00, 548.08it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 512.37it/s]
+
+--- [Phase 2] Seed 42 | `sparse_6_midlate` layers=[12, 16, 20, 24, 28, 31] ---
+[MCQ LoRA L12-31] step 50/300 | loss=1.0296 | elapsed=15.8s
+[MCQ LoRA L12-31] step 100/300 | loss=0.7895 | elapsed=29.6s
+[MCQ LoRA L12-31] step 150/300 | loss=0.7925 | elapsed=43.4s
+[MCQ LoRA L12-31] step 200/300 | loss=0.6631 | elapsed=57.1s
+[MCQ LoRA L12-31] step 250/300 | loss=0.5060 | elapsed=71.0s
+[MCQ LoRA L12-31] step 300/300 | loss=0.5611 | elapsed=84.8s
+[Donor LoRA seed=42] Dev=0.8067 (+8.67 pp) | ARC-C=0.7244 (+17.32 pp) | OBQA=0.5900 (+13.00 pp)
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=16494 | N_null_tokens=2500
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5237 | pred/sig=0.952 | null/sig=0.0746
+[RealSkillPlasmid oof_residual L16] clean_R2=0.3717 | pred/sig=0.745 | null/sig=0.0811
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2090 | pred/sig=0.682 | null/sig=0.1261
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2587 | pred/sig=0.642 | null/sig=0.1461
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4501 | pred/sig=0.814 | null/sig=0.1176
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7116 | pred/sig=0.928 | null/sig=0.0919
+[Donor Self-Graft seed=42 diag|oof_residual] Dev=0.8167 (+9.67 pp) | mean_clean_R2=0.4208
+[RealSkillPlasmid universal L12] clean_R2=0.5467 | pred/sig=0.933 | null/sig=0.0849
+[RealSkillPlasmid universal L16] clean_R2=0.4305 | pred/sig=0.766 | null/sig=0.0972
+[RealSkillPlasmid universal L20] clean_R2=0.2496 | pred/sig=0.697 | null/sig=0.1114
+[RealSkillPlasmid universal L24] clean_R2=0.2833 | pred/sig=0.648 | null/sig=0.1410
+[RealSkillPlasmid universal L28] clean_R2=0.4432 | pred/sig=0.793 | null/sig=0.1077
+[RealSkillPlasmid universal L31] clean_R2=0.7336 | pred/sig=0.917 | null/sig=0.0887
+[Donor Self-Graft seed=42 diag|universal] Dev=0.8150 (+9.50 pp) | mean_clean_R2=0.4478
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5512 | pred/sig=0.946 | null/sig=0.0734
+[RealSkillPlasmid oof_residual L16] clean_R2=0.3995 | pred/sig=0.756 | null/sig=0.1010
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2285 | pred/sig=0.686 | null/sig=0.1046
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2760 | pred/sig=0.645 | null/sig=0.1518
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4615 | pred/sig=0.805 | null/sig=0.1193
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7229 | pred/sig=0.924 | null/sig=0.0873
+[Donor Self-Graft seed=42 three_zone|oof_residual] Dev=0.8133 (+9.33 pp) | mean_clean_R2=0.4399
+[RealSkillPlasmid universal L12] clean_R2=0.5735 | pred/sig=0.940 | null/sig=0.0596
+[RealSkillPlasmid universal L16] clean_R2=0.4497 | pred/sig=0.774 | null/sig=0.1046
+[RealSkillPlasmid universal L20] clean_R2=0.2518 | pred/sig=0.696 | null/sig=0.1294
+[RealSkillPlasmid universal L24] clean_R2=0.2841 | pred/sig=0.648 | null/sig=0.1398
+[RealSkillPlasmid universal L28] clean_R2=0.4781 | pred/sig=0.809 | null/sig=0.1192
+[RealSkillPlasmid universal L31] clean_R2=0.7457 | pred/sig=0.922 | null/sig=0.0819
+[Donor Self-Graft seed=42 three_zone|universal] Dev=0.8150 (+9.50 pp) | mean_clean_R2=0.4638
+
+--- [Phase 2] Seed 123 | `sparse_6_midlate` layers=[12, 16, 20, 24, 28, 31] ---
+[MCQ LoRA L12-31] step 50/300 | loss=0.8458 | elapsed=15.7s
+[MCQ LoRA L12-31] step 100/300 | loss=0.8864 | elapsed=29.8s
+[MCQ LoRA L12-31] step 150/300 | loss=0.7397 | elapsed=43.7s
+[MCQ LoRA L12-31] step 200/300 | loss=0.6939 | elapsed=57.5s
+[MCQ LoRA L12-31] step 250/300 | loss=0.6149 | elapsed=71.3s
+[MCQ LoRA L12-31] step 300/300 | loss=0.5115 | elapsed=85.1s
+[Donor LoRA seed=123] Dev=0.8183 (+9.83 pp) | ARC-C=0.7108 (+15.96 pp) | OBQA=0.5780 (+11.80 pp)
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=16423 | N_null_tokens=2500
+[RealSkillPlasmid oof_residual L12] clean_R2=0.6091 | pred/sig=0.955 | null/sig=0.0567
+[RealSkillPlasmid oof_residual L16] clean_R2=0.3158 | pred/sig=0.675 | null/sig=0.1011
+[RealSkillPlasmid oof_residual L20] clean_R2=0.3397 | pred/sig=0.762 | null/sig=0.1090
+[RealSkillPlasmid oof_residual L24] clean_R2=0.3304 | pred/sig=0.694 | null/sig=0.1488
+[RealSkillPlasmid oof_residual L28] clean_R2=0.3110 | pred/sig=0.865 | null/sig=0.0979
+[RealSkillPlasmid oof_residual L31] clean_R2=0.6444 | pred/sig=0.925 | null/sig=0.0848
+[Donor Self-Graft seed=123 diag|oof_residual] Dev=0.8183 (+9.83 pp) | mean_clean_R2=0.4251
+[RealSkillPlasmid universal L12] clean_R2=0.6154 | pred/sig=0.934 | null/sig=0.0598
+[RealSkillPlasmid universal L16] clean_R2=0.3648 | pred/sig=0.697 | null/sig=0.1169
+[RealSkillPlasmid universal L20] clean_R2=0.3415 | pred/sig=0.749 | null/sig=0.1074
+[RealSkillPlasmid universal L24] clean_R2=0.3469 | pred/sig=0.695 | null/sig=0.1421
+[RealSkillPlasmid universal L28] clean_R2=0.3546 | pred/sig=0.861 | null/sig=0.1056
+[RealSkillPlasmid universal L31] clean_R2=0.6712 | pred/sig=0.916 | null/sig=0.0791
+[Donor Self-Graft seed=123 diag|universal] Dev=0.8200 (+10.00 pp) | mean_clean_R2=0.4491
+[RealSkillPlasmid oof_residual L12] clean_R2=0.6112 | pred/sig=0.944 | null/sig=0.0730
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4050 | pred/sig=0.727 | null/sig=0.1314
+[RealSkillPlasmid oof_residual L20] clean_R2=0.3259 | pred/sig=0.739 | null/sig=0.1023
+[RealSkillPlasmid oof_residual L24] clean_R2=0.3666 | pred/sig=0.707 | null/sig=0.1476
+[RealSkillPlasmid oof_residual L28] clean_R2=0.3214 | pred/sig=0.854 | null/sig=0.1034
+[RealSkillPlasmid oof_residual L31] clean_R2=0.6750 | pred/sig=0.928 | null/sig=0.0736
+[Donor Self-Graft seed=123 three_zone|oof_residual] Dev=0.8217 (+10.17 pp) | mean_clean_R2=0.4508
+[RealSkillPlasmid universal L12] clean_R2=0.6202 | pred/sig=0.934 | null/sig=0.0582
+[RealSkillPlasmid universal L16] clean_R2=0.3484 | pred/sig=0.687 | null/sig=0.1239
+[RealSkillPlasmid universal L20] clean_R2=0.3368 | pred/sig=0.744 | null/sig=0.1135
+[RealSkillPlasmid universal L24] clean_R2=0.3469 | pred/sig=0.696 | null/sig=0.1413
+[RealSkillPlasmid universal L28] clean_R2=0.3625 | pred/sig=0.862 | null/sig=0.1053
+[RealSkillPlasmid universal L31] clean_R2=0.6772 | pred/sig=0.918 | null/sig=0.0802
+[Donor Self-Graft seed=123 three_zone|universal] Dev=0.8183 (+9.83 pp) | mean_clean_R2=0.4487
+
+--- [Phase 2] Seed 777 | `sparse_6_midlate` layers=[12, 16, 20, 24, 28, 31] ---
+[MCQ LoRA L12-31] step 50/300 | loss=0.8757 | elapsed=15.8s
+[MCQ LoRA L12-31] step 100/300 | loss=0.8336 | elapsed=29.8s
+[MCQ LoRA L12-31] step 150/300 | loss=0.6711 | elapsed=44.1s
+[MCQ LoRA L12-31] step 200/300 | loss=0.7406 | elapsed=58.3s
+[MCQ LoRA L12-31] step 250/300 | loss=0.7418 | elapsed=72.4s
+[MCQ LoRA L12-31] step 300/300 | loss=0.5816 | elapsed=86.4s
+[Donor LoRA seed=777] Dev=0.8167 (+9.67 pp) | ARC-C=0.7125 (+16.13 pp) | OBQA=0.5740 (+11.40 pp)
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=16580 | N_null_tokens=2500
+[RealSkillPlasmid oof_residual L12] clean_R2=0.6561 | pred/sig=0.946 | null/sig=0.0679
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4528 | pred/sig=0.816 | null/sig=0.0658
+[RealSkillPlasmid oof_residual L20] clean_R2=0.1988 | pred/sig=0.690 | null/sig=0.0979
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2586 | pred/sig=0.719 | null/sig=0.1117
+[RealSkillPlasmid oof_residual L28] clean_R2=0.3236 | pred/sig=0.749 | null/sig=0.1098
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7831 | pred/sig=0.956 | null/sig=0.0839
+[Donor Self-Graft seed=777 diag|oof_residual] Dev=0.8017 (+8.17 pp) | mean_clean_R2=0.4455
+[RealSkillPlasmid universal L12] clean_R2=0.6782 | pred/sig=0.930 | null/sig=0.0731
+[RealSkillPlasmid universal L16] clean_R2=0.4600 | pred/sig=0.806 | null/sig=0.0805
+[RealSkillPlasmid universal L20] clean_R2=0.2561 | pred/sig=0.708 | null/sig=0.1242
+[RealSkillPlasmid universal L24] clean_R2=0.3124 | pred/sig=0.731 | null/sig=0.1261
+[RealSkillPlasmid universal L28] clean_R2=0.3818 | pred/sig=0.761 | null/sig=0.1248
+[RealSkillPlasmid universal L31] clean_R2=0.7404 | pred/sig=0.931 | null/sig=0.0684
+[Donor Self-Graft seed=777 diag|universal] Dev=0.8067 (+8.67 pp) | mean_clean_R2=0.4715
+[RealSkillPlasmid oof_residual L12] clean_R2=0.6493 | pred/sig=0.932 | null/sig=0.0672
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4047 | pred/sig=0.752 | null/sig=0.1398
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2254 | pred/sig=0.676 | null/sig=0.1441
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2920 | pred/sig=0.726 | null/sig=0.1209
+[RealSkillPlasmid oof_residual L28] clean_R2=0.3549 | pred/sig=0.752 | null/sig=0.1266
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7200 | pred/sig=0.928 | null/sig=0.0659
+[Donor Self-Graft seed=777 three_zone|oof_residual] Dev=0.8033 (+8.33 pp) | mean_clean_R2=0.4410
+[RealSkillPlasmid universal L12] clean_R2=0.6531 | pred/sig=0.920 | null/sig=0.0643
+[RealSkillPlasmid universal L16] clean_R2=0.4528 | pred/sig=0.799 | null/sig=0.0883
+[RealSkillPlasmid universal L20] clean_R2=0.2586 | pred/sig=0.708 | null/sig=0.1173
+[RealSkillPlasmid universal L24] clean_R2=0.2752 | pred/sig=0.714 | null/sig=0.1214
+[RealSkillPlasmid universal L28] clean_R2=0.3520 | pred/sig=0.746 | null/sig=0.1227
+[RealSkillPlasmid universal L31] clean_R2=0.7351 | pred/sig=0.927 | null/sig=0.0737
+[Donor Self-Graft seed=777 three_zone|universal] Dev=0.8067 (+8.67 pp) | mean_clean_R2=0.4545
+
+================ PHASE 3A: Native Folded Host B — Apples-to-Apples `diag` (3 Seeds x Extended Alphas) ================
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  14%|█▍        | 41/291 [00:00<00:00, 405.52it/s]
+Loading weights:  37%|███▋      | 109/291 [00:00<00:00, 551.49it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:00<00:00, 555.05it/s]
+Loading weights:  76%|███████▋  | 222/291 [00:00<00:00, 545.17it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:00<00:00, 560.45it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 560.31it/s]
+[Host B Base (Mistral-7B-v0.3)] Dev=0.7017 (DevPPL=9.493) | ARC-C=0.5435 | OBQA=0.4440 | WG=0.7427 | PIQA=0.8232 | TestPPL=9.824
+
+--- [Phase 3A `diag`] Seed 42 ---
+[B3 diag s=42 a=0.75] Dev=0.7133 (+1.16 pp) | DevPPL=+0.83% | ||dy||/||y||=0.1852
+[B3 diag s=42 a=1.00] Dev=0.7167 (+1.50 pp) | DevPPL=+1.44% | ||dy||/||y||=0.2464
+[B3 diag s=42 a=1.25] Dev=0.7233 (+2.16 pp) | DevPPL=+2.14% | ||dy||/||y||=0.3073
+[B3 diag s=42 a=1.50] Dev=0.7283 (+2.66 pp) | DevPPL=+3.03% | ||dy||/||y||=0.3681
+[B3 diag s=42 a=1.75] Dev=0.7350 (+3.33 pp) | DevPPL=+3.98% | ||dy||/||y||=0.4287
+[B3 diag s=42 a=2.00] Dev=0.7267 (+2.50 pp) | DevPPL=+5.12% | ||dy||/||y||=0.4890
+[Plasmid diag|oof_residual s=42 a=0.75] Dev=0.7317 (+3.00 pp) | DevPPL=-0.10% | ||dy||/||y||=0.1301
+[Plasmid diag|oof_residual s=42 a=1.00] Dev=0.7317 (+3.00 pp) | DevPPL=-0.06% | ||dy||/||y||=0.1749
+[Plasmid diag|oof_residual s=42 a=1.25] Dev=0.7367 (+3.50 pp) | DevPPL=-0.04% | ||dy||/||y||=0.2205
+[Plasmid diag|oof_residual s=42 a=1.50] Dev=0.7433 (+4.16 pp) | DevPPL=-0.04% | ||dy||/||y||=0.2670
+[Plasmid diag|oof_residual s=42 a=1.75] Dev=0.7467 (+4.50 pp) | DevPPL=+0.06% | ||dy||/||y||=0.3145
+[Plasmid diag|oof_residual s=42 a=2.00] Dev=0.7467 (+4.50 pp) | DevPPL=+0.17% | ||dy||/||y||=0.3631
+[Plasmid diag|universal s=42 a=0.75] Dev=0.7283 (+2.66 pp) | DevPPL=+0.09% | ||dy||/||y||=0.1277
+[Plasmid diag|universal s=42 a=1.00] Dev=0.7333 (+3.16 pp) | DevPPL=+0.15% | ||dy||/||y||=0.1716
+[Plasmid diag|universal s=42 a=1.25] Dev=0.7450 (+4.33 pp) | DevPPL=+0.22% | ||dy||/||y||=0.2162
+[Plasmid diag|universal s=42 a=1.50] Dev=0.7533 (+5.16 pp) | DevPPL=+0.33% | ||dy||/||y||=0.2615
+[Plasmid diag|universal s=42 a=1.75] Dev=0.7550 (+5.33 pp) | DevPPL=+0.47% | ||dy||/||y||=0.3078
+[Plasmid diag|universal s=42 a=2.00] Dev=0.7517 (+5.00 pp) | DevPPL=+0.61% | ||dy||/||y||=0.3547
+[B3 diag TEST ONCE s=42 (a=1.25)] ARC=0.5862 (+4.27 pp) | OBQA=0.4920 (+4.80 pp) | WG=-0.16 | PIQA=+0.81 | TestPPL=+1.70%
+[Plasmid diag TEST ONCE s=42 (universal a=1.75)] ARC=0.6246 (+8.11 pp) | OBQA=0.5000 (+5.60 pp) | WG=-0.08 | PIQA=+0.81 | TestPPL=+0.37%
+
+--- [Phase 3A `diag`] Seed 123 ---
+[B3 diag s=123 a=0.75] Dev=0.7183 (+1.66 pp) | DevPPL=+0.69% | ||dy||/||y||=0.1905
+[B3 diag s=123 a=1.00] Dev=0.7217 (+2.00 pp) | DevPPL=+1.21% | ||dy||/||y||=0.2541
+[B3 diag s=123 a=1.25] Dev=0.7333 (+3.16 pp) | DevPPL=+1.84% | ||dy||/||y||=0.3177
+[B3 diag s=123 a=1.50] Dev=0.7383 (+3.66 pp) | DevPPL=+2.55% | ||dy||/||y||=0.3815
+[B3 diag s=123 a=1.75] Dev=0.7367 (+3.50 pp) | DevPPL=+3.42% | ||dy||/||y||=0.4454
+[B3 diag s=123 a=2.00] Dev=0.7367 (+3.50 pp) | DevPPL=+4.59% | ||dy||/||y||=0.5093
+[Plasmid diag|oof_residual s=123 a=0.75] Dev=0.7267 (+2.50 pp) | DevPPL=-0.05% | ||dy||/||y||=0.1325
+[Plasmid diag|oof_residual s=123 a=1.00] Dev=0.7367 (+3.50 pp) | DevPPL=+0.00% | ||dy||/||y||=0.1784
+[Plasmid diag|oof_residual s=123 a=1.25] Dev=0.7467 (+4.50 pp) | DevPPL=+0.02% | ||dy||/||y||=0.2251
+[Plasmid diag|oof_residual s=123 a=1.50] Dev=0.7450 (+4.33 pp) | DevPPL=+0.13% | ||dy||/||y||=0.2729
+[Plasmid diag|oof_residual s=123 a=1.75] Dev=0.7467 (+4.50 pp) | DevPPL=+0.15% | ||dy||/||y||=0.3216
+[Plasmid diag|oof_residual s=123 a=2.00] Dev=0.7450 (+4.33 pp) | DevPPL=+0.25% | ||dy||/||y||=0.3714
+[Plasmid diag|universal s=123 a=0.75] Dev=0.7233 (+2.16 pp) | DevPPL=+0.05% | ||dy||/||y||=0.1327
+[Plasmid diag|universal s=123 a=1.00] Dev=0.7367 (+3.50 pp) | DevPPL=+0.09% | ||dy||/||y||=0.1784
+[Plasmid diag|universal s=123 a=1.25] Dev=0.7400 (+3.83 pp) | DevPPL=+0.16% | ||dy||/||y||=0.2249
+[Plasmid diag|universal s=123 a=1.50] Dev=0.7450 (+4.33 pp) | DevPPL=+0.28% | ||dy||/||y||=0.2722
+[Plasmid diag|universal s=123 a=1.75] Dev=0.7467 (+4.50 pp) | DevPPL=+0.36% | ||dy||/||y||=0.3203
+[Plasmid diag|universal s=123 a=2.00] Dev=0.7500 (+4.83 pp) | DevPPL=+0.44% | ||dy||/||y||=0.3693
+[B3 diag TEST ONCE s=123 (a=1.5)] ARC=0.6075 (+6.40 pp) | OBQA=0.4900 (+4.60 pp) | WG=+0.24 | PIQA=+0.92 | TestPPL=+2.67%
+[Plasmid diag TEST ONCE s=123 (universal a=2.0)] ARC=0.6314 (+8.79 pp) | OBQA=0.4900 (+4.60 pp) | WG=+0.00 | PIQA=+0.65 | TestPPL=+0.10%
+
+--- [Phase 3A `diag`] Seed 777 ---
+[B3 diag s=777 a=0.75] Dev=0.7200 (+1.83 pp) | DevPPL=+0.74% | ||dy||/||y||=0.1699
+[B3 diag s=777 a=1.00] Dev=0.7283 (+2.66 pp) | DevPPL=+1.25% | ||dy||/||y||=0.2264
+[B3 diag s=777 a=1.25] Dev=0.7217 (+2.00 pp) | DevPPL=+1.84% | ||dy||/||y||=0.2828
+[B3 diag s=777 a=1.50] Dev=0.7317 (+3.00 pp) | DevPPL=+2.53% | ||dy||/||y||=0.3392
+[B3 diag s=777 a=1.75] Dev=0.7350 (+3.33 pp) | DevPPL=+3.47% | ||dy||/||y||=0.3954
+[B3 diag s=777 a=2.00] Dev=0.7350 (+3.33 pp) | DevPPL=+4.32% | ||dy||/||y||=0.4516
+[Plasmid diag|oof_residual s=777 a=0.75] Dev=0.7233 (+2.16 pp) | DevPPL=+0.07% | ||dy||/||y||=0.1082
+[Plasmid diag|oof_residual s=777 a=1.00] Dev=0.7383 (+3.66 pp) | DevPPL=+0.09% | ||dy||/||y||=0.1454
+[Plasmid diag|oof_residual s=777 a=1.25] Dev=0.7467 (+4.50 pp) | DevPPL=+0.19% | ||dy||/||y||=0.1831
+[Plasmid diag|oof_residual s=777 a=1.50] Dev=0.7467 (+4.50 pp) | DevPPL=+0.28% | ||dy||/||y||=0.2216
+[Plasmid diag|oof_residual s=777 a=1.75] Dev=0.7450 (+4.33 pp) | DevPPL=+0.39% | ||dy||/||y||=0.2607
+[Plasmid diag|oof_residual s=777 a=2.00] Dev=0.7517 (+5.00 pp) | DevPPL=+0.54% | ||dy||/||y||=0.3007
+[Plasmid diag|universal s=777 a=0.75] Dev=0.7233 (+2.16 pp) | DevPPL=+0.09% | ||dy||/||y||=0.1151
+[Plasmid diag|universal s=777 a=1.00] Dev=0.7367 (+3.50 pp) | DevPPL=+0.13% | ||dy||/||y||=0.1544
+[Plasmid diag|universal s=777 a=1.25] Dev=0.7350 (+3.33 pp) | DevPPL=+0.28% | ||dy||/||y||=0.1942
+[Plasmid diag|universal s=777 a=1.50] Dev=0.7417 (+4.00 pp) | DevPPL=+0.35% | ||dy||/||y||=0.2346
+[Plasmid diag|universal s=777 a=1.75] Dev=0.7417 (+4.00 pp) | DevPPL=+0.51% | ||dy||/||y||=0.2755
+[Plasmid diag|universal s=777 a=2.00] Dev=0.7417 (+4.00 pp) | DevPPL=+0.58% | ||dy||/||y||=0.3170
+[B3 diag TEST ONCE s=777 (a=1.5)] ARC=0.5939 (+5.04 pp) | OBQA=0.4800 (+3.60 pp) | WG=+0.00 | PIQA=+0.98 | TestPPL=+1.66%
+[Plasmid diag TEST ONCE s=777 (oof_residual a=2.0)] ARC=0.6135 (+7.00 pp) | OBQA=0.4940 (+5.00 pp) | WG=-0.08 | PIQA=+0.54 | TestPPL=+0.27%
+
+================ PHASE 3B: 3-Zone CanonHostB_3Zone (Pure-ID, Zero Runtime Rotation FLOPs) ================
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  16%|█▌        | 46/291 [00:00<00:00, 440.69it/s]
+Loading weights:  35%|███▌      | 103/291 [00:00<00:00, 511.56it/s]
+Loading weights:  57%|█████▋    | 165/291 [00:00<00:00, 551.31it/s]
+Loading weights:  76%|███████▌  | 221/291 [00:00<00:00, 536.12it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:00<00:00, 559.90it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 557.99it/s]
+
+--- [Phase 3B `3-Zone Pure-ID`] Seed 42 ---
+[B3 3Zone s=42 a=0.75] Dev=0.7150 (+1.33 pp) | DevPPL=+1.09% | ||dy||/||y||=0.1842
+[B3 3Zone s=42 a=1.00] Dev=0.7233 (+2.16 pp) | DevPPL=+1.81% | ||dy||/||y||=0.2452
+[B3 3Zone s=42 a=1.25] Dev=0.7267 (+2.50 pp) | DevPPL=+2.72% | ||dy||/||y||=0.3061
+[B3 3Zone s=42 a=1.50] Dev=0.7217 (+2.00 pp) | DevPPL=+3.64% | ||dy||/||y||=0.3669
+[B3 3Zone s=42 a=1.75] Dev=0.7300 (+2.83 pp) | DevPPL=+4.78% | ||dy||/||y||=0.4274
+[B3 3Zone s=42 a=2.00] Dev=0.7350 (+3.33 pp) | DevPPL=+6.10% | ||dy||/||y||=0.4879
+[Plasmid 3Zone|oof_residual s=42 a=0.75] Dev=0.7283 (+2.66 pp) | DevPPL=+0.07% | ||dy||/||y||=0.1227
+[Plasmid 3Zone|oof_residual s=42 a=1.00] Dev=0.7333 (+3.16 pp) | DevPPL=+0.20% | ||dy||/||y||=0.1653
+[Plasmid 3Zone|oof_residual s=42 a=1.25] Dev=0.7383 (+3.66 pp) | DevPPL=+0.29% | ||dy||/||y||=0.2088
+[Plasmid 3Zone|oof_residual s=42 a=1.50] Dev=0.7467 (+4.50 pp) | DevPPL=+0.39% | ||dy||/||y||=0.2534
+[Plasmid 3Zone|oof_residual s=42 a=1.75] Dev=0.7533 (+5.16 pp) | DevPPL=+0.45% | ||dy||/||y||=0.2992
+[Plasmid 3Zone|oof_residual s=42 a=2.00] Dev=0.7517 (+5.00 pp) | DevPPL=+0.58% | ||dy||/||y||=0.3463
+[Plasmid 3Zone|universal s=42 a=0.75] Dev=0.7283 (+2.66 pp) | DevPPL=+0.05% | ||dy||/||y||=0.1217
+[Plasmid 3Zone|universal s=42 a=1.00] Dev=0.7367 (+3.50 pp) | DevPPL=+0.17% | ||dy||/||y||=0.1640
+[Plasmid 3Zone|universal s=42 a=1.25] Dev=0.7433 (+4.16 pp) | DevPPL=+0.16% | ||dy||/||y||=0.2073
+[Plasmid 3Zone|universal s=42 a=1.50] Dev=0.7517 (+5.00 pp) | DevPPL=+0.28% | ||dy||/||y||=0.2516
+[Plasmid 3Zone|universal s=42 a=1.75] Dev=0.7550 (+5.33 pp) | DevPPL=+0.46% | ||dy||/||y||=0.2971
+[Plasmid 3Zone|universal s=42 a=2.00] Dev=0.7567 (+5.50 pp) | DevPPL=+0.49% | ||dy||/||y||=0.3439
+[B3 3Zone TEST ONCE s=42 (a=1.25)] ARC=0.5973 (+5.38 pp) | OBQA=0.4920 (+4.80 pp) | WG=+0.08 | PIQA=+0.32 | TestPPL=+2.68%
+[Plasmid 3Zone TEST ONCE s=42 (universal a=2.0)] ARC=0.6305 (+8.70 pp) | OBQA=0.5020 (+5.80 pp) | WG=+0.00 | PIQA=+0.71 | TestPPL=+0.40%
+
+--- [Phase 3B `3-Zone Pure-ID`] Seed 123 ---
+[B3 3Zone s=123 a=0.75] Dev=0.7200 (+1.83 pp) | DevPPL=+1.08% | ||dy||/||y||=0.1888
+[B3 3Zone s=123 a=1.00] Dev=0.7283 (+2.66 pp) | DevPPL=+1.81% | ||dy||/||y||=0.2520
+[B3 3Zone s=123 a=1.25] Dev=0.7367 (+3.50 pp) | DevPPL=+2.77% | ||dy||/||y||=0.3153
+[B3 3Zone s=123 a=1.50] Dev=0.7367 (+3.50 pp) | DevPPL=+3.90% | ||dy||/||y||=0.3787
+[B3 3Zone s=123 a=1.75] Dev=0.7350 (+3.33 pp) | DevPPL=+5.22% | ||dy||/||y||=0.4422
+[B3 3Zone s=123 a=2.00] Dev=0.7417 (+4.00 pp) | DevPPL=+6.90% | ||dy||/||y||=0.5060
+[Plasmid 3Zone|oof_residual s=123 a=0.75] Dev=0.7283 (+2.66 pp) | DevPPL=+0.17% | ||dy||/||y||=0.1348
+[Plasmid 3Zone|oof_residual s=123 a=1.00] Dev=0.7333 (+3.16 pp) | DevPPL=+0.26% | ||dy||/||y||=0.1817
+[Plasmid 3Zone|oof_residual s=123 a=1.25] Dev=0.7417 (+4.00 pp) | DevPPL=+0.36% | ||dy||/||y||=0.2296
+[Plasmid 3Zone|oof_residual s=123 a=1.50] Dev=0.7483 (+4.66 pp) | DevPPL=+0.42% | ||dy||/||y||=0.2786
+[Plasmid 3Zone|oof_residual s=123 a=1.75] Dev=0.7517 (+5.00 pp) | DevPPL=+0.59% | ||dy||/||y||=0.3289
+[Plasmid 3Zone|oof_residual s=123 a=2.00] Dev=0.7550 (+5.33 pp) | DevPPL=+0.76% | ||dy||/||y||=0.3802
+[Plasmid 3Zone|universal s=123 a=0.75] Dev=0.7283 (+2.66 pp) | DevPPL=+0.14% | ||dy||/||y||=0.1251
+[Plasmid 3Zone|universal s=123 a=1.00] Dev=0.7350 (+3.33 pp) | DevPPL=+0.16% | ||dy||/||y||=0.1687
+[Plasmid 3Zone|universal s=123 a=1.25] Dev=0.7450 (+4.33 pp) | DevPPL=+0.29% | ||dy||/||y||=0.2136
+[Plasmid 3Zone|universal s=123 a=1.50] Dev=0.7533 (+5.16 pp) | DevPPL=+0.35% | ||dy||/||y||=0.2595
+[Plasmid 3Zone|universal s=123 a=1.75] Dev=0.7583 (+5.66 pp) | DevPPL=+0.47% | ||dy||/||y||=0.3069
+[Plasmid 3Zone|universal s=123 a=2.00] Dev=0.7567 (+5.50 pp) | DevPPL=+0.61% | ||dy||/||y||=0.3556
+[B3 3Zone TEST ONCE s=123 (a=1.25)] ARC=0.6058 (+6.23 pp) | OBQA=0.5000 (+5.60 pp) | WG=+0.71 | PIQA=+0.54 | TestPPL=+2.73%
+[Plasmid 3Zone TEST ONCE s=123 (universal a=1.75)] ARC=0.6399 (+9.64 pp) | OBQA=0.5020 (+5.80 pp) | WG=+0.16 | PIQA=+0.76 | TestPPL=+0.51%
+
+--- [Phase 3B `3-Zone Pure-ID`] Seed 777 ---
+[B3 3Zone s=777 a=0.75] Dev=0.7117 (+1.00 pp) | DevPPL=+1.09% | ||dy||/||y||=0.1692
+[B3 3Zone s=777 a=1.00] Dev=0.7233 (+2.16 pp) | DevPPL=+1.71% | ||dy||/||y||=0.2257
+[B3 3Zone s=777 a=1.25] Dev=0.7250 (+2.33 pp) | DevPPL=+2.48% | ||dy||/||y||=0.2821
+[B3 3Zone s=777 a=1.50] Dev=0.7267 (+2.50 pp) | DevPPL=+3.52% | ||dy||/||y||=0.3386
+[B3 3Zone s=777 a=1.75] Dev=0.7333 (+3.16 pp) | DevPPL=+4.43% | ||dy||/||y||=0.3950
+[B3 3Zone s=777 a=2.00] Dev=0.7317 (+3.00 pp) | DevPPL=+5.60% | ||dy||/||y||=0.4515
+[Plasmid 3Zone|oof_residual s=777 a=0.75] Dev=0.7233 (+2.16 pp) | DevPPL=+0.23% | ||dy||/||y||=0.1299
+[Plasmid 3Zone|oof_residual s=777 a=1.00] Dev=0.7250 (+2.33 pp) | DevPPL=+0.36% | ||dy||/||y||=0.1745
+[Plasmid 3Zone|oof_residual s=777 a=1.25] Dev=0.7300 (+2.83 pp) | DevPPL=+0.42% | ||dy||/||y||=0.2198
+[Plasmid 3Zone|oof_residual s=777 a=1.50] Dev=0.7283 (+2.66 pp) | DevPPL=+0.58% | ||dy||/||y||=0.2660
+[Plasmid 3Zone|oof_residual s=777 a=1.75] Dev=0.7283 (+2.66 pp) | DevPPL=+0.84% | ||dy||/||y||=0.3130
+[Plasmid 3Zone|oof_residual s=777 a=2.00] Dev=0.7383 (+3.66 pp) | DevPPL=+1.09% | ||dy||/||y||=0.3608
+[Plasmid 3Zone|universal s=777 a=0.75] Dev=0.7183 (+1.66 pp) | DevPPL=+0.02% | ||dy||/||y||=0.1134
+[Plasmid 3Zone|universal s=777 a=1.00] Dev=0.7250 (+2.33 pp) | DevPPL=+0.07% | ||dy||/||y||=0.1521
+[Plasmid 3Zone|universal s=777 a=1.25] Dev=0.7333 (+3.16 pp) | DevPPL=+0.13% | ||dy||/||y||=0.1916
+[Plasmid 3Zone|universal s=777 a=1.50] Dev=0.7283 (+2.66 pp) | DevPPL=+0.20% | ||dy||/||y||=0.2317
+[Plasmid 3Zone|universal s=777 a=1.75] Dev=0.7317 (+3.00 pp) | DevPPL=+0.27% | ||dy||/||y||=0.2725
+[Plasmid 3Zone|universal s=777 a=2.00] Dev=0.7350 (+3.33 pp) | DevPPL=+0.29% | ||dy||/||y||=0.3140
+[B3 3Zone TEST ONCE s=777 (a=1.25)] ARC=0.5904 (+4.69 pp) | OBQA=0.4820 (+3.80 pp) | WG=+0.32 | PIQA=+0.65 | TestPPL=+1.85%
+[Plasmid 3Zone TEST ONCE s=777 (oof_residual a=2.0)] ARC=0.6143 (+7.08 pp) | OBQA=0.4900 (+4.60 pp) | WG=-0.32 | PIQA=+0.65 | TestPPL=+1.00%
+
+================ PER-SEED & 3-SEED PAIRED BOOTSTRAP 95% CIs ================
+  [s=42] ARC plasmid_diag_minus_base           :  +8.11 pp  95% CI [ +6.23,  +9.98] | disc=(116/21) | McNemar p=4.035e-17
+  [s=42] ARC b3_diag_minus_base                :  +4.27 pp  95% CI [ +2.73,  +5.80] | disc=(70/20) | McNemar p=1.136e-07
+  [s=42] ARC plasmid_diag_minus_b3_diag        :  +3.84 pp  95% CI [ +2.47,  +5.29] | disc=(60/15) | McNemar p=1.588e-07
+  [s=42] ARC plasmid_3zone_minus_base          :  +8.70 pp  95% CI [ +6.66, +10.84] | disc=(132/30) | McNemar p=1.825e-16
+  [s=42] ARC b3_3zone_minus_base               :  +5.38 pp  95% CI [ +3.75,  +7.00] | disc=(81/18) | McNemar p=1.011e-10
+  [s=42] ARC plasmid_3zone_minus_b3_3zone      :  +3.33 pp  95% CI [ +1.71,  +4.95] | disc=(68/29) | McNemar p=9.341e-05
+  [s=42] ARC plasmid_3zone_minus_plasmid_diag  :  +0.60 pp  95% CI [ -0.85,  +2.05] | disc=(41/34) | McNemar p=4.887e-01
+  [s=123] ARC plasmid_diag_minus_base           :  +8.79 pp  95% CI [ +6.74, +10.84] | disc=(131/28) | McNemar p=3.951e-17
+  [s=123] ARC b3_diag_minus_base                :  +6.40 pp  95% CI [ +4.52,  +8.28] | disc=(100/25) | McNemar p=8.085e-12
+  [s=123] ARC plasmid_diag_minus_b3_diag        :  +2.39 pp  95% CI [ +0.94,  +3.84] | disc=(53/25) | McNemar p=2.031e-03
+  [s=123] ARC plasmid_3zone_minus_base          :  +9.64 pp  95% CI [ +7.59, +11.77] | disc=(138/25) | McNemar p=3.888e-20
+  [s=123] ARC b3_3zone_minus_base               :  +6.23 pp  95% CI [ +4.52,  +8.02] | disc=(91/18) | McNemar p=6.367e-13
+  [s=123] ARC plasmid_3zone_minus_b3_3zone      :  +3.41 pp  95% CI [ +1.96,  +4.95] | disc=(61/21) | McNemar p=1.130e-05
+  [s=123] ARC plasmid_3zone_minus_plasmid_diag  :  +0.85 pp  95% CI [ -0.51,  +2.22] | disc=(40/30) | McNemar p=2.820e-01
+  [s=777] ARC plasmid_diag_minus_base           :  +7.00 pp  95% CI [ +5.12,  +8.96] | disc=(110/28) | McNemar p=1.091e-12
+  [s=777] ARC b3_diag_minus_base                :  +5.03 pp  95% CI [ +3.41,  +6.74] | disc=(81/22) | McNemar p=4.067e-09
+  [s=777] ARC plasmid_diag_minus_b3_diag        :  +1.96 pp  95% CI [ +0.60,  +3.33] | disc=(46/23) | McNemar p=7.620e-03
+  [s=777] ARC plasmid_3zone_minus_base          :  +7.08 pp  95% CI [ +5.20,  +9.04] | disc=(110/27) | McNemar p=4.377e-13
+  [s=777] ARC b3_3zone_minus_base               :  +4.69 pp  95% CI [ +3.16,  +6.23] | disc=(70/15) | McNemar p=1.173e-09
+  [s=777] ARC plasmid_3zone_minus_b3_3zone      :  +2.39 pp  95% CI [ +1.02,  +3.84] | disc=(52/24) | McNemar p=1.762e-03
+  [s=777] ARC plasmid_3zone_minus_plasmid_diag  :  +0.09 pp  95% CI [ -1.37,  +1.54] | disc=(36/35) | McNemar p=1.000e+00
+
+================ 3-SEED AGGREGATE SUMMARY (Dev-Selected, Zero Test Peeking) ================
+  B3 (diag)                  | ARC=+5.24 ± 1.08 pp | OBQA=+4.33 ± 0.64 pp | WG=+0.03 | PIQA=+0.90 | TestPPL=+2.01%
+  Plasmid (diag)             | ARC=+7.97 ± 0.90 pp | OBQA=+5.07 ± 0.50 pp | WG=-0.05 | PIQA=+0.67 | TestPPL=+0.25%
+  B3 (3-Zone Pure-ID)        | ARC=+5.43 ± 0.77 pp | OBQA=+4.73 ± 0.90 pp | WG=+0.37 | PIQA=+0.50 | TestPPL=+2.42%
+  Plasmid (3-Zone Pure-ID)   | ARC=+8.47 ± 1.29 pp | OBQA=+5.40 ± 0.69 pp | WG=-0.05 | PIQA=+0.71 | TestPPL=+0.64%
+  [3-Seed Clustered ARC] plasmid_diag_minus_base           :  +7.96 pp  95% CI [ +6.20,  +9.70] | p=0.0000
+  [3-Seed Clustered ARC] b3_diag_minus_base                :  +5.23 pp  95% CI [ +3.81,  +6.68] | p=0.0000
+  [3-Seed Clustered ARC] plasmid_diag_minus_b3_diag        :  +2.73 pp  95% CI [ +1.74,  +3.75] | p=0.0000
+  [3-Seed Clustered ARC] plasmid_3zone_minus_base          :  +8.48 pp  95% CI [ +6.77, +10.24] | p=0.0000
+  [3-Seed Clustered ARC] b3_3zone_minus_base               :  +5.43 pp  95% CI [ +4.04,  +6.83] | p=0.0000
+  [3-Seed Clustered ARC] plasmid_3zone_minus_b3_3zone      :  +3.04 pp  95% CI [ +1.99,  +4.15] | p=0.0000
+  [3-Seed Clustered ARC] plasmid_3zone_minus_plasmid_diag  :  +0.51 pp  95% CI [ -0.37,  +1.42] | p=0.2434
+[DONE] Saved results/sparse6_3seed_7b_20261212T042242Z.json (2140.78s)

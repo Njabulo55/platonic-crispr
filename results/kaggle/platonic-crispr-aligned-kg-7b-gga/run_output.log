@@ -1,0 +1,391 @@
+
+================ ALIGNED-BASELINES & STRICT DEV/TEST KILL GATE ================
+run_id=20261211T234346Z | Donor A=/kaggle/input/models/alexchilton/llama-3-1-8b-base/transformers/default/1 -> Host B=/kaggle/input/models/alexchilton/mistral-7b-v0-3-base/transformers/default/1 | seeds=[42] | device=cuda
+[Split Hygiene PASS] train_mcq=6286 | dev_mcq=600 (ARC=350, SciQ=250) | test: ARC=1172, OBQA=500, WG=1267, PIQA=1838
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[Phase 1] Shared single-token English vocab pairs: 12000
+
+================ PHASE 1: Full L16-31 Geometry Profile, FP32 Invariance, & Git Re-Basin P_l ================
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:04<24:05,  4.99s/it]
+Loading weights:   1%|          | 2/291 [00:06<12:50,  2.66s/it]
+Loading weights:  11%|█▏        | 33/291 [00:06<00:27,  9.46it/s]
+Loading weights:  14%|█▎        | 40/291 [00:06<00:25,  9.70it/s]
+Loading weights:  17%|█▋        | 49/291 [00:07<00:22, 10.54it/s]
+Loading weights:  18%|█▊        | 53/291 [00:07<00:20, 11.83it/s]
+Loading weights:  20%|█▉        | 58/291 [00:08<00:22, 10.53it/s]
+Loading weights:  23%|██▎       | 67/291 [00:09<00:19, 11.44it/s]
+Loading weights:  26%|██▌       | 76/291 [00:09<00:18, 11.42it/s]
+Loading weights:  29%|██▉       | 85/291 [00:10<00:17, 11.71it/s]
+Loading weights:  32%|███▏      | 92/291 [00:10<00:13, 14.87it/s]
+Loading weights:  33%|███▎      | 95/291 [00:11<00:17, 11.28it/s]
+Loading weights:  35%|███▌      | 103/291 [00:12<00:16, 11.51it/s]
+Loading weights:  38%|███▊      | 112/291 [00:12<00:15, 11.85it/s]
+Loading weights:  42%|████▏     | 121/291 [00:13<00:13, 12.30it/s]
+Loading weights:  45%|████▍     | 130/291 [00:14<00:13, 12.27it/s]
+Loading weights:  47%|████▋     | 137/291 [00:14<00:10, 15.38it/s]
+Loading weights:  48%|████▊     | 140/291 [00:14<00:11, 12.59it/s]
+Loading weights:  50%|█████     | 146/291 [00:14<00:09, 16.11it/s]
+Loading weights:  51%|█████     | 149/291 [00:15<00:11, 12.19it/s]
+Loading weights:  54%|█████▍    | 157/291 [00:16<00:10, 12.39it/s]
+Loading weights:  55%|█████▍    | 159/291 [00:16<00:10, 12.57it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:16<00:10, 11.85it/s]
+Loading weights:  59%|█████▉    | 172/291 [00:16<00:07, 15.85it/s]
+Loading weights:  60%|██████    | 175/291 [00:17<00:10, 11.09it/s]
+Loading weights:  63%|██████▎   | 184/291 [00:18<00:08, 12.19it/s]
+Loading weights:  65%|██████▌   | 190/291 [00:18<00:06, 14.75it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:18<00:08, 11.79it/s]
+Loading weights:  68%|██████▊   | 199/291 [00:19<00:05, 15.60it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:19<00:07, 11.36it/s]
+Loading weights:  72%|███████▏  | 209/291 [00:19<00:04, 16.45it/s]
+Loading weights:  73%|███████▎  | 212/291 [00:20<00:06, 11.44it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:20<00:05, 12.03it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:21<00:04, 12.43it/s]
+Loading weights:  82%|████████▏ | 238/291 [00:22<00:04, 12.76it/s]
+Loading weights:  84%|████████▍ | 245/291 [00:22<00:02, 16.31it/s]
+Loading weights:  85%|████████▌ | 248/291 [00:23<00:03, 12.66it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:23<00:02, 12.04it/s]
+Loading weights:  91%|█████████ | 265/291 [00:24<00:02, 12.53it/s]
+Loading weights:  94%|█████████▍| 274/291 [00:25<00:01, 12.72it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:25<00:00, 12.80it/s]
+Loading weights: 100%|██████████| 291/291 [00:25<00:00, 11.27it/s]
+[Base Donor A (Llama-3.1-8B)] Dev=0.7200 | ARC-C test=0.5512 | OBQA=0.4600
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:01<07:17,  1.51s/it]
+Loading weights:   3%|▎         | 10/291 [00:01<00:33,  8.34it/s]
+Loading weights:   5%|▌         | 15/291 [00:02<00:33,  8.18it/s]
+Loading weights:   8%|▊         | 22/291 [00:02<00:30,  8.76it/s]
+Loading weights:  11%|█         | 31/291 [00:03<00:24, 10.45it/s]
+Loading weights:  14%|█▎        | 40/291 [00:04<00:21, 11.69it/s]
+Loading weights:  17%|█▋        | 49/291 [00:05<00:20, 11.85it/s]
+Loading weights:  20%|█▉        | 58/291 [00:05<00:19, 12.20it/s]
+Loading weights:  23%|██▎       | 67/291 [00:06<00:17, 12.85it/s]
+Loading weights:  26%|██▌       | 76/291 [00:06<00:16, 13.22it/s]
+Loading weights:  29%|██▉       | 85/291 [00:07<00:15, 13.22it/s]
+Loading weights:  32%|███▏      | 94/291 [00:08<00:14, 13.36it/s]
+Loading weights:  35%|███▌      | 103/291 [00:08<00:14, 13.30it/s]
+Loading weights:  38%|███▊      | 112/291 [00:09<00:13, 13.13it/s]
+Loading weights:  42%|████▏     | 121/291 [00:10<00:12, 13.11it/s]
+Loading weights:  45%|████▍     | 130/291 [00:11<00:11, 13.49it/s]
+Loading weights:  45%|████▌     | 132/291 [00:11<00:11, 13.73it/s]
+Loading weights:  48%|████▊     | 139/291 [00:11<00:11, 13.23it/s]
+Loading weights:  50%|████▉     | 145/291 [00:11<00:08, 16.53it/s]
+Loading weights:  51%|█████     | 148/291 [00:12<00:12, 11.50it/s]
+Loading weights:  53%|█████▎    | 155/291 [00:12<00:08, 15.47it/s]
+Loading weights:  54%|█████▍    | 158/291 [00:13<00:11, 11.77it/s]
+Loading weights:  56%|█████▋    | 164/291 [00:13<00:07, 16.02it/s]
+Loading weights:  58%|█████▊    | 168/291 [00:13<00:10, 11.61it/s]
+Loading weights:  60%|██████    | 175/291 [00:14<00:10, 10.84it/s]
+Loading weights:  63%|██████▎   | 184/291 [00:15<00:09, 11.81it/s]
+Loading weights:  65%|██████▌   | 190/291 [00:15<00:06, 15.18it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:16<00:08, 11.26it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:16<00:07, 11.94it/s]
+Loading weights:  70%|███████   | 204/291 [00:16<00:07, 12.30it/s]
+Loading weights:  73%|███████▎  | 211/291 [00:17<00:06, 12.36it/s]
+Loading weights:  73%|███████▎  | 213/291 [00:17<00:06, 12.60it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:18<00:05, 11.86it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:18<00:04, 12.82it/s]
+Loading weights:  79%|███████▉  | 231/291 [00:18<00:04, 12.82it/s]
+Loading weights:  82%|████████▏ | 238/291 [00:19<00:04, 12.68it/s]
+Loading weights:  85%|████████▍ | 247/291 [00:20<00:03, 12.42it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:21<00:02, 11.95it/s]
+Loading weights:  91%|█████████ | 265/291 [00:21<00:02, 12.35it/s]
+Loading weights:  94%|█████████▍| 273/291 [00:21<00:01, 16.60it/s]
+Loading weights:  95%|█████████▌| 277/291 [00:22<00:01, 12.93it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:23<00:00, 11.50it/s]
+Loading weights: 100%|██████████| 291/291 [00:23<00:00, 12.54it/s]
+[Phase 1 lm_head] Raw Top1=0.0002 (cos=0.0000) | R_late Top1=0.9780 (Top5=1.0000, cos=0.3077) | R_last Top1=0.9807 (Top5=1.0000)
+[Phase 1 FP32 Invariance PASS] mean_diff=2.700e-06 | max_diff=8.726e-05 | top1=1.000000 | |dPPL|=0.000000
+[Phase 1 L16] R_late_cos=0.4315 (OOF=0.5839, err/sig=1.067) | Wiener(32=0.947, 128=0.907, all=0.670) | rho=0.427 | GitReBasin_val_cos: -0.0006->0.0710 (0.3s)
+[Phase 1 L17] R_late_cos=0.4613 (OOF=0.5877, err/sig=1.039) | Wiener(32=0.947, 128=0.910, all=0.680) | rho=0.462 | GitReBasin_val_cos: 0.0000->0.0674 (0.3s)
+[Phase 1 L18] R_late_cos=0.4901 (OOF=0.5929, err/sig=1.011) | Wiener(32=0.948, 128=0.913, all=0.690) | rho=0.567 | GitReBasin_val_cos: -0.0001->0.0655 (0.3s)
+[Phase 1 L19] R_late_cos=0.5118 (OOF=0.5936, err/sig=0.989) | Wiener(32=0.948, 128=0.914, all=0.698) | rho=0.673 | GitReBasin_val_cos: -0.0003->0.0619 (0.3s)
+[Phase 1 L20] R_late_cos=0.5293 (OOF=0.5884, err/sig=0.971) | Wiener(32=0.948, 128=0.914, all=0.701) | rho=0.679 | GitReBasin_val_cos: 0.0001->0.0565 (0.3s)
+[Phase 1 L21] R_late_cos=0.5446 (OOF=0.5837, err/sig=0.955) | Wiener(32=0.946, 128=0.913, all=0.701) | rho=0.623 | GitReBasin_val_cos: -0.0003->0.0517 (0.3s)
+[Phase 1 L22] R_late_cos=0.5519 (OOF=0.5715, err/sig=0.949) | Wiener(32=0.943, 128=0.912, all=0.691) | rho=0.600 | GitReBasin_val_cos: 0.0011->0.0467 (0.3s)
+[Phase 1 L23] R_late_cos=0.5536 (OOF=0.5583, err/sig=0.948) | Wiener(32=0.943, 128=0.911, all=0.680) | rho=0.617 | GitReBasin_val_cos: -0.0006->0.0421 (0.3s)
+[Phase 1 L24] R_late_cos=0.5519 (OOF=0.5428, err/sig=0.950) | Wiener(32=0.944, 128=0.909, all=0.667) | rho=0.617 | GitReBasin_val_cos: 0.0002->0.0371 (0.3s)
+[Phase 1 L25] R_late_cos=0.5471 (OOF=0.5268, err/sig=0.956) | Wiener(32=0.943, 128=0.905, all=0.650) | rho=0.636 | GitReBasin_val_cos: 0.0005->0.0343 (0.3s)
+[Phase 1 L26] R_late_cos=0.5421 (OOF=0.5126, err/sig=0.961) | Wiener(32=0.942, 128=0.902, all=0.631) | rho=0.617 | GitReBasin_val_cos: -0.0003->0.0341 (0.3s)
+[Phase 1 L27] R_late_cos=0.5365 (OOF=0.5020, err/sig=0.968) | Wiener(32=0.941, 128=0.899, all=0.613) | rho=0.589 | GitReBasin_val_cos: -0.0000->0.0354 (0.3s)
+[Phase 1 L28] R_late_cos=0.5318 (OOF=0.4947, err/sig=0.971) | Wiener(32=0.938, 128=0.895, all=0.600) | rho=0.621 | GitReBasin_val_cos: -0.0002->0.0457 (0.3s)
+[Phase 1 L29] R_late_cos=0.5339 (OOF=0.4981, err/sig=0.969) | Wiener(32=0.936, 128=0.892, all=0.590) | rho=0.607 | GitReBasin_val_cos: -0.0005->0.0598 (0.3s)
+[Phase 1 L30] R_late_cos=0.5277 (OOF=0.4954, err/sig=0.979) | Wiener(32=0.929, 128=0.885, all=0.576) | rho=0.387 | GitReBasin_val_cos: -0.0003->0.0809 (0.3s)
+[Phase 1 L31] R_late_cos=0.5170 (OOF=0.4974, err/sig=0.995) | Wiener(32=0.929, 128=0.873, all=0.549) | rho=0.316 | GitReBasin_val_cos: 0.0003->0.1239 (0.3s)
+
+================ PHASE 3A: Frozen Host B Base, 5-Shot ICL, & B4 Direct Host-B LoRA Ceilings ================
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  14%|█▍        | 41/291 [00:00<00:00, 389.99it/s]
+Loading weights:  35%|███▌      | 103/291 [00:00<00:00, 514.22it/s]
+Loading weights:  55%|█████▍    | 159/291 [00:00<00:00, 515.50it/s]
+Loading weights:  77%|███████▋  | 224/291 [00:00<00:00, 566.73it/s]
+Loading weights:  97%|█████████▋| 281/291 [00:00<00:00, 564.07it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 553.13it/s]
+[Host B Base (Mistral-7B-v0.3)] Dev=0.7017 (DevPPL=9.493) | ARC-C test=0.5435 | OBQA=0.4440 | WG=0.7427 | PIQA=0.8232 | TestPPL=9.824
+[Baseline 5-Shot ICL] ARC-C test=0.5956 (+5.21 pp)
+
+--- [B4 Direct Host-B LoRA] Mistral-7B-v0.3 window 0-31 (steps=[5, 15, 50, 200]) ---
+[B4 Host-B LoRA 0-31 step=  5 (  3.9s)] ARC=0.6067 (+6.32 pp) | OBQA=0.4900 (+4.60 pp) | WG=+0.95 | PIQA=+0.32 | TestPPL=+0.08%
+[B4 Host-B LoRA 0-31 step= 15 ( 43.4s)] ARC=0.6715 (+12.80 pp) | OBQA=0.5560 (+11.20 pp) | WG=+1.42 | PIQA=+1.36 | TestPPL=+1.24%
+[MCQ LoRA L0-31] step 50/200 | loss=0.8969 | elapsed=93.3s
+[B4 Host-B LoRA 0-31 step= 50 ( 93.3s)] ARC=0.6544 (+11.09 pp) | OBQA=0.5780 (+13.40 pp) | WG=+1.03 | PIQA=+1.58 | TestPPL=+1.17%
+[MCQ LoRA L0-31] step 100/200 | loss=0.8212 | elapsed=149.2s
+[MCQ LoRA L0-31] step 150/200 | loss=0.6473 | elapsed=170.2s
+[MCQ LoRA L0-31] step 200/200 | loss=0.6374 | elapsed=191.0s
+[B4 Host-B LoRA 0-31 step=200 (191.0s)] ARC=0.7125 (+16.90 pp) | OBQA=0.5980 (+15.40 pp) | WG=+2.21 | PIQA=+2.66 | TestPPL=+5.89%
+
+--- [B4 Direct Host-B LoRA] Mistral-7B-v0.3 window 16-31 (steps=[50, 200]) ---
+[MCQ LoRA L16-31] step 50/200 | loss=1.0313 | elapsed=15.8s
+[B4 Host-B LoRA 16-31 step= 50 ( 15.8s)] ARC=0.5930 (+4.95 pp) | OBQA=0.4900 (+4.60 pp) | WG=+0.16 | PIQA=+0.60 | TestPPL=+1.22%
+[MCQ LoRA L16-31] step 100/200 | loss=0.8815 | elapsed=60.0s
+[MCQ LoRA L16-31] step 150/200 | loss=0.7950 | elapsed=74.2s
+[MCQ LoRA L16-31] step 200/200 | loss=0.6999 | elapsed=89.0s
+[B4 Host-B LoRA 16-31 step=200 ( 89.0s)] ARC=0.6357 (+9.22 pp) | OBQA=0.5380 (+9.40 pp) | WG=-0.08 | PIQA=+1.36 | TestPPL=+5.25%
+
+--- [B4 Direct Host-B LoRA] Mistral-7B-v0.3 window 24-31 (steps=[50, 200]) ---
+[MCQ LoRA L24-31] step 50/200 | loss=1.0586 | elapsed=12.6s
+[B4 Host-B LoRA 24-31 step= 50 ( 12.6s)] ARC=0.5648 (+2.13 pp) | OBQA=0.4560 (+1.20 pp) | WG=-0.47 | PIQA=+0.76 | TestPPL=+2.63%
+[MCQ LoRA L24-31] step 100/200 | loss=0.9452 | elapsed=50.6s
+[MCQ LoRA L24-31] step 150/200 | loss=0.9889 | elapsed=61.5s
+[MCQ LoRA L24-31] step 200/200 | loss=0.7938 | elapsed=72.4s
+[B4 Host-B LoRA 24-31 step=200 ( 72.4s)] ARC=0.5538 (+1.03 pp) | OBQA=0.4460 (+0.20 pp) | WG=+0.16 | PIQA=-0.22 | TestPPL=+13.53%
+
+================ SEED 42: PHASE 2 (Donor A LoRA & Rich On-Policy Plasmids) ================
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:00<00:30,  9.50it/s]
+Loading weights:  26%|██▌       | 76/291 [00:00<00:00, 423.40it/s]
+Loading weights:  47%|████▋     | 137/291 [00:00<00:00, 504.29it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:00<00:00, 524.91it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:00<00:00, 543.98it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 510.57it/s]
+
+--- [Seed 42 Phase 2] Donor A MCQ LoRA on 28-31 (4L) ---
+[MCQ LoRA L28-31] step 50/300 | loss=1.0765 | elapsed=11.2s
+[MCQ LoRA L28-31] step 100/300 | loss=0.8641 | elapsed=20.6s
+[MCQ LoRA L28-31] step 150/300 | loss=0.9405 | elapsed=30.1s
+[MCQ LoRA L28-31] step 200/300 | loss=0.7417 | elapsed=39.4s
+[MCQ LoRA L28-31] step 250/300 | loss=0.7116 | elapsed=49.0s
+[MCQ LoRA L28-31] step 300/300 | loss=0.8166 | elapsed=58.6s
+[Seed 42 Donor LoRA 28-31] Dev=0.7450 (+2.50 pp) | ARC-C test=0.5768 (+2.56 pp) | OBQA=0.4860 (+2.60 pp)
+[Harvest MCQ on-policy] Layers 28-31 | N_task_tokens=16494 | N_null_tokens=2500
+[RealSkillPlasmid oof_residual L28] clean_R2=0.5263 | pred/sig=0.899 | null/sig=0.0963
+[RealSkillPlasmid oof_residual L29] clean_R2=0.4989 | pred/sig=0.887 | null/sig=0.0807
+[RealSkillPlasmid oof_residual L30] clean_R2=0.4845 | pred/sig=0.846 | null/sig=0.1047
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7323 | pred/sig=0.930 | null/sig=0.0740
+[Seed 42 Donor Self-Graft 28-31|oof_residual] Dev=0.7417 (+2.17 pp) | mean_clean_R2=0.5605
+[RealSkillPlasmid universal L28] clean_R2=0.5128 | pred/sig=0.869 | null/sig=0.0925
+[RealSkillPlasmid universal L29] clean_R2=0.7279 | pred/sig=0.938 | null/sig=0.0709
+[RealSkillPlasmid universal L30] clean_R2=0.4987 | pred/sig=0.834 | null/sig=0.1076
+[RealSkillPlasmid universal L31] clean_R2=0.7485 | pred/sig=0.916 | null/sig=0.0666
+[Seed 42 Donor Self-Graft 28-31|universal] Dev=0.7433 (+2.33 pp) | mean_clean_R2=0.6220
+
+--- [Seed 42 Phase 2] Donor A MCQ LoRA on 24-31 (8L) ---
+[MCQ LoRA L24-31] step 50/300 | loss=1.0722 | elapsed=12.7s
+[MCQ LoRA L24-31] step 100/300 | loss=0.8630 | elapsed=23.7s
+[MCQ LoRA L24-31] step 150/300 | loss=0.8652 | elapsed=34.8s
+[MCQ LoRA L24-31] step 200/300 | loss=0.7064 | elapsed=45.7s
+[MCQ LoRA L24-31] step 250/300 | loss=0.7284 | elapsed=56.9s
+[MCQ LoRA L24-31] step 300/300 | loss=0.7583 | elapsed=67.9s
+[Seed 42 Donor LoRA 24-31] Dev=0.7400 (+2.00 pp) | ARC-C test=0.5930 (+4.18 pp) | OBQA=0.4880 (+2.80 pp)
+[Harvest MCQ on-policy] Layers 24-31 | N_task_tokens=16494 | N_null_tokens=2500
+[RealSkillPlasmid oof_residual L24] clean_R2=0.3448 | pred/sig=0.753 | null/sig=0.1426
+[RealSkillPlasmid oof_residual L25] clean_R2=0.3711 | pred/sig=0.731 | null/sig=0.1491
+[RealSkillPlasmid oof_residual L26] clean_R2=0.2191 | pred/sig=0.610 | null/sig=0.1391
+[RealSkillPlasmid oof_residual L27] clean_R2=0.3465 | pred/sig=0.687 | null/sig=0.1353
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4137 | pred/sig=0.797 | null/sig=0.1460
+[RealSkillPlasmid oof_residual L29] clean_R2=0.4527 | pred/sig=0.839 | null/sig=0.1017
+[RealSkillPlasmid oof_residual L30] clean_R2=0.3795 | pred/sig=0.810 | null/sig=0.1119
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7290 | pred/sig=0.920 | null/sig=0.0841
+[Seed 42 Donor Self-Graft 24-31|oof_residual] Dev=0.7467 (+2.67 pp) | mean_clean_R2=0.4070
+[RealSkillPlasmid universal L24] clean_R2=0.4241 | pred/sig=0.776 | null/sig=0.1460
+[RealSkillPlasmid universal L25] clean_R2=0.3929 | pred/sig=0.730 | null/sig=0.1447
+[RealSkillPlasmid universal L26] clean_R2=0.2726 | pred/sig=0.630 | null/sig=0.1655
+[RealSkillPlasmid universal L27] clean_R2=0.4110 | pred/sig=0.706 | null/sig=0.1495
+[RealSkillPlasmid universal L28] clean_R2=0.4834 | pred/sig=0.807 | null/sig=0.1392
+[RealSkillPlasmid universal L29] clean_R2=0.4729 | pred/sig=0.827 | null/sig=0.1225
+[RealSkillPlasmid universal L30] clean_R2=0.4212 | pred/sig=0.815 | null/sig=0.1133
+[RealSkillPlasmid universal L31] clean_R2=0.7450 | pred/sig=0.908 | null/sig=0.0812
+[Seed 42 Donor Self-Graft 24-31|universal] Dev=0.7483 (+2.83 pp) | mean_clean_R2=0.4529
+
+--- [Seed 42 Phase 2] Donor A MCQ LoRA on 16-31 (16L) ---
+[MCQ LoRA L16-31] step 50/300 | loss=1.0404 | elapsed=15.9s
+[MCQ LoRA L16-31] step 100/300 | loss=0.8237 | elapsed=30.2s
+[MCQ LoRA L16-31] step 150/300 | loss=0.7968 | elapsed=44.4s
+[MCQ LoRA L16-31] step 200/300 | loss=0.6569 | elapsed=58.6s
+[MCQ LoRA L16-31] step 250/300 | loss=0.6303 | elapsed=73.0s
+[MCQ LoRA L16-31] step 300/300 | loss=0.6428 | elapsed=87.3s
+[Seed 42 Donor LoRA 16-31] Dev=0.7550 (+3.50 pp) | ARC-C test=0.6237 (+7.25 pp) | OBQA=0.5180 (+5.80 pp)
+[Harvest MCQ on-policy] Layers 16-31 | N_task_tokens=16494 | N_null_tokens=2500
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4694 | pred/sig=0.842 | null/sig=0.0575
+[RealSkillPlasmid oof_residual L17] clean_R2=0.4452 | pred/sig=0.873 | null/sig=0.0980
+[RealSkillPlasmid oof_residual L18] clean_R2=0.1886 | pred/sig=0.636 | null/sig=0.1365
+[RealSkillPlasmid oof_residual L19] clean_R2=0.2839 | pred/sig=0.690 | null/sig=0.1213
+[RealSkillPlasmid oof_residual L20] clean_R2=0.1959 | pred/sig=0.602 | null/sig=0.1297
+[RealSkillPlasmid oof_residual L21] clean_R2=0.3139 | pred/sig=0.609 | null/sig=0.0979
+[RealSkillPlasmid oof_residual L22] clean_R2=0.0830 | pred/sig=0.532 | null/sig=0.1259
+[RealSkillPlasmid oof_residual L23] clean_R2=0.1068 | pred/sig=0.468 | null/sig=0.1196
+[RealSkillPlasmid oof_residual L24] clean_R2=0.0610 | pred/sig=0.435 | null/sig=0.1146
+[RealSkillPlasmid oof_residual L25] clean_R2=0.0411 | pred/sig=0.368 | null/sig=0.1157
+[RealSkillPlasmid oof_residual L26] clean_R2=0.0389 | pred/sig=0.368 | null/sig=0.1070
+[RealSkillPlasmid oof_residual L27] clean_R2=0.0218 | pred/sig=0.372 | null/sig=0.1084
+[RealSkillPlasmid oof_residual L28] clean_R2=0.2794 | pred/sig=0.601 | null/sig=0.1105
+[RealSkillPlasmid oof_residual L29] clean_R2=0.4434 | pred/sig=0.797 | null/sig=0.1381
+[RealSkillPlasmid oof_residual L30] clean_R2=0.4435 | pred/sig=0.825 | null/sig=0.1218
+[RealSkillPlasmid oof_residual L31] clean_R2=0.6350 | pred/sig=0.935 | null/sig=0.0831
+[Seed 42 Donor Self-Graft 16-31|oof_residual] Dev=0.7633 (+4.33 pp) | mean_clean_R2=0.2532
+[RealSkillPlasmid universal L16] clean_R2=0.5221 | pred/sig=0.844 | null/sig=0.0854
+[RealSkillPlasmid universal L17] clean_R2=0.4293 | pred/sig=0.852 | null/sig=0.0952
+[RealSkillPlasmid universal L18] clean_R2=0.1993 | pred/sig=0.638 | null/sig=0.1390
+[RealSkillPlasmid universal L19] clean_R2=0.2634 | pred/sig=0.667 | null/sig=0.1528
+[RealSkillPlasmid universal L20] clean_R2=0.1246 | pred/sig=0.546 | null/sig=0.1323
+[RealSkillPlasmid universal L21] clean_R2=0.3169 | pred/sig=0.603 | null/sig=0.1014
+[RealSkillPlasmid universal L22] clean_R2=0.0663 | pred/sig=0.517 | null/sig=0.1212
+[RealSkillPlasmid universal L23] clean_R2=0.1223 | pred/sig=0.473 | null/sig=0.1223
+[RealSkillPlasmid universal L24] clean_R2=0.0146 | pred/sig=0.406 | null/sig=0.1119
+[RealSkillPlasmid universal L25] clean_R2=0.0060 | pred/sig=0.347 | null/sig=0.0926
+[RealSkillPlasmid universal L26] clean_R2=0.1003 | pred/sig=0.428 | null/sig=0.1078
+[RealSkillPlasmid universal L27] clean_R2=0.0970 | pred/sig=0.446 | null/sig=0.1167
+[RealSkillPlasmid universal L28] clean_R2=0.2757 | pred/sig=0.581 | null/sig=0.1209
+[RealSkillPlasmid universal L29] clean_R2=0.5049 | pred/sig=0.805 | null/sig=0.1427
+[RealSkillPlasmid universal L30] clean_R2=0.4246 | pred/sig=0.801 | null/sig=0.1152
+[RealSkillPlasmid universal L31] clean_R2=0.6344 | pred/sig=0.918 | null/sig=0.0807
+[Seed 42 Donor Self-Graft 16-31|universal] Dev=0.7700 (+5.00 pp) | mean_clean_R2=0.2564
+
+--- [Seed 42 Phase 2] Donor A MCQ LoRA on 0-31 (32L) ---
+[MCQ LoRA L0-31] step 50/300 | loss=1.0009 | elapsed=23.7s
+[MCQ LoRA L0-31] step 100/300 | loss=0.7762 | elapsed=45.3s
+[MCQ LoRA L0-31] step 150/300 | loss=0.7331 | elapsed=67.3s
+[MCQ LoRA L0-31] step 200/300 | loss=0.6909 | elapsed=89.1s
+[MCQ LoRA L0-31] step 250/300 | loss=0.6154 | elapsed=111.2s
+[MCQ LoRA L0-31] step 300/300 | loss=0.6548 | elapsed=133.3s
+[Seed 42 Donor LoRA 0-31] Dev=0.7917 (+7.17 pp) | ARC-C test=0.6741 (+12.29 pp) | OBQA=0.5840 (+12.40 pp)
+[Seed 42 Locality Ratio 28-31/0-31] +2.56 / +12.29 pp = 20.8%
+[Seed 42 Locality Ratio 24-31/0-31] +4.18 / +12.29 pp = 34.0%
+[Seed 42 Locality Ratio 16-31/0-31] +7.25 / +12.29 pp = 59.0%
+
+================ SEED 42: PHASE 3B (Strict Dev Selection -> Single Test Eval on CanonHostB) ================
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  17%|█▋        | 49/291 [00:00<00:00, 484.82it/s]
+Loading weights:  38%|███▊      | 110/291 [00:00<00:00, 556.21it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:00<00:00, 556.29it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:00<00:00, 561.27it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 572.48it/s]
+
+--- [Seed 42 B1] R_late-Aligned Task Vector (Dev Sweep) ---
+[B1_Rlate_TV_28-31 raw a=0.25] {'dev_acc_norm': 0.7033, 'dev_acc': 0.66, 'dev_lift_pp': 0.16, 'dev_ppl': 9.4967, 'dev_delta_ppl_pct': 0.04}
+[B1_Rlate_TV_28-31 raw a=0.50] {'dev_acc_norm': 0.705, 'dev_acc': 0.6617, 'dev_lift_pp': 0.33, 'dev_ppl': 9.5045, 'dev_delta_ppl_pct': 0.12}
+[B1_Rlate_TV_28-31 raw a=1.00] {'dev_acc_norm': 0.7083, 'dev_acc': 0.6633, 'dev_lift_pp': 0.66, 'dev_ppl': 9.5388, 'dev_delta_ppl_pct': 0.48}
+[B1_Rlate_TV_28-31 ties20 a=0.25] {'dev_acc_norm': 0.7033, 'dev_acc': 0.6567, 'dev_lift_pp': 0.16, 'dev_ppl': 9.4966, 'dev_delta_ppl_pct': 0.04}
+[B1_Rlate_TV_28-31 ties20 a=0.50] {'dev_acc_norm': 0.7067, 'dev_acc': 0.6583, 'dev_lift_pp': 0.5, 'dev_ppl': 9.5048, 'dev_delta_ppl_pct': 0.13}
+[B1_Rlate_TV_28-31 ties20 a=1.00] {'dev_acc_norm': 0.705, 'dev_acc': 0.665, 'dev_lift_pp': 0.33, 'dev_ppl': 9.5243, 'dev_delta_ppl_pct': 0.33}
+[B1_Rlate_TV_24-31 raw a=0.25] {'dev_acc_norm': 0.7017, 'dev_acc': 0.665, 'dev_lift_pp': 0.0, 'dev_ppl': 9.5007, 'dev_delta_ppl_pct': 0.08}
+[B1_Rlate_TV_24-31 raw a=0.50] {'dev_acc_norm': 0.7, 'dev_acc': 0.665, 'dev_lift_pp': -0.17, 'dev_ppl': 9.5022, 'dev_delta_ppl_pct': 0.1}
+[B1_Rlate_TV_24-31 raw a=1.00] {'dev_acc_norm': 0.705, 'dev_acc': 0.6667, 'dev_lift_pp': 0.33, 'dev_ppl': 9.5153, 'dev_delta_ppl_pct': 0.24}
+[B1_Rlate_TV_24-31 ties20 a=0.25] {'dev_acc_norm': 0.7, 'dev_acc': 0.6617, 'dev_lift_pp': -0.17, 'dev_ppl': 9.4931, 'dev_delta_ppl_pct': 0.0}
+[B1_Rlate_TV_24-31 ties20 a=0.50] {'dev_acc_norm': 0.7, 'dev_acc': 0.6617, 'dev_lift_pp': -0.17, 'dev_ppl': 9.4972, 'dev_delta_ppl_pct': 0.05}
+[B1_Rlate_TV_24-31 ties20 a=1.00] {'dev_acc_norm': 0.7017, 'dev_acc': 0.6667, 'dev_lift_pp': 0.0, 'dev_ppl': 9.5056, 'dev_delta_ppl_pct': 0.13}
+[B1_Rlate_TV_16-31 raw a=0.15] {'dev_acc_norm': 0.7017, 'dev_acc': 0.6583, 'dev_lift_pp': 0.0, 'dev_ppl': 9.4874, 'dev_delta_ppl_pct': -0.06}
+[B1_Rlate_TV_16-31 raw a=0.30] {'dev_acc_norm': 0.705, 'dev_acc': 0.66, 'dev_lift_pp': 0.33, 'dev_ppl': 9.4872, 'dev_delta_ppl_pct': -0.06}
+[B1_Rlate_TV_16-31 raw a=0.50] {'dev_acc_norm': 0.7, 'dev_acc': 0.6583, 'dev_lift_pp': -0.17, 'dev_ppl': 9.4926, 'dev_delta_ppl_pct': -0.0}
+[B1_Rlate_TV_16-31 raw a=1.00] {'dev_acc_norm': 0.6983, 'dev_acc': 0.6633, 'dev_lift_pp': -0.34, 'dev_ppl': 9.5085, 'dev_delta_ppl_pct': 0.17}
+[B1_Rlate_TV_16-31 ties20 a=0.15] {'dev_acc_norm': 0.7, 'dev_acc': 0.6583, 'dev_lift_pp': -0.17, 'dev_ppl': 9.4886, 'dev_delta_ppl_pct': -0.04}
+[B1_Rlate_TV_16-31 ties20 a=0.30] {'dev_acc_norm': 0.7017, 'dev_acc': 0.6583, 'dev_lift_pp': 0.0, 'dev_ppl': 9.483, 'dev_delta_ppl_pct': -0.1}
+[B1_Rlate_TV_16-31 ties20 a=0.50] {'dev_acc_norm': 0.7017, 'dev_acc': 0.66, 'dev_lift_pp': 0.0, 'dev_ppl': 9.4957, 'dev_delta_ppl_pct': 0.03}
+[B1_Rlate_TV_16-31 ties20 a=1.00] {'dev_acc_norm': 0.7017, 'dev_acc': 0.66, 'dev_lift_pp': 0.0, 'dev_ppl': 9.5034, 'dev_delta_ppl_pct': 0.11}
+[B1 Dev-Selected] win=28-31 mode=raw a=1.0 (feasible=True) | Dev=0.7083 (+0.66 pp, DevPPL=+0.48%)
+[B1_TEST_ONCE raw a=1.00] {'arc_acc_norm': 0.5435, 'arc_acc': 0.5051, 'arc_lift_pp': 0.0, 'obqa_acc_norm': 0.444, 'obqa_lift_pp': 0.0, 'winogrande_acc': 0.7364, 'winogrande_delta_pp': -0.63, 'piqa_acc_norm': 0.8237, 'piqa_delta_pp': 0.05, 'mean_collateral_drop_pp': 0.29, 'test_ppl': 9.8528, 'test_delta_ppl_pct': 0.29}
+
+--- [Seed 42 B2] R_late + P_l Neuron-Aligned Task Vector (Dev Sweep) ---
+[B2_GitReBasin_TV_28-31 raw a=0.25] {'dev_acc_norm': 0.7017, 'dev_acc': 0.66, 'dev_lift_pp': 0.0, 'dev_ppl': 9.5114, 'dev_delta_ppl_pct': 0.2}
+[B2_GitReBasin_TV_28-31 raw a=0.50] {'dev_acc_norm': 0.705, 'dev_acc': 0.6667, 'dev_lift_pp': 0.33, 'dev_ppl': 9.5375, 'dev_delta_ppl_pct': 0.47}
+[B2_GitReBasin_TV_28-31 raw a=1.00] {'dev_acc_norm': 0.7017, 'dev_acc': 0.6667, 'dev_lift_pp': 0.0, 'dev_ppl': 9.6005, 'dev_delta_ppl_pct': 1.13}
+[B2_GitReBasin_TV_28-31 ties20 a=0.25] {'dev_acc_norm': 0.7, 'dev_acc': 0.6633, 'dev_lift_pp': -0.17, 'dev_ppl': 9.5055, 'dev_delta_ppl_pct': 0.13}
+[B2_GitReBasin_TV_28-31 ties20 a=0.50] {'dev_acc_norm': 0.7017, 'dev_acc': 0.665, 'dev_lift_pp': 0.0, 'dev_ppl': 9.521, 'dev_delta_ppl_pct': 0.3}
+[B2_GitReBasin_TV_28-31 ties20 a=1.00] {'dev_acc_norm': 0.7033, 'dev_acc': 0.665, 'dev_lift_pp': 0.16, 'dev_ppl': 9.5732, 'dev_delta_ppl_pct': 0.85}
+[B2_GitReBasin_TV_24-31 raw a=0.25] {'dev_acc_norm': 0.7017, 'dev_acc': 0.6683, 'dev_lift_pp': 0.0, 'dev_ppl': 9.4979, 'dev_delta_ppl_pct': 0.05}
+[B2_GitReBasin_TV_24-31 raw a=0.50] {'dev_acc_norm': 0.7017, 'dev_acc': 0.6633, 'dev_lift_pp': 0.0, 'dev_ppl': 9.5128, 'dev_delta_ppl_pct': 0.21}
+[B2_GitReBasin_TV_24-31 raw a=1.00] {'dev_acc_norm': 0.695, 'dev_acc': 0.6617, 'dev_lift_pp': -0.67, 'dev_ppl': 9.5488, 'dev_delta_ppl_pct': 0.59}
+[B2_GitReBasin_TV_24-31 ties20 a=0.25] {'dev_acc_norm': 0.7017, 'dev_acc': 0.6667, 'dev_lift_pp': 0.0, 'dev_ppl': 9.4993, 'dev_delta_ppl_pct': 0.07}
+[B2_GitReBasin_TV_24-31 ties20 a=0.50] {'dev_acc_norm': 0.6983, 'dev_acc': 0.665, 'dev_lift_pp': -0.34, 'dev_ppl': 9.5095, 'dev_delta_ppl_pct': 0.18}
+[B2_GitReBasin_TV_24-31 ties20 a=1.00] {'dev_acc_norm': 0.6933, 'dev_acc': 0.6633, 'dev_lift_pp': -0.84, 'dev_ppl': 9.5232, 'dev_delta_ppl_pct': 0.32}
+[B2_GitReBasin_TV_16-31 raw a=0.15] {'dev_acc_norm': 0.7017, 'dev_acc': 0.66, 'dev_lift_pp': 0.0, 'dev_ppl': 9.4888, 'dev_delta_ppl_pct': -0.04}
+[B2_GitReBasin_TV_16-31 raw a=0.30] {'dev_acc_norm': 0.6967, 'dev_acc': 0.66, 'dev_lift_pp': -0.5, 'dev_ppl': 9.4922, 'dev_delta_ppl_pct': -0.01}
+[B2_GitReBasin_TV_16-31 raw a=0.50] {'dev_acc_norm': 0.695, 'dev_acc': 0.66, 'dev_lift_pp': -0.67, 'dev_ppl': 9.4992, 'dev_delta_ppl_pct': 0.07}
+[B2_GitReBasin_TV_16-31 raw a=1.00] {'dev_acc_norm': 0.6967, 'dev_acc': 0.6617, 'dev_lift_pp': -0.5, 'dev_ppl': 9.5073, 'dev_delta_ppl_pct': 0.15}
+[B2_GitReBasin_TV_16-31 ties20 a=0.15] {'dev_acc_norm': 0.7, 'dev_acc': 0.66, 'dev_lift_pp': -0.17, 'dev_ppl': 9.4918, 'dev_delta_ppl_pct': -0.01}
+[B2_GitReBasin_TV_16-31 ties20 a=0.30] {'dev_acc_norm': 0.7, 'dev_acc': 0.6583, 'dev_lift_pp': -0.17, 'dev_ppl': 9.4952, 'dev_delta_ppl_pct': 0.03}
+[B2_GitReBasin_TV_16-31 ties20 a=0.50] {'dev_acc_norm': 0.695, 'dev_acc': 0.6567, 'dev_lift_pp': -0.67, 'dev_ppl': 9.4968, 'dev_delta_ppl_pct': 0.04}
+[B2_GitReBasin_TV_16-31 ties20 a=1.00] {'dev_acc_norm': 0.695, 'dev_acc': 0.6533, 'dev_lift_pp': -0.67, 'dev_ppl': 9.5108, 'dev_delta_ppl_pct': 0.19}
+[B2 Dev-Selected] win=28-31 mode=raw a=0.5 (feasible=True) | Dev=0.7050 (+0.33 pp, DevPPL=+0.47%)
+[B2_TEST_ONCE raw a=0.50] {'arc_acc_norm': 0.5444, 'arc_acc': 0.5043, 'arc_lift_pp': 0.09, 'obqa_acc_norm': 0.444, 'obqa_lift_pp': 0.0, 'winogrande_acc': 0.7364, 'winogrande_delta_pp': -0.63, 'piqa_acc_norm': 0.8243, 'piqa_delta_pp': 0.11, 'mean_collateral_drop_pp': 0.26, 'test_ppl': 9.8527, 'test_delta_ppl_pct': 0.29}
+
+--- [Seed 42 B3] Uncompressed Donor-MLP Functional Delta (Dev Sweep) ---
+[B3_DirectDiff 28-31 a=0.25] Dev=0.7083 (+0.66 pp) | DevPPL=+0.40% | ||dy||/||y||=0.0755
+[B3_DirectDiff 28-31 a=0.50] Dev=0.7150 (+1.33 pp) | DevPPL=+1.16% | ||dy||/||y||=0.1480
+[B3_DirectDiff 28-31 a=0.75] Dev=0.7217 (+2.00 pp) | DevPPL=+2.22% | ||dy||/||y||=0.2179
+[B3_DirectDiff 28-31 a=1.00] Dev=0.7233 (+2.16 pp) | DevPPL=+3.35% | ||dy||/||y||=0.2854
+[B3_DirectDiff 24-31 a=0.20] Dev=0.7033 (+0.16 pp) | DevPPL=+0.20% | ||dy||/||y||=0.0488
+[B3_DirectDiff 24-31 a=0.35] Dev=0.7083 (+0.66 pp) | DevPPL=+0.51% | ||dy||/||y||=0.0844
+[B3_DirectDiff 24-31 a=0.50] Dev=0.7117 (+1.00 pp) | DevPPL=+0.93% | ||dy||/||y||=0.1191
+[B3_DirectDiff 24-31 a=0.75] Dev=0.7133 (+1.16 pp) | DevPPL=+1.73% | ||dy||/||y||=0.1754
+[B3_DirectDiff 16-31 a=0.10] Dev=0.7017 (+0.00 pp) | DevPPL=+0.05% | ||dy||/||y||=0.0132
+[B3_DirectDiff 16-31 a=0.20] Dev=0.7083 (+0.66 pp) | DevPPL=+0.08% | ||dy||/||y||=0.0262
+[B3_DirectDiff 16-31 a=0.30] Dev=0.7083 (+0.66 pp) | DevPPL=+0.27% | ||dy||/||y||=0.0391
+[B3_DirectDiff 16-31 a=0.40] Dev=0.7050 (+0.33 pp) | DevPPL=+0.41% | ||dy||/||y||=0.0520
+[B3_DirectDiff 16-31 a=0.50] Dev=0.7017 (+0.00 pp) | DevPPL=+0.61% | ||dy||/||y||=0.0648
+[B3 Dev-Selected] win=28-31 a=0.75 (feasible=True) | Dev=0.7217 (+2.00 pp, DevPPL=+2.22%)
+[B3 TEST ONCE (28-31 a=0.75)] ARC=0.5674 (+2.39 pp) | OBQA=0.4540 (+1.00 pp) | WG=-0.79 | PIQA=+0.49 | TestPPL=+2.05%
+
+--- [Seed 42 Plasmid] Platonic CRISPR CanonPureID (Dev Sweep) ---
+[Plasmid 28-31|oof_residual a=0.25] Dev=0.7067 (+0.50 pp) | DevPPL=+0.12% | ||dy||/||y||=0.0485
+[Plasmid 28-31|oof_residual a=0.50] Dev=0.7167 (+1.50 pp) | DevPPL=+0.23% | ||dy||/||y||=0.0990
+[Plasmid 28-31|oof_residual a=0.75] Dev=0.7183 (+1.66 pp) | DevPPL=+0.45% | ||dy||/||y||=0.1516
+[Plasmid 28-31|oof_residual a=1.00] Dev=0.7250 (+2.33 pp) | DevPPL=+0.78% | ||dy||/||y||=0.2065
+[Plasmid 28-31|universal a=0.25] Dev=0.7067 (+0.50 pp) | DevPPL=+0.08% | ||dy||/||y||=0.0468
+[Plasmid 28-31|universal a=0.50] Dev=0.7167 (+1.50 pp) | DevPPL=+0.27% | ||dy||/||y||=0.0958
+[Plasmid 28-31|universal a=0.75] Dev=0.7183 (+1.66 pp) | DevPPL=+0.48% | ||dy||/||y||=0.1470
+[Plasmid 28-31|universal a=1.00] Dev=0.7267 (+2.50 pp) | DevPPL=+0.74% | ||dy||/||y||=0.2005
+[Plasmid 24-31|oof_residual a=0.20] Dev=0.7017 (+0.00 pp) | DevPPL=-0.06% | ||dy||/||y||=0.0326
+[Plasmid 24-31|oof_residual a=0.35] Dev=0.7067 (+0.50 pp) | DevPPL=+0.03% | ||dy||/||y||=0.0577
+[Plasmid 24-31|oof_residual a=0.50] Dev=0.7050 (+0.33 pp) | DevPPL=+0.11% | ||dy||/||y||=0.0833
+[Plasmid 24-31|oof_residual a=0.75] Dev=0.7100 (+0.83 pp) | DevPPL=+0.19% | ||dy||/||y||=0.1275
+[Plasmid 24-31|universal a=0.20] Dev=0.7017 (+0.00 pp) | DevPPL=+0.02% | ||dy||/||y||=0.0337
+[Plasmid 24-31|universal a=0.35] Dev=0.7017 (+0.00 pp) | DevPPL=+0.05% | ||dy||/||y||=0.0595
+[Plasmid 24-31|universal a=0.50] Dev=0.7017 (+0.00 pp) | DevPPL=+0.12% | ||dy||/||y||=0.0858
+[Plasmid 24-31|universal a=0.75] Dev=0.7100 (+0.83 pp) | DevPPL=+0.24% | ||dy||/||y||=0.1307
+[Plasmid 16-31|oof_residual a=0.10] Dev=0.6983 (-0.34 pp) | DevPPL=-0.01% | ||dy||/||y||=0.0081
+[Plasmid 16-31|oof_residual a=0.20] Dev=0.7050 (+0.33 pp) | DevPPL=+0.01% | ||dy||/||y||=0.0163
+[Plasmid 16-31|oof_residual a=0.30] Dev=0.7083 (+0.66 pp) | DevPPL=+0.01% | ||dy||/||y||=0.0245
+[Plasmid 16-31|oof_residual a=0.40] Dev=0.7133 (+1.16 pp) | DevPPL=-0.05% | ||dy||/||y||=0.0329
+[Plasmid 16-31|oof_residual a=0.50] Dev=0.7133 (+1.16 pp) | DevPPL=+0.04% | ||dy||/||y||=0.0414
+[Plasmid 16-31|universal a=0.10] Dev=0.7050 (+0.33 pp) | DevPPL=+0.02% | ||dy||/||y||=0.0080
+[Plasmid 16-31|universal a=0.20] Dev=0.7050 (+0.33 pp) | DevPPL=-0.08% | ||dy||/||y||=0.0161
+[Plasmid 16-31|universal a=0.30] Dev=0.7067 (+0.50 pp) | DevPPL=-0.14% | ||dy||/||y||=0.0242
+[Plasmid 16-31|universal a=0.40] Dev=0.7100 (+0.83 pp) | DevPPL=-0.05% | ||dy||/||y||=0.0325
+[Plasmid 16-31|universal a=0.50] Dev=0.7133 (+1.16 pp) | DevPPL=-0.05% | ||dy||/||y||=0.0408
+[Plasmid Dev-Selected] win=28-31 noise=universal a=1.0 (feasible=True) | Dev=0.7267 (+2.50 pp, DevPPL=+0.74%)
+[Plasmid TEST ONCE (28-31|universal a=1.0)] ARC=0.5683 (+2.48 pp) | OBQA=0.4540 (+1.00 pp) | WG=-0.39 | PIQA=+0.05 | TestPPL=+0.64%
+[Window Diagnostic 24-31 (Dev-selected oof_residual a=0.75)] ARC=0.5648 (+2.13 pp) | OBQA=0.4600 (+1.60 pp) | TestPPL=+0.19%
+[Window Diagnostic 16-31 (Dev-selected oof_residual a=0.4)] ARC=0.5555 (+1.20 pp) | OBQA=0.4580 (+1.40 pp) | TestPPL=-0.01%
+
+================ SEED 42 PAIRED BOOTSTRAP 95% CIs (ARC-C test, n=1172) ================
+  plasmid_minus_base                  :  +2.47 pp  95% CI [ +1.11,  +3.92] | disc=(51/22) | McNemar p=9.143e-04
+  plasmid_minus_b1_rlate_tv           :  +2.47 pp  95% CI [ +1.11,  +3.84] | disc=(49/20) | McNemar p=6.362e-04
+  plasmid_minus_b2_gitrebasin_tv      :  +2.39 pp  95% CI [ +1.02,  +3.75] | disc=(49/21) | McNemar p=1.093e-03
+  plasmid_minus_b3_uncompressed_diff  :  +0.09 pp  95% CI [ -0.77,  +0.94] | disc=(14/13) | McNemar p=1.000e+00
+  plasmid_minus_b4_matched_step50     :  +0.34 pp  95% CI [ -1.28,  +1.96] | disc=(52/48) | McNemar p=7.643e-01
+  plasmid_minus_b4_matched_step200    :  +1.45 pp  95% CI [ -0.85,  +3.67] | disc=(100/83) | McNemar p=2.368e-01
+  plasmid_minus_b4_full_0_31_step50   :  -8.62 pp  95% CI [-10.92,  -6.31] | disc=(50/151) | McNemar p=5.569e-13
+  plasmid_minus_b4_full_0_31_step200  : -14.42 pp  95% CI [-17.15, -11.69] | disc=(66/235) | McNemar p=2.159e-23
+  b3_uncompressed_minus_base          :  +2.39 pp  95% CI [ +1.11,  +3.75] | disc=(44/16) | McNemar p=3.940e-04
+  b2_gitrebasin_minus_base            :  +0.09 pp  95% CI [ -0.68,  +0.85] | disc=(12/11) | McNemar p=1.000e+00
+  b1_rlate_tv_minus_base              :  +0.00 pp  95% CI [ -0.94,  +0.85] | disc=(15/15) | McNemar p=1.000e+00
+
+================ FINAL AGGREGATE VERDICT (['MIXED_OR_CI_OVERLAP_NEEDS_3_SEEDS']) ================
+Mean ARC-C Test Lift (Dev-Selected, 0 Test Peeking): B1(R_late TV)=+0.00 pp | B2(R_late+P_l TV)=+0.09 pp | B3(Uncompressed Diff)=+2.39 pp | Plasmid=+2.48 pp (OBQA=+1.00 pp, TestPPL=+0.64%)
+[DONE] Saved results/aligned_kill_gate_7b_20261211T234346Z.json (2829.08s)

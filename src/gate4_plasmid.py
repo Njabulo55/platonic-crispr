@@ -26,6 +26,10 @@ def _block_has_mlp(block: nn.Module) -> bool:
     return hasattr(block, "mlp")
 
 
+def _block_has_mixer(block: nn.Module) -> bool:
+    return hasattr(block, "mixer")
+
+
 def _run_block_mlp(block: nn.Module, h_in: torch.Tensor) -> torch.Tensor:
     """Execute the pure token-wise MLP sublayer on post-norm residual input `h_in`."""
     if _block_has_mlp(block):
@@ -298,7 +302,7 @@ class ZeroShotPlasmidGraft:
         return self._rel_delta_sum / max(self._rel_delta_count, 1)
 
     def __enter__(self):
-        host_dev = self.host_model.device
+        host_dev = getattr(self.host_model, "device", next(self.host_model.parameters()).device)
         host_blocks = get_transformer_blocks(self.host_model)
         latest_h_in: Dict[int, torch.Tensor] = {}
 
@@ -334,19 +338,27 @@ class ZeroShotPlasmidGraft:
             plasmid_dev = plasmid.to(host_dev).eval()
             blk = host_blocks[lb]
 
-            if _block_has_mlp(blk):
-                def _make_llama_graft_hook(
+            if _block_has_mlp(blk) or _block_has_mixer(blk):
+                def _make_sublayer_graft_hook(
                     pl: TopKResidualPlasmid,
                     pm_in: ProcrustesMap,
                     pm_out: ProcrustesMap,
                 ):
-                    def _hook(_mod, inp, out):
-                        return _compute_graft_output(inp[0].float(), out, pl, pm_in, pm_out)
+                    def _hook(_mod, inp, kwargs, out):
+                        h_in = inp[0] if (len(inp) > 0 and inp[0] is not None) else kwargs.get("hidden_states", kwargs.get("x"))
+                        if isinstance(out, tuple):
+                            updated = _compute_graft_output(h_in.float(), out[0], pl, pm_in, pm_out)
+                            return (updated,) + out[1:]
+                        return _compute_graft_output(h_in.float(), out, pl, pm_in, pm_out)
 
                     return _hook
 
+                target_sublayer = blk.mlp if _block_has_mlp(blk) else blk.mixer
                 self._handles.append(
-                    blk.mlp.register_forward_hook(_make_llama_graft_hook(plasmid_dev, pmap_in, pmap_out))
+                    target_sublayer.register_forward_hook(
+                        _make_sublayer_graft_hook(plasmid_dev, pmap_in, pmap_out),
+                        with_kwargs=True,
+                    )
                 )
             else:
                 def _make_olmo_in_hook(layer_key: int):

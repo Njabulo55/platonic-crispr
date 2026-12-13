@@ -16,6 +16,16 @@ def is_hf_olmo(model: PreTrainedModel) -> bool:
     )
 
 
+def is_falcon_mamba(model: PreTrainedModel) -> bool:
+    """Detect HuggingFace `FalconMambaForCausalLM` (`backbone.layers[k].mixer`) structure."""
+    return (
+        hasattr(model, "backbone")
+        and hasattr(model.backbone, "layers")
+        and len(model.backbone.layers) > 0
+        and hasattr(model.backbone.layers[0], "mixer")
+    )
+
+
 def get_hidden_size(model: PreTrainedModel) -> int:
     cfg = model.config
     if hasattr(cfg, "hidden_size") and cfg.hidden_size is not None:
@@ -35,6 +45,8 @@ def get_num_layers(model: PreTrainedModel) -> int:
 
 
 def get_transformer_blocks(model: PreTrainedModel) -> nn.ModuleList:
+    if is_falcon_mamba(model):
+        return model.backbone.layers
     if is_hf_olmo(model):
         return model.model.transformer.blocks
     return model.model.layers
@@ -96,7 +108,19 @@ def load_causal_lm(
 
 
 def untie_lm_head(model: PreTrainedModel) -> None:
-    """Break weight tying between embed_tokens and lm_head before folding final RMSNorm."""
+    """Break weight tying between embed_tokens/embeddings and lm_head before folding final RMSNorm."""
+    if is_falcon_mamba(model):
+        in_emb = model.backbone.embeddings
+        out_emb = model.lm_head
+        tied_ptr = out_emb.weight.data_ptr() == in_emb.weight.data_ptr()
+        tied_cfg = bool(getattr(model.config, "tie_word_embeddings", False))
+        if tied_ptr or tied_cfg:
+            out_emb.weight = nn.Parameter(out_emb.weight.detach().clone())
+            if hasattr(model.config, "tie_word_embeddings"):
+                model.config.tie_word_embeddings = False
+        assert out_emb.weight.data_ptr() != in_emb.weight.data_ptr(), "Failed to untie FalconMamba lm_head!"
+        return
+
     if is_hf_olmo(model):
         tr = model.model.transformer
         wte = tr.wte
@@ -135,6 +159,19 @@ def fold_rmsnorm_gains(model: PreTrainedModel) -> None:
         w = linear.weight.data.to(torch.float64)
         g = gamma.detach().to(device=w.device, dtype=torch.float64)
         linear.weight.data.copy_((w * g.unsqueeze(0)).to(orig_dtype))
+
+    if is_falcon_mamba(model):
+        for layer in model.backbone.layers:
+            blk = layer.block if isinstance(layer, OrthogonalBoundaryBlock) else layer
+            if getattr(blk.norm, "weight", None) is not None:
+                gamma_in = blk.norm.weight.detach().clone()
+                _absorb_columns(blk.mixer.in_proj, gamma_in)
+                blk.norm.weight.data.fill_(1.0)
+        if getattr(model.backbone.norm_f, "weight", None) is not None:
+            gamma_f = model.backbone.norm_f.weight.detach().clone()
+            _absorb_columns(model.lm_head, gamma_f)
+            model.backbone.norm_f.weight.data.fill_(1.0)
+        return
 
     if is_hf_olmo(model):
         tr = model.model.transformer
@@ -202,6 +239,17 @@ def apply_global_rotation(model: PreTrainedModel, R: torch.Tensor) -> None:
         linear.weight.data.copy_((R_dev @ linear.weight.data.to(torch.float64)).to(orig_dtype))
         if linear.bias is not None:
             linear.bias.data.copy_((R_dev @ linear.bias.data.to(torch.float64)).to(orig_dtype))
+
+    if is_falcon_mamba(model):
+        is_tied = model.lm_head.weight.data_ptr() == model.backbone.embeddings.weight.data_ptr()
+        _rot_in(model.backbone.embeddings.weight)
+        for layer in model.backbone.layers:
+            blk = layer.block if isinstance(layer, OrthogonalBoundaryBlock) else layer
+            _rot_in(blk.mixer.in_proj.weight)
+            _rot_out(blk.mixer.out_proj)
+        if not is_tied:
+            _rot_in(model.lm_head.weight)
+        return
 
     if is_hf_olmo(model):
         tr = model.model.transformer
@@ -363,7 +411,14 @@ def fold_late_zone_canonicalization(
         )
 
     rotated_layers: list[int] = []
-    if is_hf_olmo(model):
+    if is_falcon_mamba(model):
+        for l_idx in range(split_layer, n_layers):
+            blk = blocks[l_idx].block if isinstance(blocks[l_idx], OrthogonalBoundaryBlock) else blocks[l_idx]
+            _rot_in(blk.mixer.in_proj.weight)
+            _rot_out(blk.mixer.out_proj)
+            rotated_layers.append(l_idx)
+        _rot_in(model.lm_head.weight)
+    elif is_hf_olmo(model):
         tr = model.model.transformer
         for l_idx in range(split_layer, n_layers):
             blk = blocks[l_idx].block if isinstance(blocks[l_idx], OrthogonalBoundaryBlock) else blocks[l_idx]
@@ -391,6 +446,119 @@ def fold_late_zone_canonicalization(
         "split_layer": int(split_layer),
         "rotated_layers": rotated_layers,
         "ortho_err": round(ortho_err, 8),
+        "rmsnorm_folded": bool(apply_rmsnorm_fold),
+    }
+
+
+@torch.no_grad()
+def fold_multi_zone_canonicalization(
+    model: PreTrainedModel,
+    zone_rotations: list[tuple[int, torch.Tensor]],
+    apply_rmsnorm_fold: bool = True,
+) -> Dict[str, Any]:
+    """
+    Piecewise Multi-Zone Weight Canonicalization (e.g., R_mid on L16-23, R_late on L24-31):
+      - `zone_rotations`: strictly ascending list of `(start_layer, Q_zone)` where
+        `Q_zone` in O(d) maps native residual vectors `x -> x @ Q_zone.T` (col: `Q_zone @ x`).
+      - Layers `< zone_rotations[0][0]` remain untouched in native basis (`Q_0 = I`).
+      - At each zone boundary `start_k`, inserts one `OrthogonalBoundaryBlock` with exact
+        basis-transition matrix `T_k = Q_k @ Q_{k-1}^T` (mapping `x @ Q_{k-1}.T -> x @ Q_k.T`).
+      - Permanently folds `Q_k` in float64 directly into all blocks in zone `k`, and folds
+        the final zone's `Q_last` into `lm_head` (`transformer.ff_out` for `hf_olmo`).
+      - Exact FP32 functional invariance (`|ΔPPL| ≈ 0`, `top1_agree = 1.0`).
+    """
+    d = get_hidden_size(model)
+    n_layers = get_num_layers(model)
+    assert len(zone_rotations) >= 1, "zone_rotations must be non-empty"
+    zones = sorted([(int(s), Q) for s, Q in zone_rotations], key=lambda x: x[0])
+    for idx, (s, Q) in enumerate(zones):
+        assert 0 <= s < n_layers, f"zone start {s} out of range [0, {n_layers - 1}]"
+        if idx > 0:
+            assert s > zones[idx - 1][0], "zone start layers must be strictly ascending"
+        assert Q.shape == (d, d), f"Expected {(d, d)}, got {Q.shape}"
+
+    eye64 = torch.eye(d, dtype=torch.float64)
+    q64_list: list[torch.Tensor] = []
+    max_ortho_err = 0.0
+    for _s, Q in zones:
+        Q64 = Q.detach().to(device="cpu", dtype=torch.float64)
+        err = float(torch.max(torch.abs(Q64.T @ Q64 - eye64)).item())
+        assert err < 1e-4, f"Zone rotation matrix is not orthogonal! max_err={err:.2e}"
+        max_ortho_err = max(max_ortho_err, err)
+        q64_list.append(Q64)
+
+    if apply_rmsnorm_fold:
+        fold_rmsnorm_gains(model)
+    else:
+        untie_lm_head(model)
+
+    def _rot_in(weight: torch.Tensor, Q64: torch.Tensor) -> None:
+        orig_dtype = weight.dtype
+        Q_dev = Q64.to(weight.device)
+        weight.data.copy_((weight.data.to(torch.float64) @ Q_dev.T).to(orig_dtype))
+
+    def _rot_out(linear: nn.Linear, Q64: torch.Tensor) -> None:
+        orig_dtype = linear.weight.dtype
+        Q_dev = Q64.to(linear.weight.device)
+        linear.weight.data.copy_((Q_dev @ linear.weight.data.to(torch.float64)).to(orig_dtype))
+        if linear.bias is not None:
+            linear.bias.data.copy_((Q_dev @ linear.bias.data.to(torch.float64)).to(orig_dtype))
+
+    blocks = get_transformer_blocks(model)
+    zone_summaries: list[Dict[str, Any]] = []
+    prev_Q64 = eye64
+
+    for z_idx, ((start_l, _), Q64) in enumerate(zip(zones, q64_list)):
+        end_l = zones[z_idx + 1][0] if (z_idx + 1 < len(zones)) else n_layers
+        T64 = Q64 @ prev_Q64.T  # Transition from prev zone basis to current zone basis
+        param_dev = next(blocks[start_l].parameters()).device
+        if isinstance(blocks[start_l], OrthogonalBoundaryBlock):
+            old_R64 = blocks[start_l].R_late.detach().to(device="cpu", dtype=torch.float64)
+            blocks[start_l].R_late.data.copy_((T64 @ old_R64).to(device=param_dev, dtype=torch.float32))
+        else:
+            blocks[start_l] = OrthogonalBoundaryBlock(
+                blocks[start_l],
+                T64.to(device=param_dev, dtype=torch.float32),
+            )
+
+        z_layers = list(range(start_l, end_l))
+        if is_falcon_mamba(model):
+            for l_idx in z_layers:
+                blk = blocks[l_idx].block if isinstance(blocks[l_idx], OrthogonalBoundaryBlock) else blocks[l_idx]
+                _rot_in(blk.mixer.in_proj.weight, Q64)
+                _rot_out(blk.mixer.out_proj, Q64)
+        elif is_hf_olmo(model):
+            for l_idx in z_layers:
+                blk = blocks[l_idx].block if isinstance(blocks[l_idx], OrthogonalBoundaryBlock) else blocks[l_idx]
+                _rot_in(blk.att_proj.weight, Q64)
+                _rot_out(blk.attn_out, Q64)
+                _rot_in(blk.ff_proj.weight, Q64)
+                _rot_out(blk.ff_out, Q64)
+        else:
+            for l_idx in z_layers:
+                blk = blocks[l_idx].block if isinstance(blocks[l_idx], OrthogonalBoundaryBlock) else blocks[l_idx]
+                for proj_name in ("q_proj", "k_proj", "v_proj"):
+                    _rot_in(getattr(blk.self_attn, proj_name).weight, Q64)
+                _rot_out(blk.self_attn.o_proj, Q64)
+                for proj_name in ("gate_proj", "up_proj"):
+                    _rot_in(getattr(blk.mlp, proj_name).weight, Q64)
+                _rot_out(blk.mlp.down_proj, Q64)
+
+        zone_summaries.append({"zone_idx": z_idx, "start_layer": start_l, "end_layer_excl": end_l, "n_layers": len(z_layers)})
+        prev_Q64 = Q64
+
+    # Final zone basis applies to lm_head / ff_out
+    final_Q64 = q64_list[-1]
+    if is_hf_olmo(model):
+        ff_out = getattr(model.model.transformer, "ff_out", None)
+        if ff_out is not None:
+            _rot_in(ff_out.weight, final_Q64)
+    else:
+        _rot_in(model.lm_head.weight, final_Q64)
+
+    return {
+        "zones": zone_summaries,
+        "max_ortho_err": round(max_ortho_err, 8),
         "rmsnorm_folded": bool(apply_rmsnorm_fold),
     }
 

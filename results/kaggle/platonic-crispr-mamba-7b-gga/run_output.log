@@ -1,0 +1,404 @@
+
+================ OPTION 1: CROSS-ARCHITECTURE TRANSFORMER -> PURE SSM ================
+run_id=20261213T000942Z | Donor A=/kaggle/input/models/alexchilton/llama-3-1-8b-base/transformers/default/1 -> Host B=/tmp/falcon-mamba-7b
+target_layers_a=[12, 16, 20, 24, 28, 31] | seed=42 | alphas=[0.75, 1.0, 1.25, 1.5, 1.75, 2.0] | device=cuda
+wikitext_seq_len=512 (batched bs=16)
+[Data] train_mcq=6286 | dev_mcq=600 | ARC-C test=1172 | OBQA test=500 | WG=1267 | PIQA=1838 | anchors=5000/500
+[WikiText-2] seq_len=512 | dev_chunks=16 | test_chunks=32 | batch_size=16
+
+--- PHASE 1: Folded Donor A (32L Llama) & Host B (64L Falcon-Mamba) + 32x64 Atlas + FP32 Invariance ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:04<22:08,  4.58s/it]
+Loading weights:   1%|          | 2/291 [00:05<12:20,  2.56s/it]
+Loading weights:  12%|█▏        | 36/291 [00:05<00:23, 10.91it/s]
+Loading weights:  15%|█▌        | 45/291 [00:06<00:21, 11.36it/s]
+Loading weights:  18%|█▊        | 51/291 [00:07<00:21, 11.15it/s]
+Loading weights:  20%|█▉        | 58/291 [00:07<00:20, 11.25it/s]
+Loading weights:  23%|██▎       | 67/291 [00:08<00:18, 11.84it/s]
+Loading weights:  26%|██▌       | 76/291 [00:09<00:17, 12.39it/s]
+Loading weights:  29%|██▉       | 85/291 [00:09<00:16, 12.57it/s]
+Loading weights:  32%|███▏      | 92/291 [00:09<00:12, 15.69it/s]
+Loading weights:  33%|███▎      | 96/291 [00:10<00:14, 13.13it/s]
+Loading weights:  34%|███▍      | 100/291 [00:10<00:13, 14.53it/s]
+Loading weights:  35%|███▌      | 103/291 [00:11<00:16, 11.53it/s]
+Loading weights:  38%|███▊      | 112/291 [00:11<00:14, 12.13it/s]
+Loading weights:  42%|████▏     | 121/291 [00:12<00:13, 12.38it/s]
+Loading weights:  44%|████▍     | 128/291 [00:12<00:10, 15.83it/s]
+Loading weights:  45%|████▌     | 131/291 [00:13<00:12, 12.51it/s]
+Loading weights:  47%|████▋     | 137/291 [00:13<00:09, 15.95it/s]
+Loading weights:  48%|████▊     | 140/291 [00:13<00:12, 12.34it/s]
+Loading weights:  50%|████▉     | 145/291 [00:13<00:09, 15.77it/s]
+Loading weights:  51%|█████     | 148/291 [00:14<00:12, 11.65it/s]
+Loading weights:  53%|█████▎    | 155/291 [00:14<00:07, 17.58it/s]
+Loading weights:  55%|█████▍    | 159/291 [00:15<00:10, 12.11it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:15<00:10, 12.23it/s]
+Loading weights:  60%|██████    | 175/291 [00:16<00:09, 12.80it/s]
+Loading weights:  62%|██████▏   | 181/291 [00:16<00:06, 16.38it/s]
+Loading weights:  64%|██████▎   | 185/291 [00:17<00:08, 12.81it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:17<00:07, 12.34it/s]
+Loading weights:  67%|██████▋   | 196/291 [00:17<00:07, 12.97it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:18<00:06, 12.96it/s]
+Loading weights:  73%|███████▎  | 211/291 [00:19<00:05, 13.63it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:19<00:05, 13.79it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:20<00:04, 13.99it/s]
+Loading weights:  81%|████████  | 236/291 [00:20<00:03, 17.50it/s]
+Loading weights:  82%|████████▏ | 239/291 [00:20<00:03, 13.82it/s]
+Loading weights:  85%|████████▍ | 247/291 [00:21<00:03, 13.39it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:22<00:02, 13.46it/s]
+Loading weights:  90%|█████████ | 263/291 [00:22<00:01, 17.39it/s]
+Loading weights:  92%|█████████▏| 267/291 [00:22<00:01, 13.33it/s]
+Loading weights:  94%|█████████▍| 274/291 [00:23<00:01, 12.07it/s]
+Loading weights:  97%|█████████▋| 281/291 [00:23<00:00, 15.98it/s]
+Loading weights:  98%|█████████▊| 284/291 [00:24<00:00, 11.79it/s]
+Loading weights: 100%|██████████| 291/291 [00:24<00:00, 11.94it/s]
+[Base Donor A (RMSNorm-folded Llama-3.1-8B)] L=32 d=4096 | Dev=72.00% | ARC-C=55.12% | OBQA=46.00%
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:  16%|█▌        | 104/643 [00:00<00:00, 1039.62it/s]
+Loading weights:  37%|███▋      | 238/643 [00:00<00:00, 1174.52it/s]
+Loading weights:  58%|█████▊    | 375/643 [00:00<00:00, 1262.02it/s]
+Loading weights:  79%|███████▉  | 507/643 [00:00<00:00, 1276.61it/s]
+Loading weights:  99%|█████████▉| 638/643 [00:00<00:00, 1272.06it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1209.68it/s]
+[Host B FP32 Loaded] FalconMambaForCausalLM | L=64 d=4096 | tie_word_embeddings=False (same_ptr=False) | load=3.8s
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `selective_scan_fn` is falling back to its reference PyTorch implementation because `mamba_ssm` is not installed. This is correct but much slower; install `mamba_ssm` for the optimized kernel.
+[Host B 64L Unit-Gain Anchor Harvest] Done in 66.0s
+[32x64 Atlas] CKA+Procrustes done in 140.7s | Empirical Llama->Mamba map: {12: 34, 16: 40, 20: 46, 24: 50, 28: 52, 31: 54}
+  Llama L12 -> Mamba L34 (2x=24) | CKA_norm=0.6932 | CKA_out=0.5702 | Proc_val_cos=0.4753 (best_unconstrained=L34:0.4753)
+  Llama L16 -> Mamba L40 (2x=32) | CKA_norm=0.6980 | CKA_out=0.5628 | Proc_val_cos=0.5196 (best_unconstrained=L40:0.5196)
+  Llama L20 -> Mamba L46 (2x=40) | CKA_norm=0.6529 | CKA_out=0.5418 | Proc_val_cos=0.5101 (best_unconstrained=L46:0.5101)
+  Llama L24 -> Mamba L50 (2x=48) | CKA_norm=0.6015 | CKA_out=0.5229 | Proc_val_cos=0.4991 (best_unconstrained=L50:0.4991)
+  Llama L28 -> Mamba L52 (2x=56) | CKA_norm=0.5668 | CKA_out=0.5107 | Proc_val_cos=0.4669 (best_unconstrained=L52:0.4669)
+  Llama L31 -> Mamba L54 (2x=62) | CKA_norm=0.5329 | CKA_out=0.3183 | Proc_val_cos=0.4432 (best_unconstrained=L53:0.4435)
+[3-Zone Mamba Spec] [{'zone_idx': 0, 'mamba_start': 34, 'mamba_end_excl': 40, 'donor_layers': [12, 13, 14, 15], 'stacked_pairs': [[12, 34], [13, 34], [14, 34], [15, 34]]}, {'zone_idx': 1, 'mamba_start': 40, 'mamba_end_excl': 50, 'donor_layers': [16, 17, 18, 19, 20, 21, 22, 23], 'stacked_pairs': [[16, 40], [17, 40], [18, 40], [19, 40], [20, 46], [21, 46], [22, 46], [23, 48]]}, {'zone_idx': 2, 'mamba_start': 50, 'mamba_end_excl': 64, 'donor_layers': [24, 25, 26, 27, 28, 29, 30, 31], 'stacked_pairs': [[24, 50], [25, 50], [26, 52], [27, 52], [28, 52], [29, 52], [30, 52], [31, 54]]}]
+[3-Zone Falcon-Mamba FP32 Invariance PASSED] mean_diff=6.466e-05 | max_diff=5.112e-04 | top1=0.997868 | |dPPL|=0.000014
+  [Geom L12->M34 Z0] Diag_cos=0.4753 (OOF=0.4521, W=0.539) | 3Zone_PureID=0.4568 (gap=-0.0185, W=0.523) | s_in=0.920 | rho=1.010
+  [Geom L16->M40 Z1] Diag_cos=0.5196 (OOF=0.4929, W=0.595) | 3Zone_PureID=0.4847 (gap=-0.0348, W=0.559) | s_in=0.917 | rho=1.491
+  [Geom L20->M46 Z1] Diag_cos=0.5101 (OOF=0.4800, W=0.604) | 3Zone_PureID=0.5044 (gap=-0.0057, W=0.601) | s_in=0.933 | rho=2.135
+  [Geom L24->M50 Z2] Diag_cos=0.4991 (OOF=0.4679, W=0.582) | 3Zone_PureID=0.4707 (gap=-0.0284, W=0.561) | s_in=0.944 | rho=2.229
+  [Geom L28->M52 Z2] Diag_cos=0.4669 (OOF=0.4372, W=0.538) | 3Zone_PureID=0.4691 (gap=+0.0022, W=0.543) | s_in=1.012 | rho=1.866
+  [Geom L31->M54 Z2] Diag_cos=0.4432 (OOF=0.4162, W=0.479) | 3Zone_PureID=0.4148 (gap=-0.0284, W=0.464) | s_in=1.037 | rho=0.392
+
+--- PHASE 2: Donor A sparse_6_midlate LoRA (seed=42) & Wiener+TopK Plasmids ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:00<00:29,  9.98it/s]
+Loading weights:  27%|██▋       | 79/291 [00:00<00:00, 457.92it/s]
+Loading weights:  48%|████▊     | 140/291 [00:00<00:00, 501.98it/s]
+Loading weights:  72%|███████▏  | 209/291 [00:00<00:00, 562.78it/s]
+Loading weights:  92%|█████████▏| 267/291 [00:00<00:00, 563.42it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 531.48it/s]
+[MCQ LoRA L12-31] step 50/300 | loss=1.0296 | elapsed=16.1s
+[MCQ LoRA L12-31] step 100/300 | loss=0.7895 | elapsed=30.1s
+[MCQ LoRA L12-31] step 150/300 | loss=0.7925 | elapsed=44.0s
+[MCQ LoRA L12-31] step 200/300 | loss=0.6615 | elapsed=58.0s
+[MCQ LoRA L12-31] step 250/300 | loss=0.5076 | elapsed=72.2s
+[MCQ LoRA L12-31] step 300/300 | loss=0.5621 | elapsed=86.3s
+[Donor A LoRA seed=42] Dev=80.00% (+8.00) | ARC-C=72.18% (+17.06) | OBQA=58.00% (+12.00)
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=16494 | N_null_tokens=2500
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5063 | pred/sig=0.961 | null/sig=0.0657
+[RealSkillPlasmid oof_residual L16] clean_R2=0.3924 | pred/sig=0.763 | null/sig=0.0916
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2229 | pred/sig=0.688 | null/sig=0.1170
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2587 | pred/sig=0.653 | null/sig=0.1187
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4721 | pred/sig=0.825 | null/sig=0.1215
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7113 | pred/sig=0.936 | null/sig=0.0857
+  [Trained diag|oof_residual] mean_clean_R2=0.4273 | Donor self-graft Dev=+9.00 pp
+[RealSkillPlasmid universal L12] clean_R2=0.5672 | pred/sig=0.936 | null/sig=0.0728
+[RealSkillPlasmid universal L16] clean_R2=0.4124 | pred/sig=0.754 | null/sig=0.0978
+[RealSkillPlasmid universal L20] clean_R2=0.2911 | pred/sig=0.705 | null/sig=0.1279
+[RealSkillPlasmid universal L24] clean_R2=0.2963 | pred/sig=0.653 | null/sig=0.1494
+[RealSkillPlasmid universal L28] clean_R2=0.4519 | pred/sig=0.793 | null/sig=0.1173
+[RealSkillPlasmid universal L31] clean_R2=0.7347 | pred/sig=0.919 | null/sig=0.0853
+  [Trained diag|universal] mean_clean_R2=0.4589 | Donor self-graft Dev=+9.17 pp
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5430 | pred/sig=0.950 | null/sig=0.0644
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4259 | pred/sig=0.774 | null/sig=0.0914
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2790 | pred/sig=0.705 | null/sig=0.1341
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2702 | pred/sig=0.648 | null/sig=0.1259
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4742 | pred/sig=0.809 | null/sig=0.1300
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7237 | pred/sig=0.936 | null/sig=0.0833
+  [Trained three_zone|oof_residual] mean_clean_R2=0.4527 | Donor self-graft Dev=+9.00 pp
+[RealSkillPlasmid universal L12] clean_R2=0.5629 | pred/sig=0.934 | null/sig=0.0691
+[RealSkillPlasmid universal L16] clean_R2=0.4263 | pred/sig=0.759 | null/sig=0.1144
+[RealSkillPlasmid universal L20] clean_R2=0.2795 | pred/sig=0.699 | null/sig=0.1313
+[RealSkillPlasmid universal L24] clean_R2=0.2962 | pred/sig=0.651 | null/sig=0.1478
+[RealSkillPlasmid universal L28] clean_R2=0.4683 | pred/sig=0.801 | null/sig=0.1198
+[RealSkillPlasmid universal L31] clean_R2=0.7437 | pred/sig=0.923 | null/sig=0.0771
+  [Trained three_zone|universal] mean_clean_R2=0.4628 | Donor self-graft Dev=+8.67 pp
+
+--- PHASE 3A: Base Host B, 5-Shot ICL, B4 SSM LoRA & Folded `diag` (B3 vs Plasmid) ---
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 17794.75it/s]
+[Base Host B Falcon-Mamba-7B] Dev=70.17% (DevPPL=5.800) | ARC-C=59.13% | OBQA=48.40% | WG=73.56% | PIQA=82.26% | TestPPL=5.867 (190.3s)
+[Host B 5-Shot ICL] ARC-C=62.46% (+3.33 pp) | OBQA=52.20% (+3.80 pp) (749.4s)
+[transformers] `mamba_inner_fn` is falling back to its reference PyTorch implementation because `mamba_ssm` is not installed. This is correct but much slower; install `mamba_ssm` for the optimized kernel.
+[MCQ LoRA L34-54] step 5/5 | loss=1.5675 | elapsed=17.3s
+  ==> [TEST b4_ssm_6matched_5step] params=3,591,168 (17.3s) | ARC=59.90% (+0.77) | OBQA=48.40% (+0.00) | WG=+1.89 | PIQA=-0.21 | TestPPL=-0.28%
+[MCQ LoRA L0-63] step 5/5 | loss=1.4550 | elapsed=31.8s
+  ==> [TEST b4_ssm_full64_5step] params=38,305,792 (31.8s) | ARC=60.84% (+1.71) | OBQA=49.20% (+0.80) | WG=+0.79 | PIQA=+0.44 | TestPPL=-0.06%
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:  18%|█▊        | 118/643 [00:00<00:00, 1177.19it/s]
+Loading weights:  39%|███▊      | 249/643 [00:00<00:00, 1220.11it/s]
+Loading weights:  60%|██████    | 388/643 [00:00<00:00, 1283.93it/s]
+Loading weights:  81%|████████  | 518/643 [00:00<00:00, 1271.31it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1239.46it/s]
+[Folded Host B BF16 Parity] Dev=70.00% (vs native 70.17%) | DevPPL=5.808 (vs native 5.800)
+  [B3 diag a=0.75] Dev=70.83% (+0.66) | DevPPL=5.899 (+1.70%) | rel_d=0.2246
+  [B3 diag a=1.00] Dev=71.50% (+1.33) | DevPPL=5.935 (+2.33%) | rel_d=0.2990
+  [B3 diag a=1.25] Dev=70.33% (+0.16) | DevPPL=6.020 (+3.79%) | rel_d=0.3732
+  [B3 diag a=1.50] Dev=71.17% (+1.00) | DevPPL=6.095 (+5.08%) | rel_d=0.4472
+  [B3 diag a=1.75] Dev=71.50% (+1.33) | DevPPL=6.191 (+6.74%) | rel_d=0.5208
+  [B3 diag a=2.00] Dev=71.00% (+0.83) | DevPPL=6.308 (+8.76%) | rel_d=0.5942
+  ==> [TEST B3 diag a=1.00] ARC=59.47% (+0.34) | OBQA=49.00% (+0.60) | WG=+0.08 | PIQA=-0.05 | TestPPL=+0.61%
+  [Plasmid diag oof_residual a=0.75] Dev=70.83% (+0.66) | DevPPL=5.830 (+0.51%) | rel_d=34819.7467
+  [Plasmid diag oof_residual a=1.00] Dev=71.00% (+0.83) | DevPPL=5.834 (+0.58%) | rel_d=53079.6712
+  [Plasmid diag oof_residual a=1.25] Dev=72.33% (+2.16) | DevPPL=5.856 (+0.96%) | rel_d=99497.9516
+  [Plasmid diag oof_residual a=1.50] Dev=71.50% (+1.33) | DevPPL=5.883 (+1.43%) | rel_d=125990.6373
+  [Plasmid diag oof_residual a=1.75] Dev=72.33% (+2.16) | DevPPL=5.889 (+1.53%) | rel_d=161881.0859
+  [Plasmid diag oof_residual a=2.00] Dev=71.33% (+1.16) | DevPPL=5.893 (+1.61%) | rel_d=194397.4072
+  [Plasmid diag universal a=0.75] Dev=71.83% (+1.66) | DevPPL=5.827 (+0.46%) | rel_d=36449.7379
+  [Plasmid diag universal a=1.00] Dev=71.33% (+1.16) | DevPPL=5.830 (+0.51%) | rel_d=53003.8760
+  [Plasmid diag universal a=1.25] Dev=70.50% (+0.33) | DevPPL=5.842 (+0.73%) | rel_d=93918.2953
+  [Plasmid diag universal a=1.50] Dev=71.17% (+1.00) | DevPPL=5.844 (+0.77%) | rel_d=116656.1636
+  [Plasmid diag universal a=1.75] Dev=70.83% (+0.66) | DevPPL=5.887 (+1.50%) | rel_d=138973.0071
+  [Plasmid diag universal a=2.00] Dev=71.17% (+1.00) | DevPPL=5.887 (+1.49%) | rel_d=161247.9580
+  ==> [TEST Plasmid diag oof_residual a=1.25] ARC=60.15% (+1.02) | OBQA=49.80% (+1.40) | WG=+0.95 | PIQA=+0.60 | TestPPL=+0.07%
+
+--- PHASE 3B: Exact 3-Zone Pure-ID CanonHostB_Mamba_3Zone (Zero Runtime Rotation FLOPs) ---
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:  17%|█▋        | 110/643 [00:00<00:00, 1078.78it/s]
+Loading weights:  39%|███▊      | 248/643 [00:00<00:00, 1201.95it/s]
+Loading weights:  59%|█████▉    | 378/643 [00:00<00:00, 1244.83it/s]
+Loading weights:  79%|███████▉  | 508/643 [00:00<00:00, 1251.29it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1220.17it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1217.51it/s]
+[CanonHostB_Mamba_3Zone(alpha=0.0) BF16] Dev=70.33% (vs native 70.17%) | DevPPL=5.801 (vs native 5.800)
+  [B3 3-Zone Pure-ID a=0.75] Dev=70.50% (+0.33) | DevPPL=5.858 (+1.01%) | rel_d=0.2117
+  [B3 3-Zone Pure-ID a=1.00] Dev=70.50% (+0.33) | DevPPL=5.908 (+1.86%) | rel_d=0.2822
+  [B3 3-Zone Pure-ID a=1.25] Dev=71.17% (+1.00) | DevPPL=5.978 (+3.07%) | rel_d=0.3526
+  [B3 3-Zone Pure-ID a=1.50] Dev=71.50% (+1.33) | DevPPL=6.050 (+4.31%) | rel_d=0.4230
+  [B3 3-Zone Pure-ID a=1.75] Dev=71.33% (+1.16) | DevPPL=6.149 (+6.01%) | rel_d=0.4932
+  [B3 3-Zone Pure-ID a=2.00] Dev=72.67% (+2.50) | DevPPL=6.226 (+7.35%) | rel_d=0.5631
+  ==> [TEST B3 3-Zone Pure-ID a=0.75] ARC=59.39% (+0.26) | OBQA=49.00% (+0.60) | WG=+0.87 | PIQA=+0.28 | TestPPL=+0.63%
+  [Plasmid 3-Zone Pure-ID oof_residual a=0.75] Dev=72.17% (+2.00) | DevPPL=5.815 (+0.26%) | rel_d=63890.7365
+  [Plasmid 3-Zone Pure-ID oof_residual a=1.00] Dev=71.83% (+1.66) | DevPPL=5.825 (+0.43%) | rel_d=110358.8962
+  [Plasmid 3-Zone Pure-ID oof_residual a=1.25] Dev=72.50% (+2.33) | DevPPL=5.844 (+0.76%) | rel_d=143923.2626
+  [Plasmid 3-Zone Pure-ID oof_residual a=1.50] Dev=72.33% (+2.16) | DevPPL=5.863 (+1.08%) | rel_d=176973.2317
+  [Plasmid 3-Zone Pure-ID oof_residual a=1.75] Dev=73.00% (+2.83) | DevPPL=5.886 (+1.48%) | rel_d=220243.1455
+  [Plasmid 3-Zone Pure-ID oof_residual a=2.00] Dev=73.00% (+2.83) | DevPPL=5.903 (+1.78%) | rel_d=264654.5268
+  [Plasmid 3-Zone Pure-ID universal a=0.75] Dev=71.17% (+1.00) | DevPPL=5.823 (+0.40%) | rel_d=36156.7428
+  [Plasmid 3-Zone Pure-ID universal a=1.00] Dev=71.83% (+1.66) | DevPPL=5.818 (+0.30%) | rel_d=52507.4497
+  [Plasmid 3-Zone Pure-ID universal a=1.25] Dev=71.50% (+1.33) | DevPPL=5.846 (+0.80%) | rel_d=67813.0558
+  [Plasmid 3-Zone Pure-ID universal a=1.50] Dev=72.83% (+2.66) | DevPPL=5.864 (+1.11%) | rel_d=81904.6887
+  [Plasmid 3-Zone Pure-ID universal a=1.75] Dev=72.83% (+2.66) | DevPPL=5.882 (+1.41%) | rel_d=93315.0292
+  [Plasmid 3-Zone Pure-ID universal a=2.00] Dev=73.83% (+3.66) | DevPPL=5.895 (+1.64%) | rel_d=106814.9801
+  ==> [TEST Plasmid 3-Zone Pure-ID universal a=2.00] ARC=61.18% (+2.05) | OBQA=49.80% (+1.40) | WG=+0.63 | PIQA=+0.33 | TestPPL=+0.67%
+
+--- PHASE 4: 10,000-Resample Paired Bootstrap & Exact McNemar ---
+
+[DONE] Saved Option 1 Cross-Arch Transformer -> Pure SSM artifact to results/mamba_cross_arch_7b_20261213T000942Z.json (4097.8s)
+HEADLINE SUMMARY:
+{
+  "matched_layer_map_llama_to_mamba": {
+    "12": 34,
+    "16": 40,
+    "20": 46,
+    "24": 50,
+    "28": 52,
+    "31": 54
+  },
+  "three_zone_fp32_invariance": {
+    "max_logit_diff": 0.00051117,
+    "mean_logit_diff": 6.466e-05,
+    "top1_agree": 0.997868,
+    "passed": true,
+    "ppl_before_fp32": 6.553816,
+    "ppl_after_fp32": 6.553801,
+    "abs_delta_ppl_fp32": 1.4e-05
+  },
+  "donor_lora_arc_gain_pp": 17.06,
+  "donor_lora_obqa_gain_pp": 12.0,
+  "base_host_b": {
+    "arc_acc_norm": 0.5913,
+    "obqa_acc_norm": 0.484,
+    "wg_acc": 0.7356,
+    "piqa_acc_norm": 0.8226,
+    "test_ppl": 5.867
+  },
+  "icl_5shot": {
+    "arc_gain_pp": 3.33,
+    "obqa_gain_pp": 3.8
+  },
+  "b3_diag": {
+    "selected": {
+      "alpha": 1.0,
+      "dev_acc_norm": 0.715,
+      "dev_gain_pp": 1.33,
+      "dev_ppl": 5.9352,
+      "dev_delta_ppl_pct": 2.33,
+      "mean_rel_delta": 0.299
+    },
+    "arc_gain_pp": 0.34,
+    "obqa_gain_pp": 0.6,
+    "wg_delta_pp": 0.08,
+    "piqa_delta_pp": -0.05,
+    "test_ppl_rel_delta_pct": 0.61
+  },
+  "plasmid_diag": {
+    "selected": {
+      "noise_mode": "oof_residual",
+      "alpha": 1.25,
+      "dev_acc_norm": 0.7233,
+      "dev_gain_pp": 2.16,
+      "dev_ppl": 5.8558,
+      "dev_delta_ppl_pct": 0.96,
+      "mean_rel_delta": 99497.9516
+    },
+    "arc_gain_pp": 1.02,
+    "obqa_gain_pp": 1.4,
+    "wg_delta_pp": 0.95,
+    "piqa_delta_pp": 0.6,
+    "test_ppl_rel_delta_pct": 0.07
+  },
+  "b3_3zone_pure_id": {
+    "selected": {
+      "alpha": 0.75,
+      "dev_acc_norm": 0.705,
+      "dev_gain_pp": 0.33,
+      "dev_ppl": 5.8584,
+      "dev_delta_ppl_pct": 1.01,
+      "mean_rel_delta": 0.2117
+    },
+    "arc_gain_pp": 0.26,
+    "obqa_gain_pp": 0.6,
+    "wg_delta_pp": 0.87,
+    "piqa_delta_pp": 0.28,
+    "test_ppl_rel_delta_pct": 0.63
+  },
+  "plasmid_3zone_pure_id": {
+    "selected": {
+      "noise_mode": "universal",
+      "alpha": 2.0,
+      "dev_acc_norm": 0.7383,
+      "dev_gain_pp": 3.66,
+      "dev_ppl": 5.8951,
+      "dev_delta_ppl_pct": 1.64,
+      "mean_rel_delta": 106814.9801
+    },
+    "arc_gain_pp": 2.05,
+    "obqa_gain_pp": 1.4,
+    "wg_delta_pp": 0.63,
+    "piqa_delta_pp": 0.33,
+    "test_ppl_rel_delta_pct": 0.67
+  },
+  "b4_ssm_lora": {
+    "b4_ssm_6matched_5step": {
+      "trainable_params": 3591168,
+      "elapsed_sec": 17.32,
+      "arc_gain_pp": 0.77,
+      "obqa_gain_pp": 0.0,
+      "wg_delta_pp": 1.89,
+      "piqa_delta_pp": -0.21,
+      "test_ppl_rel_delta_pct": -0.28
+    },
+    "b4_ssm_full64_5step": {
+      "trainable_params": 38305792,
+      "elapsed_sec": 31.79,
+      "arc_gain_pp": 1.71,
+      "obqa_gain_pp": 0.8,
+      "wg_delta_pp": 0.79,
+      "piqa_delta_pp": 0.44,
+      "test_ppl_rel_delta_pct": -0.06
+    }
+  },
+  "key_bootstrap_arc": {
+    "plasmid_diag_minus_base": {
+      "n_items": 1172,
+      "acc_a": 0.6015,
+      "acc_b": 0.5913,
+      "diff_pp": 1.02,
+      "ci95_low_pp": -0.43,
+      "ci95_high_pp": 2.47,
+      "n_a_only": 43,
+      "n_b_only": 31,
+      "mcnemar_exact_p": 0.20068,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_diag_minus_b3_diag": {
+      "n_items": 1172,
+      "acc_a": 0.6015,
+      "acc_b": 0.5947,
+      "diff_pp": 0.68,
+      "ci95_low_pp": -0.6,
+      "ci95_high_pp": 1.96,
+      "n_a_only": 32,
+      "n_b_only": 24,
+      "mcnemar_exact_p": 0.34968,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_3zone_minus_base": {
+      "n_items": 1172,
+      "acc_a": 0.6118,
+      "acc_b": 0.5913,
+      "diff_pp": 2.05,
+      "ci95_low_pp": 0.51,
+      "ci95_high_pp": 3.58,
+      "n_a_only": 54,
+      "n_b_only": 30,
+      "mcnemar_exact_p": 0.011634,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_3zone_minus_b3_3zone": {
+      "n_items": 1172,
+      "acc_a": 0.6118,
+      "acc_b": 0.5939,
+      "diff_pp": 1.79,
+      "ci95_low_pp": 0.51,
+      "ci95_high_pp": 3.16,
+      "n_a_only": 41,
+      "n_b_only": 20,
+      "mcnemar_exact_p": 0.0098534,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_3zone_minus_plasmid_diag": {
+      "n_items": 1172,
+      "acc_a": 0.6118,
+      "acc_b": 0.6015,
+      "diff_pp": 1.02,
+      "ci95_low_pp": -0.26,
+      "ci95_high_pp": 2.3,
+      "n_a_only": 36,
+      "n_b_only": 24,
+      "mcnemar_exact_p": 0.155,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_3zone_minus_b4_6matched": {
+      "n_items": 1172,
+      "acc_a": 0.6118,
+      "acc_b": 0.599,
+      "diff_pp": 1.28,
+      "ci95_low_pp": -0.17,
+      "ci95_high_pp": 2.73,
+      "n_a_only": 47,
+      "n_b_only": 32,
+      "mcnemar_exact_p": 0.11466,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_3zone_minus_b4_full64": {
+      "n_items": 1172,
+      "acc_a": 0.6118,
+      "acc_b": 0.6084,
+      "diff_pp": 0.34,
+      "ci95_low_pp": -1.28,
+      "ci95_high_pp": 1.96,
+      "n_a_only": 49,
+      "n_b_only": 45,
+      "mcnemar_exact_p": 0.75719,
+      "ci95_excludes_zero": false
+    }
+  }
+}

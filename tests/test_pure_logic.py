@@ -1822,8 +1822,563 @@ class TestRealBenchmarksKillGate(unittest.TestCase):
         self.assertIn("scripts.run_kill_gate_real_benchmarks", src)
         self.assertIn("--local_files_only", src)
 
+    def test_disjoint_train_dev_test_and_paired_bootstrap_mcnemar(self):
+        from src.real_benchmarks import (
+            build_disjoint_train_dev_splits,
+            normalize_question_key,
+            paired_bootstrap_ci_and_mcnemar,
+        )
+
+        arc_tr = [
+            {"question": f"ARC science question {i}?", "choices": ["A", "B", "C", "D"], "gold_idx": i % 4}
+            for i in range(40)
+        ]
+        sciq_tr = [
+            {"question": f"SciQ biology question {i}?", "choices": ["W", "X", "Y", "Z"], "gold_idx": 0}
+            for i in range(40)
+        ]
+        held_out = ["ARC science question 0?", "SciQ biology question 1?"]
+        train_mcq, dev_mcq = build_disjoint_train_dev_splits(
+            arc_tr,
+            sciq_tr,
+            held_out_questions=held_out,
+            n_dev_arc=12,
+            n_dev_sciq=8,
+            max_train_sciq=25,
+            arc_repeat=2,
+            seed=42,
+        )
+        self.assertEqual(len(dev_mcq), 20)
+        tr_keys = {normalize_question_key(x["question"]) for x in train_mcq}
+        dv_keys = {normalize_question_key(x["question"]) for x in dev_mcq}
+        ho_keys = {normalize_question_key(q) for q in held_out}
+        self.assertTrue(tr_keys.isdisjoint(dv_keys))
+        self.assertTrue(tr_keys.isdisjoint(ho_keys))
+        self.assertTrue(dv_keys.isdisjoint(ho_keys))
+
+        # Paired bootstrap & exact McNemar: clear +20 pp lift (40 A-only vs 0 B-only out of 200)
+        y_b = [1] * 100 + [0] * 100
+        y_a = [1] * 100 + [1] * 40 + [0] * 60
+        st = paired_bootstrap_ci_and_mcnemar(y_a, y_b, n_boot=2000, seed=7)
+        self.assertAlmostEqual(st["diff_pp"], 20.0, places=2)
+        self.assertEqual(st["n_a_only"], 40)
+        self.assertEqual(st["n_b_only"], 0)
+        self.assertGreater(st["ci95_low_pp"], 10.0)
+        self.assertLess(st["mcnemar_exact_p"], 1e-10)
+        self.assertTrue(st["ci95_excludes_zero"])
+
+        # Symmetric tie -> diff=0, McNemar p=1.0, CI includes 0
+        y_c = [1] * 90 + [0] * 10 + [1] * 10 + [0] * 90
+        st_tie = paired_bootstrap_ci_and_mcnemar(y_c, y_b, n_boot=2000, seed=7)
+        self.assertAlmostEqual(st_tie["diff_pp"], 0.0, places=2)
+        self.assertAlmostEqual(st_tie["mcnemar_exact_p"], 1.0, places=4)
+        self.assertFalse(st_tie["ci95_excludes_zero"])
+
+    @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+    def test_git_rebasin_neuron_matching_and_uncompressed_diff_graft(self):
+        import torch
+        import torch.nn as nn
+        import torch.nn.functional as F
+        from src.real_benchmarks import (
+            UncompressedDonorMLPDiffGraft,
+            evaluate_neuron_permutation_cos,
+            solve_neuron_permutation_gpu,
+        )
+
+        torch.manual_seed(17)
+        n_tr, n_va, d_ff = 256, 64, 96
+        Z_a_tr = torch.randn(n_tr, d_ff)
+        Z_a_va = torch.randn(n_va, d_ff)
+        true_perm = torch.randperm(d_ff)
+        # Host B neurons are a permuted + noisy copy of Donor A neurons: Z_b[:, j] ~= Z_a[:, true_perm[j]]
+        Z_b_tr = Z_a_tr[:, true_perm] + 0.15 * torch.randn(n_tr, d_ff)
+        Z_b_va = Z_a_va[:, true_perm] + 0.15 * torch.randn(n_va, d_ff)
+
+        perm_est, tr_st = solve_neuron_permutation_gpu(Z_a_tr, Z_b_tr, device="cpu", max_iters_per_eps=100)
+        va_st = evaluate_neuron_permutation_cos(Z_a_va, Z_b_va, perm_est)
+        self.assertEqual(int(torch.unique(perm_est).numel()), d_ff)
+        self.assertGreater(tr_st["train_cos_after"], 0.97)
+        self.assertGreater(va_st["val_cos_after"], 0.96)
+        self.assertLess(abs(va_st["val_cos_before"]), 0.20)
+
+        # Verify exact SwiGLU functional invariance under row/col permutation (P W_gate, P W_up, W_down P^T)
+        d_m = 16
+        h = torch.randn(8, d_m)
+        w_g = torch.randn(d_ff, d_m)
+        w_u = torch.randn(d_ff, d_m)
+        w_d = torch.randn(d_m, d_ff)
+        y_orig = F.linear(F.silu(F.linear(h, w_g)) * F.linear(h, w_u), w_d)
+        y_perm = F.linear(
+            F.silu(F.linear(h, w_g[true_perm, :])) * F.linear(h, w_u[true_perm, :]),
+            w_d[:, true_perm],
+        )
+        self.assertLess((y_orig - y_perm).abs().max().item(), 1e-4)
+
+        # Verify UncompressedDonorMLPDiffGraft (B3) exactly reproduces Donor LoRA output when Host == Donor
+        class _MiniSwiGLU(nn.Module):
+            def __init__(self, d_in, d_h):
+                super().__init__()
+                self.gate_proj = nn.Linear(d_in, d_h, bias=False)
+                self.up_proj = nn.Linear(d_in, d_h, bias=False)
+                self.down_proj = nn.Linear(d_h, d_in, bias=False)
+
+            def forward(self, x):
+                return self.down_proj(F.silu(self.gate_proj(x)) * self.up_proj(x))
+
+        class _MiniBlock(nn.Module):
+            def __init__(self, d_in, d_h):
+                super().__init__()
+                self.mlp = _MiniSwiGLU(d_in, d_h)
+
+        class _MiniHost(nn.Module):
+            def __init__(self, d_in, d_h):
+                super().__init__()
+                self.model = nn.Module()
+                self.model.layers = nn.ModuleList([_MiniBlock(d_in, d_h)])
+
+            def forward(self, x):
+                return self.model.layers[0].mlp(x)
+
+        host = _MiniHost(d_m, d_ff)
+        base_w = {
+            "gate_proj": host.model.layers[0].mlp.gate_proj.weight.detach().clone(),
+            "up_proj": host.model.layers[0].mlp.up_proj.weight.detach().clone(),
+            "down_proj": host.model.layers[0].mlp.down_proj.weight.detach().clone(),
+        }
+        dw = {k: torch.randn_like(v) * 0.05 for k, v in base_w.items()}
+        expected_lora = F.linear(
+            F.silu(F.linear(h, base_w["gate_proj"] + dw["gate_proj"]))
+            * F.linear(h, base_w["up_proj"] + dw["up_proj"]),
+            base_w["down_proj"] + dw["down_proj"],
+        )
+        zeros = torch.zeros(d_m)
+        with UncompressedDonorMLPDiffGraft(
+            canon_host_b=host,
+            donor_base_mlps={0: base_w},
+            donor_lora_deltas={0: dw},
+            mu_a={0: zeros},
+            mu_b_canon={0: zeros},
+            s_in={0: 1.0},
+            rho_out={0: 1.0},
+            alpha=1.0,
+        ):
+            got = host(h)
+        self.assertLess((got - expected_lora).abs().max().item(), 1e-4)
+
+    def test_aligned_kill_gate_7b_gga_kaggle_notebook_generation(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb = generate_kaggle_notebook("DUMMYB64", tier="aligned_kill_gate_7b_gga", run_theta=False)
+        src = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("HF_HUB_OFFLINE", src)
+        self.assertIn("scripts.run_aligned_baselines_kill_gate", src)
+        self.assertIn("--local_files_only", src)
+        self.assertIn("real_skill_plasmids", src)
+
+    def test_fulldepth_sparse_7b_gga_kaggle_notebook_generation(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb = generate_kaggle_notebook("DUMMYB64", tier="fulldepth_sparse_7b_gga", run_theta=False)
+        src = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("HF_HUB_OFFLINE", src)
+        self.assertIn("scripts.run_fulldepth_sparse_kill_gate", src)
+        self.assertIn("--local_files_only", src)
+        self.assertIn("fulldepth_plasmids", src)
+
+    def test_sparse6_3seed_7b_gga_kaggle_notebook_generation(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb = generate_kaggle_notebook("DUMMYB64", tier="sparse6_3seed_7b_gga", run_theta=False)
+        src = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("HF_HUB_OFFLINE", src)
+        self.assertIn("scripts.run_sparse6_3seed_lockin", src)
+        self.assertIn("--local_files_only", src)
+        self.assertIn("sparse6_3seed_plasmids", src)
+        self.assertIn("'123', '777'", src)
+        self.assertIn("'2.00'", src)
+
+    @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+    def test_multi_zone_canonicalization_and_rotated_uncompressed_diff_graft(self):
+        import copy
+        from types import SimpleNamespace
+        import torch
+        import torch.nn as nn
+        import torch.nn.functional as F
+        from src.canonicalize import (
+            OrthogonalBoundaryBlock,
+            fold_multi_zone_canonicalization,
+            random_orthogonal_matrix,
+            verify_detailed_functional_invariance,
+        )
+        from src.real_benchmarks import UncompressedDonorMLPDiffGraft
+
+        class _RMS(nn.Module):
+            def __init__(self, d):
+                super().__init__()
+                self.weight = nn.Parameter(torch.rand(d) + 0.5)
+
+            def forward(self, x):
+                return x * torch.rsqrt(x.pow(2).mean(dim=-1, keepdim=True) + 1e-6) * self.weight
+
+        class _Attn(nn.Module):
+            def __init__(self, d):
+                super().__init__()
+                self.q_proj = nn.Linear(d, d, bias=False)
+                self.k_proj = nn.Linear(d, d, bias=False)
+                self.v_proj = nn.Linear(d, d, bias=False)
+                self.o_proj = nn.Linear(d, d, bias=False)
+
+            def forward(self, x):
+                q, k, v = self.q_proj(x), self.k_proj(x), self.v_proj(x)
+                w = torch.softmax(q @ k.transpose(-2, -1) / (x.size(-1) ** 0.5), dim=-1)
+                return self.o_proj(w @ v)
+
+        class _MLP(nn.Module):
+            def __init__(self, d):
+                super().__init__()
+                self.gate_proj = nn.Linear(d, d * 2, bias=False)
+                self.up_proj = nn.Linear(d, d * 2, bias=False)
+                self.down_proj = nn.Linear(d * 2, d, bias=False)
+
+            def forward(self, x):
+                return self.down_proj(F.silu(self.gate_proj(x)) * self.up_proj(x))
+
+        class _Blk(nn.Module):
+            def __init__(self, d):
+                super().__init__()
+                self.input_layernorm = _RMS(d)
+                self.self_attn = _Attn(d)
+                self.post_attention_layernorm = _RMS(d)
+                self.mlp = _MLP(d)
+
+            def forward(self, x):
+                x = x + self.self_attn(self.input_layernorm(x))
+                return x + self.mlp(self.post_attention_layernorm(x))
+
+        class _MiniLM(nn.Module):
+            def __init__(self, vocab=32, d=16, n_layers=6):
+                super().__init__()
+                self.config = SimpleNamespace(hidden_size=d, num_hidden_layers=n_layers, tie_word_embeddings=False)
+                self.model = nn.Module()
+                self.model.embed_tokens = nn.Embedding(vocab, d)
+                self.model.layers = nn.ModuleList([_Blk(d) for _ in range(n_layers)])
+                self.model.norm = _RMS(d)
+                self.lm_head = nn.Linear(d, vocab, bias=False)
+
+            def get_input_embeddings(self):
+                return self.model.embed_tokens
+
+            def get_output_embeddings(self):
+                return self.lm_head
+
+            def forward(self, input_ids):
+                x = self.model.embed_tokens(input_ids)
+                for blk in self.model.layers:
+                    x = blk(x)
+                return SimpleNamespace(logits=self.lm_head(self.model.norm(x)))
+
+        torch.manual_seed(31)
+        m0 = _MiniLM(vocab=32, d=16, n_layers=6)
+        ids = torch.randint(0, 32, (2, 8))
+        with torch.no_grad():
+            logits0 = m0(ids).logits
+
+        Q1 = random_orthogonal_matrix(16, seed=101)
+        Q2 = random_orthogonal_matrix(16, seed=202)
+        m2 = copy.deepcopy(m0)
+        info = fold_multi_zone_canonicalization(m2, [(2, Q1), (4, Q2)], apply_rmsnorm_fold=True)
+        self.assertEqual(len(info["zones"]), 2)
+        self.assertIsInstance(m2.model.layers[2], OrthogonalBoundaryBlock)
+        self.assertIsInstance(m2.model.layers[4], OrthogonalBoundaryBlock)
+        with torch.no_grad():
+            logits2 = m2(ids).logits
+        inv = verify_detailed_functional_invariance(logits0, logits2, max_mean_tol=1e-5, max_abs_tol=1e-4, strict=True)
+        self.assertEqual(inv["top1_agree"], 1.0)
+
+        # Verify rotated + off-diagonal UncompressedDonorMLPDiffGraft matches exact rotated delta math
+        R_in = random_orthogonal_matrix(16, seed=303)
+        R_out = random_orthogonal_matrix(16, seed=404)
+        base_w = {
+            k: getattr(m0.model.layers[1].mlp, k).weight.detach().clone()
+            for k in ("gate_proj", "up_proj", "down_proj")
+        }
+        dw = {k: torch.randn_like(v) * 0.05 for k, v in base_w.items()}
+        h_in = torch.randn(4, 16)
+        mu_a = torch.randn(16)
+        mu_b = torch.randn(16)
+        s_in, rho_out, alpha = 1.5, 0.8, 0.6
+        # Compute expected host layer 3 MLP output + rotated Donor layer 1 delta
+        y_host_base = m0.model.layers[3].mlp(h_in)
+        u_a = ((h_in - mu_b) / s_in) @ R_in + mu_a
+        dy_a = (
+            F.linear(F.silu(F.linear(u_a, base_w["gate_proj"] + dw["gate_proj"])) * F.linear(u_a, base_w["up_proj"] + dw["up_proj"]), base_w["down_proj"] + dw["down_proj"])
+            - F.linear(F.silu(F.linear(u_a, base_w["gate_proj"])) * F.linear(u_a, base_w["up_proj"]), base_w["down_proj"])
+        )
+        expected = y_host_base + alpha * rho_out * (dy_a @ R_out.T)
+        with UncompressedDonorMLPDiffGraft(
+            canon_host_b=m0,
+            donor_base_mlps={1: base_w},
+            donor_lora_deltas={1: dw},
+            mu_a={1: mu_a},
+            mu_b_canon={1: mu_b},
+            s_in={1: s_in},
+            rho_out={1: rho_out},
+            alpha=alpha,
+            layer_map={1: 3},
+            r_in_by_layer={1: R_in},
+            r_out_by_layer={1: R_out},
+        ):
+            got = m0.model.layers[3].mlp(h_in)
+        self.assertLess((got - expected).abs().max().item(), 1e-4)
+
+        # Verify 3-Zone canonicalization (L1-2, L3-4, L5) exact FP32 functional invariance
+        Q3 = random_orthogonal_matrix(16, seed=505)
+        m3 = copy.deepcopy(m0)
+        info3 = fold_multi_zone_canonicalization(m3, [(1, Q1), (3, Q2), (5, Q3)], apply_rmsnorm_fold=True)
+        self.assertEqual(len(info3["zones"]), 3)
+        self.assertIsInstance(m3.model.layers[1], OrthogonalBoundaryBlock)
+        self.assertIsInstance(m3.model.layers[3], OrthogonalBoundaryBlock)
+        self.assertIsInstance(m3.model.layers[5], OrthogonalBoundaryBlock)
+        with torch.no_grad():
+            logits3 = m3(ids).logits
+        inv3 = verify_detailed_functional_invariance(logits0, logits3, max_mean_tol=1e-5, max_abs_tol=1e-4, strict=True)
+        self.assertEqual(inv3["top1_agree"], 1.0)
+
+        # Verify item-clustered 3-seed paired bootstrap detects positive lift cleanly
+        from scripts.run_sparse6_3seed_lockin import paired_bootstrap_clustered_seeds
+
+        base_vec = [1] * 50 + [0] * 50
+        lift_vec = [1] * 65 + [0] * 35
+        boot = paired_bootstrap_clustered_seeds(
+            [lift_vec, lift_vec, lift_vec],
+            [base_vec, base_vec, base_vec],
+            n_resamples=2000,
+            seed=42,
+        )
+        self.assertAlmostEqual(boot["mean_diff_pp"], 15.0, places=2)
+        self.assertTrue(boot["ci95_excludes_zero"])
+        self.assertGreater(boot["ci95_low_pp"], 0.0)
+
+    def test_mamba_cross_arch_monotonic_dp_and_three_zones(self):
+        from scripts.run_mamba_cross_arch_7b import (
+            SPARSE_6_MIDLATE_LAYERS,
+            build_three_zone_bounds_for_host_b,
+            select_monotonic_layer_map,
+        )
+
+        # Build a 32x64 synthetic score matrix with non-trivial shifted peaks (not exact 2*la)
+        # and verify exact monotonic DP with min_gap=2 recovers optimal sequence
+        scores = [[0.1 for _ in range(64)] for _ in range(32)]
+        expected_targets = {12: 21, 16: 31, 20: 39, 24: 48, 28: 55, 31: 61}
+        for la, lb in expected_targets.items():
+            scores[la][lb] = 0.95
+        # Add a greedy trap on la=12 at lb=59 that would prevent later layers from fitting
+        scores[12][59] = 0.99
+        matched = select_monotonic_layer_map(SPARSE_6_MIDLATE_LAYERS, scores, min_gap=2)
+        self.assertEqual(matched, expected_targets)
+
+        zones = build_three_zone_bounds_for_host_b(matched, n_layers_b=64)
+        self.assertEqual(len(zones), 3)
+        self.assertEqual(zones[0], (21, 31, [12, 13, 14, 15]))
+        self.assertEqual(zones[1], (31, 48, [16, 17, 18, 19, 20, 21, 22, 23]))
+        self.assertEqual(zones[2], (48, 64, [24, 25, 26, 27, 28, 29, 30, 31]))
+
+    def test_falcon_mamba_assets_prep_and_cross_arch_kaggle_notebook_generation(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb_prep = generate_kaggle_notebook("DUMMYB64", tier="falcon_mamba_assets_prep", run_theta=False)
+        src_prep = "\n".join("".join(c["source"]) for c in nb_prep["cells"])
+        self.assertIn("tiiuae/falcon-mamba-7b", src_prep)
+        self.assertIn("*.safetensors", src_prep)
+        self.assertIn("falcon_mamba_manifest.json", src_prep)
+
+        nb_run = generate_kaggle_notebook("DUMMYB64", tier="mamba_cross_arch_7b_gga", run_theta=False)
+        src_run = "\n".join("".join(c["source"]) for c in nb_run["cells"])
+        self.assertIn("HF_HUB_OFFLINE", src_run)
+        self.assertIn("scripts.run_mamba_cross_arch_7b", src_run)
+        self.assertIn("--local_files_only", src_run)
+        self.assertIn("--wikitext_seq_len", src_run)
+        self.assertIn("mamba_cross_arch_plasmids", src_run)
+
+    @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+    def test_falcon_mamba_fp32_canonicalization_untie_and_graft_hooks(self):
+        import copy
+        from types import SimpleNamespace
+        import torch
+        import torch.nn as nn
+        import torch.nn.functional as F
+        from scripts.run_mamba_cross_arch_7b import compute_linear_cka_matrix_gpu
+        from src.canonicalize import (
+            OrthogonalBoundaryBlock,
+            apply_global_rotation,
+            fold_multi_zone_canonicalization,
+            fold_rmsnorm_gains,
+            is_falcon_mamba,
+            random_orthogonal_matrix,
+            untie_lm_head,
+            verify_detailed_functional_invariance,
+        )
+        from src.eval_harness import evaluate_wikitext2_ppl
+        from src.gate3_procrustes import ProcrustesMap
+        from src.gate4_plasmid import RobustTopKPlasmid, ZeroShotPlasmidGraft
+        from src.real_benchmarks import UncompressedDonorMLPDiffGraft
+
+        class _RMS(nn.Module):
+            def __init__(self, d):
+                super().__init__()
+                self.weight = nn.Parameter(torch.rand(d) + 0.5)
+
+            def forward(self, x):
+                return x * torch.rsqrt(x.pow(2).mean(dim=-1, keepdim=True) + 1e-6) * self.weight
+
+        class _MiniMambaMixer(nn.Module):
+            def __init__(self, d, expand=2):
+                super().__init__()
+                d_inner = d * expand
+                self.in_proj = nn.Linear(d, d_inner * 2, bias=False)
+                self.conv1d = nn.Conv1d(d_inner, d_inner, kernel_size=3, padding=2, groups=d_inner)
+                self.b_rms = _RMS(d_inner)
+                self.out_proj = nn.Linear(d_inner, d, bias=False)
+
+            def forward(self, hidden_states, attention_mask=None):
+                xz = self.in_proj(hidden_states)
+                x, z = xz.chunk(2, dim=-1)
+                seq_len = x.size(1)
+                x_conv = F.silu(self.conv1d(x.transpose(1, 2))[..., :seq_len].transpose(1, 2))
+                # Internal B/C/dt RMSNorm + gated scan live strictly inside expanded channel space
+                y = self.b_rms(x_conv) * F.silu(z)
+                return self.out_proj(y)
+
+        class _MiniMambaBlock(nn.Module):
+            def __init__(self, d, use_kwargs=False):
+                super().__init__()
+                self.norm = _RMS(d)
+                self.mixer = _MiniMambaMixer(d)
+                self.use_kwargs = use_kwargs
+
+            def forward(self, hidden_states, attention_mask=None):
+                h = self.norm(hidden_states)
+                if self.use_kwargs:
+                    out = self.mixer(hidden_states=h, attention_mask=attention_mask)
+                else:
+                    out = self.mixer(h, attention_mask=attention_mask)
+                return hidden_states + out
+
+        class _MiniFalconMamba(nn.Module):
+            def __init__(self, vocab=32, d=16, n_layers=6):
+                super().__init__()
+                self.config = SimpleNamespace(
+                    model_type="falcon_mamba",
+                    hidden_size=d,
+                    num_hidden_layers=n_layers,
+                    tie_word_embeddings=True,
+                )
+                self.backbone = nn.Module()
+                self.backbone.embeddings = nn.Embedding(vocab, d)
+                self.backbone.layers = nn.ModuleList(
+                    [_MiniMambaBlock(d, use_kwargs=(i % 2 == 1)) for i in range(n_layers)]
+                )
+                self.backbone.norm_f = _RMS(d)
+                self.lm_head = nn.Linear(d, vocab, bias=False)
+                # Intentionally tie embeddings and lm_head to verify untie_lm_head protects Zone 0
+                self.lm_head.weight = self.backbone.embeddings.weight
+
+            def forward(self, input_ids, attention_mask=None, use_cache=False):
+                x = self.backbone.embeddings(input_ids)
+                for blk in self.backbone.layers:
+                    x = blk(x, attention_mask=attention_mask)
+                return SimpleNamespace(logits=self.lm_head(self.backbone.norm_f(x)))
+
+        torch.manual_seed(77)
+        m0 = _MiniFalconMamba(vocab=32, d=16, n_layers=6).eval()
+        self.assertTrue(is_falcon_mamba(m0))
+        self.assertEqual(m0.lm_head.weight.data_ptr(), m0.backbone.embeddings.weight.data_ptr())
+        ids = torch.randint(0, 32, (2, 8))
+        with torch.no_grad():
+            logits0 = m0(ids).logits
+
+        # 1) Global rotation invariance on FalconMamba
+        m_glob = copy.deepcopy(m0)
+        untie_lm_head(m_glob)
+        self.assertNotEqual(m_glob.lm_head.weight.data_ptr(), m_glob.backbone.embeddings.weight.data_ptr())
+        self.assertFalse(m_glob.config.tie_word_embeddings)
+        fold_rmsnorm_gains(m_glob)
+        apply_global_rotation(m_glob, random_orthogonal_matrix(16, seed=19))
+        with torch.no_grad():
+            logits_glob = m_glob(ids).logits
+        inv_glob = verify_detailed_functional_invariance(logits0, logits_glob, max_mean_tol=1e-5, max_abs_tol=1e-4, strict=True)
+        self.assertEqual(inv_glob["top1_agree"], 1.0)
+
+        # 2) 3-Zone multi-block canonicalization invariance + Zone 0 embeddings untouched
+        Q1 = random_orthogonal_matrix(16, seed=101)
+        Q2 = random_orthogonal_matrix(16, seed=202)
+        Q3 = random_orthogonal_matrix(16, seed=303)
+        m_3z = copy.deepcopy(m0)
+        emb_before = m_3z.backbone.embeddings.weight.detach().clone()
+        info = fold_multi_zone_canonicalization(m_3z, [(1, Q1), (3, Q2), (5, Q3)], apply_rmsnorm_fold=True)
+        self.assertEqual(len(info["zones"]), 3)
+        self.assertNotEqual(m_3z.lm_head.weight.data_ptr(), m_3z.backbone.embeddings.weight.data_ptr())
+        self.assertTrue(torch.allclose(m_3z.backbone.embeddings.weight, emb_before))
+        self.assertIsInstance(m_3z.backbone.layers[1], OrthogonalBoundaryBlock)
+        self.assertIsInstance(m_3z.backbone.layers[3], OrthogonalBoundaryBlock)
+        self.assertIsInstance(m_3z.backbone.layers[5], OrthogonalBoundaryBlock)
+        with torch.no_grad():
+            logits_3z = m_3z(ids).logits
+        inv_3z = verify_detailed_functional_invariance(logits0, logits_3z, max_mean_tol=1e-5, max_abs_tol=1e-4, strict=True)
+        self.assertEqual(inv_3z["top1_agree"], 1.0)
+
+        # 3) ZeroShotPlasmidGraft & UncompressedDonorMLPDiffGraft hooks on BOTH positional & kwargs mixer layers
+        pm_id = ProcrustesMap(R=torch.eye(16), s=1.0, mu_A=torch.zeros(16), mu_B=torch.zeros(16))
+        pl = RobustTopKPlasmid(16, d_latent=24, k=6, mu_A=torch.zeros(16))
+        nn.init.normal_(pl.W_dec.weight, std=0.1)
+        with torch.no_grad():
+            with ZeroShotPlasmidGraft(m_3z, {0: pl, 1: pl}, {0: 2, 1: 3}, {0: pm_id, 1: pm_id}, alpha=1.0) as g_pl:
+                logits_pl = m_3z(ids).logits
+                self.assertGreater(g_pl.mean_rel_delta(), 0.0)
+        self.assertGreater((logits_pl - logits_3z).abs().max().item(), 1e-4)
+        self.assertEqual(len(m_3z.backbone.layers[2].mixer._forward_hooks), 0)
+        self.assertEqual(len(m_3z.backbone.layers[3].block.mixer._forward_hooks), 0)
+
+        base_w = {
+            "gate_proj": torch.randn(32, 16) * 0.1,
+            "up_proj": torch.randn(32, 16) * 0.1,
+            "down_proj": torch.randn(16, 32) * 0.1,
+        }
+        dw = {k: torch.randn_like(v) * 0.05 for k, v in base_w.items()}
+        with torch.no_grad():
+            with UncompressedDonorMLPDiffGraft(
+                canon_host_b=m_3z,
+                donor_base_mlps={0: base_w, 1: base_w},
+                donor_lora_deltas={0: dw, 1: dw},
+                mu_a={0: torch.zeros(16), 1: torch.zeros(16)},
+                mu_b_canon={0: torch.zeros(16), 1: torch.zeros(16)},
+                s_in={0: 1.0, 1: 1.0},
+                rho_out={0: 1.0, 1: 1.0},
+                alpha=1.0,
+                layer_map={0: 2, 1: 3},
+            ) as g_b3:
+                logits_b3 = m_3z(ids).logits
+                self.assertGreater(g_b3.mean_rel_delta(), 0.0)
+        self.assertGreater((logits_b3 - logits_3z).abs().max().item(), 1e-4)
+        self.assertEqual(len(m_3z.backbone.layers[2].mixer._forward_hooks), 0)
+        self.assertEqual(len(m_3z.backbone.layers[3].block.mixer._forward_hooks), 0)
+
+        # 4) Batched WikiText-2 PPL parity (`batch_size=4` vs `batch_size=1`)
+        chunks = [torch.randint(0, 32, (1, 10)) for _ in range(6)]
+        ppl_bs1 = evaluate_wikitext2_ppl(m0, tokenizer=None, precomputed_chunks=chunks, batch_size=1)
+        ppl_bs4 = evaluate_wikitext2_ppl(m0, tokenizer=None, precomputed_chunks=chunks, batch_size=4)
+        self.assertLess(abs(ppl_bs1 - ppl_bs4) / max(ppl_bs1, 1e-8), 1e-5)
+
+        # 5) Linear CKA rotation invariance check
+        X_a = torch.randn(64, 16)
+        R_cka = random_orthogonal_matrix(16, seed=99)
+        cka = compute_linear_cka_matrix_gpu({0: X_a}, {0: X_a @ R_cka, 1: torch.randn(64, 16)}, device="cpu")
+        self.assertAlmostEqual(cka[0][0], 1.0, places=3)
+        self.assertLess(cka[0][1], 0.5)
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
 

@@ -1,0 +1,56 @@
+{
+  "repo_id": "tiiuae/falcon-mamba-7b",
+  "local_dir": "/kaggle/working/falcon-mamba-7b",
+  "elapsed_sec": 50.02,
+  "num_files": 9,
+  "total_bytes": 14548190942,
+  "total_gb": 13.549,
+  "files": [
+    {
+      "name": "config.json",
+      "gb": 0.0
+    },
+    {
+      "name": "generation_config.json",
+      "gb": 0.0
+    },
+    {
+      "name": "model-00001-of-00003.safetensors",
+      "gb": 4.6158
+    },
+    {
+      "name": "model-00002-of-00003.safetensors",
+      "gb": 4.645
+    },
+    {
+      "name": "model-00003-of-00003.safetensors",
+      "gb": 4.2856
+    },
+    {
+      "name": "model.safetensors.index.json",
+      "gb": 0.0
+    },
+    {
+      "name": "special_tokens_map.json",
+      "gb": 0.0
+    },
+    {
+      "name": "tokenizer.json",
+      "gb": 0.0025
+    },
+    {
+      "name": "tokenizer_config.json",
+      "gb": 0.0
+    }
+  ],
+  "model_type": "falcon_mamba",
+  "architectures": [
+    "FalconMambaForCausalLM"
+  ],
+  "hidden_size": 4096,
+  "num_hidden_layers": 64,
+  "vocab_size": 65024,
+  "tie_word_embeddings": false,
+  "mixer_rms_eps": null,
+  "rms_norm_eps": null
+}

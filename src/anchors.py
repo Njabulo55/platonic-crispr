@@ -7,7 +7,7 @@ import torch
 from datasets import load_dataset
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
-from src.canonicalize import get_num_layers, get_transformer_blocks, is_hf_olmo
+from src.canonicalize import get_num_layers, get_transformer_blocks, is_falcon_mamba, is_hf_olmo
 
 
 def _extract_complete_sentence_snippet(ctx: str, min_chars: int = 70, max_chars: int = 260) -> str | None:
@@ -125,9 +125,25 @@ def load_anchor_prompts(
 
 
 def _get_post_attn_norm_module(model: PreTrainedModel, block: torch.nn.Module) -> torch.nn.Module:
+    if is_falcon_mamba(model):
+        return block.norm
     if is_hf_olmo(model):
         return block.ff_norm
     return block.post_attention_layernorm
+
+
+def _length_sorted_order(prompts: List[str], tokenizer: PreTrainedTokenizerBase, max_length: int) -> Tuple[List[int], List[int]]:
+    """
+    Returns `(order, inv_order)` sorting prompts by tokenized length so dynamic right-padding
+    keeps every batch at its tight local max length (4-6x faster pure-PyTorch Mamba scan)
+    while restoring exact original row order on output.
+    """
+    lengths = [len(tokenizer.encode(p, add_special_tokens=True, truncation=True, max_length=max_length)) for p in prompts]
+    order = sorted(range(len(prompts)), key=lambda i: lengths[i])
+    inv_order = [0] * len(order)
+    for pos, orig_idx in enumerate(order):
+        inv_order[orig_idx] = pos
+    return order, inv_order
 
 
 @torch.no_grad()
@@ -140,11 +156,12 @@ def harvest_residual_states(
     max_length: int = 128,
 ) -> Dict[int, torch.Tensor]:
     """
-    Harvests last-non-pad-token activations across all layers.
+    Harvests last-non-pad-token activations across all layers using length-sorted dynamic padding
+    (restoring exact original prompt ordering).
     hook_point:
-      - 'post_attn_norm': exact input to layer MLP (recommended for Gate 4 MLP transcoders)
+      - 'post_attn_norm': exact input to layer MLP / Mamba mixer (post-norm residual)
       - 'layer_out': post-block residual stream (recommended for Gate 3 global drift)
-    Supports both standard HF Llama/Qwen and ai2-olmo (`hf_olmo`) models.
+    Supports Llama/Mistral/Qwen, ai2-olmo (`hf_olmo`), and `FalconMambaForCausalLM`.
     Returns dict[layer_idx -> FloatTensor[N, d_model]] on CPU in float32.
     """
     if hook_point not in ("post_attn_norm", "layer_out"):
@@ -177,9 +194,13 @@ def harvest_residual_states(
         target_mod = _get_post_attn_norm_module(model, layer) if hook_point == "post_attn_norm" else layer
         handles.append(target_mod.register_forward_hook(_make_hook(l)))
 
+    order, inv_order = _length_sorted_order(prompts, tokenizer, max_length=max_length)
+    sorted_prompts = [prompts[i] for i in order]
+    inv_idx = torch.tensor(inv_order, dtype=torch.long)
+
     try:
-        for i in range(0, len(prompts), batch_size):
-            batch = prompts[i : i + batch_size]
+        for i in range(0, len(sorted_prompts), batch_size):
+            batch = sorted_prompts[i : i + batch_size]
             enc = tokenizer(
                 batch,
                 return_tensors="pt",
@@ -195,7 +216,7 @@ def harvest_residual_states(
             h.remove()
         tokenizer.padding_side = orig_padding_side
 
-    return {l: torch.cat(buckets[l], dim=0) for l in range(n_layers)}
+    return {l: torch.cat(buckets[l], dim=0)[inv_idx] for l in range(n_layers)}
 
 
 @torch.no_grad()
@@ -207,9 +228,8 @@ def harvest_dual_residual_states(
     max_length: int = 96,
 ) -> Tuple[Dict[int, torch.Tensor], Dict[int, torch.Tensor]]:
     """
-    Captures BOTH 'layer_out' and 'post_attn_norm' last-token residual states in ONE
-    forward pass (2x faster than calling harvest_residual_states twice).
-    Supports both standard HF Llama/Qwen and ai2-olmo (`hf_olmo`) models.
+    Captures BOTH 'layer_out' and 'post_attn_norm' (or FalconMamba block.norm) last-token
+    residual states in ONE forward pass with length-sorted dynamic padding (exact original order).
     """
     model.eval()
     if tokenizer.pad_token is None:
@@ -239,9 +259,13 @@ def harvest_dual_residual_states(
         handles.append(layer.register_forward_hook(_make_hook(buckets_out, l)))
         handles.append(_get_post_attn_norm_module(model, layer).register_forward_hook(_make_hook(buckets_mlp, l)))
 
+    order, inv_order = _length_sorted_order(prompts, tokenizer, max_length=max_length)
+    sorted_prompts = [prompts[i] for i in order]
+    inv_idx = torch.tensor(inv_order, dtype=torch.long)
+
     try:
-        for i in range(0, len(prompts), batch_size):
-            batch = prompts[i : i + batch_size]
+        for i in range(0, len(sorted_prompts), batch_size):
+            batch = sorted_prompts[i : i + batch_size]
             enc = tokenizer(
                 batch,
                 return_tensors="pt",
@@ -258,6 +282,6 @@ def harvest_dual_residual_states(
         tokenizer.padding_side = orig_padding_side
 
     return (
-        {l: torch.cat(buckets_out[l], dim=0) for l in range(n_layers)},
-        {l: torch.cat(buckets_mlp[l], dim=0) for l in range(n_layers)},
+        {l: torch.cat(buckets_out[l], dim=0)[inv_idx] for l in range(n_layers)},
+        {l: torch.cat(buckets_mlp[l], dim=0)[inv_idx] for l in range(n_layers)},
     )

@@ -147,6 +147,163 @@ def build_arc_sciq_train_dataset(
     return combined
 
 
+def build_disjoint_train_dev_splits(
+    arc_train: Sequence[Dict[str, Any]],
+    sciq_train: Sequence[Dict[str, Any]],
+    held_out_questions: Optional[Sequence[str]] = None,
+    n_dev_arc: int = 350,
+    n_dev_sciq: int = 250,
+    max_train_sciq: int = 4000,
+    arc_repeat: int = 3,
+    seed: int = 42,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """
+    Creates strictly disjoint `(train_mcq, dev_mcq)` splits with zero normalized-question
+    overlap between Train, Dev, and Held-Out Test (`ARC-Challenge test` + `OpenBookQA test`).
+    Prioritizes `ARC-Challenge train` items in Dev (`n_dev_arc=350`, `n_dev_sciq=250` -> 600 items)
+    so Dev matches ARC-Challenge test difficulty while keeping zero test leakage.
+    """
+    banned = {normalize_question_key(q) for q in (held_out_questions or [])}
+    rng = random.Random(seed)
+
+    seen_keys = set(banned)
+
+    def _clean_unique(rows: Sequence[Dict[str, Any]], source: str, shuffle_choices: bool) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for item in rows:
+            q_txt = str(item["question"]).strip()
+            q_key = normalize_question_key(q_txt)
+            if not q_key or q_key in seen_keys or len(item.get("choices", [])) < 2:
+                continue
+            seen_keys.add(q_key)
+            raw_choices = [str(c).strip() for c in item["choices"]]
+            gold_idx = int(item["gold_idx"])
+            if shuffle_choices:
+                order = list(range(len(raw_choices)))
+                rng.shuffle(order)
+                shuf_choices = [f" {raw_choices[i]}" for i in order]
+                new_gold = order.index(gold_idx)
+            else:
+                shuf_choices = [f" {c}" for c in raw_choices]
+                new_gold = gold_idx
+            out.append(
+                {
+                    "source": source,
+                    "question": q_txt,
+                    "prompt": format_qa_prompt(q_txt),
+                    "choices": shuf_choices,
+                    "gold_idx": int(new_gold),
+                }
+            )
+        return out
+
+    clean_arc = _clean_unique(arc_train, source="arc_train", shuffle_choices=False)
+    clean_sciq = _clean_unique(sciq_train, source="sciq_train", shuffle_choices=True)
+    rng.shuffle(clean_arc)
+    rng.shuffle(clean_sciq)
+
+    k_arc_dev = min(int(n_dev_arc), max(1, len(clean_arc) // 2))
+    k_sciq_dev = min(int(n_dev_sciq), max(0, len(clean_sciq) // 2))
+
+    dev_arc = clean_arc[:k_arc_dev]
+    tr_arc = clean_arc[k_arc_dev:]
+    dev_sciq = clean_sciq[:k_sciq_dev]
+    tr_sciq = clean_sciq[k_sciq_dev : k_sciq_dev + max(0, int(max_train_sciq))]
+
+    dev_mcq = list(dev_arc) + list(dev_sciq)
+    rng.shuffle(dev_mcq)
+    train_mcq = list(tr_arc) * max(1, int(arc_repeat)) + list(tr_sciq)
+    rng.shuffle(train_mcq)
+
+    # Hard runtime assertions verifying zero Train/Dev/Test overlap
+    tr_keys = {normalize_question_key(x["question"]) for x in train_mcq}
+    dv_keys = {normalize_question_key(x["question"]) for x in dev_mcq}
+    assert tr_keys.isdisjoint(dv_keys), "Train/Dev question overlap detected!"
+    assert tr_keys.isdisjoint(banned), "Train/Test question overlap detected!"
+    assert dv_keys.isdisjoint(banned), "Dev/Test question overlap detected!"
+    return train_mcq, dev_mcq
+
+
+def _exact_two_sided_binomial_p(k: int, n: int) -> float:
+    """Exact two-sided binomial p-value for symmetric p=0.5 (exact McNemar test)."""
+    if n <= 0:
+        return 1.0
+    m = min(int(k), int(n) - int(k))
+    log_half = -float(n) * math.log(2.0)
+    tail = 0.0
+    for i in range(m + 1):
+        log_c = math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1)
+        tail += math.exp(log_c + log_half)
+    return min(1.0, 2.0 * tail)
+
+
+def paired_bootstrap_ci_and_mcnemar(
+    y_a: Sequence[int],
+    y_b: Sequence[int],
+    n_boot: int = 10000,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """
+    Computes exact paired comparison statistics on binary item-level outcomes `(y_a - y_b)`:
+      - `diff_pp`: mean difference in percentage points
+      - `ci95_low_pp`, `ci95_high_pp`: 10,000-resample paired bootstrap 95% confidence interval
+      - `n_a_only`, `n_b_only`: discordant item counts (A right & B wrong vs B right & A wrong)
+      - `mcnemar_exact_p`: exact two-sided McNemar binomial p-value on discordant pairs
+    """
+    assert len(y_a) == len(y_b) and len(y_a) > 0, f"Mismatched lengths: {len(y_a)} vs {len(y_b)}"
+    n = len(y_a)
+    a_arr = [1 if int(v) else 0 for v in y_a]
+    b_arr = [1 if int(v) else 0 for v in y_b]
+    diffs = [a - b for a, b in zip(a_arr, b_arr)]
+
+    mean_a = sum(a_arr) / n
+    mean_b = sum(b_arr) / n
+    diff_pp = (mean_a - mean_b) * 100.0
+    n_a_only = sum(1 for d in diffs if d == 1)
+    n_b_only = sum(1 for d in diffs if d == -1)
+    p_mcnemar = _exact_two_sided_binomial_p(n_a_only, n_a_only + n_b_only)
+
+    # Fast vectorized multinomial bootstrap via numpy when available, else pure Python
+    try:
+        import numpy as np
+
+        rng_np = np.random.default_rng(seed)
+        d_np = np.asarray(diffs, dtype=np.int8)
+        # Sample in chunks of 2000 to bound memory cleanly
+        boot_vals = np.empty(n_boot, dtype=np.float64)
+        chunk = 2000
+        for s in range(0, n_boot, chunk):
+            m = min(chunk, n_boot - s)
+            idx = rng_np.integers(0, n, size=(m, n))
+            boot_vals[s : s + m] = d_np[idx].mean(axis=1) * 100.0
+        lo = float(np.percentile(boot_vals, 2.5))
+        hi = float(np.percentile(boot_vals, 97.5))
+    except ImportError:
+        rng_py = random.Random(seed)
+        boot_list: List[float] = []
+        for _ in range(n_boot):
+            tot = 0
+            for _j in range(n):
+                tot += diffs[rng_py.randrange(n)]
+            boot_list.append((tot / n) * 100.0)
+        boot_list.sort()
+        lo = boot_list[int(0.025 * (n_boot - 1))]
+        hi = boot_list[int(0.975 * (n_boot - 1))]
+
+    return {
+        "n_items": int(n),
+        "acc_a": round(mean_a, 4),
+        "acc_b": round(mean_b, 4),
+        "diff_pp": round(diff_pp, 2),
+        "ci95_low_pp": round(lo, 2),
+        "ci95_high_pp": round(hi, 2),
+        "n_a_only": int(n_a_only),
+        "n_b_only": int(n_b_only),
+        "mcnemar_exact_p": float(f"{p_mcnemar:.4e}"),
+        "ci95_excludes_zero": bool(lo > 0.0 or hi < 0.0),
+    }
+
+
 def ties_trim_tensor_values(values: Sequence[float], keep_frac: float = 0.2) -> List[float]:
     """Pure-Python TIES-style magnitude pruning helper (keeps top `keep_frac` by |x|)."""
     n = len(values)
@@ -248,6 +405,7 @@ def evaluate_mcq_benchmark(
     fewshot_prefix: str = "",
     batch_size: int = 32,
     max_length: int = 768,
+    return_item_correct: bool = False,
 ) -> Dict[str, Any]:
     """Evaluates ARC-Challenge, OpenBookQA, or PIQA with exact lm-eval-harness `acc` and `acc_norm`."""
     pairs: List[Tuple[str, str]] = []
@@ -267,25 +425,27 @@ def evaluate_mcq_benchmark(
         model, tokenizer, pairs, batch_size=batch_size, max_length=max_length
     )
 
-    n_raw = 0
-    n_norm = 0
+    raw_flags: List[int] = []
+    norm_flags: List[int] = []
     for s, e, choices, gold_idx in offsets:
         sc = score_mcq_loglikelihoods(all_lls[s:e], choices, gold_idx)
-        if sc["correct_raw"]:
-            n_raw += 1
-        if sc["correct_norm"]:
-            n_norm += 1
+        raw_flags.append(1 if sc["correct_raw"] else 0)
+        norm_flags.append(1 if sc["correct_norm"] else 0)
 
     n = max(len(offsets), 1)
-    acc = n_raw / n
-    acc_norm = n_norm / n
+    acc = sum(raw_flags) / n
+    acc_norm = sum(norm_flags) / n
     se_norm = math.sqrt(max(acc_norm * (1.0 - acc_norm), 0.0) / n)
-    return {
+    out: Dict[str, Any] = {
         "n_items": len(offsets),
         "acc": round(acc, 4),
         "acc_norm": round(acc_norm, 4),
         "acc_norm_stderr": round(se_norm, 4),
     }
+    if return_item_correct:
+        out["item_correct_raw"] = raw_flags
+        out["item_correct_norm"] = norm_flags
+    return out
 
 
 def evaluate_winogrande_benchmark(
@@ -294,6 +454,7 @@ def evaluate_winogrande_benchmark(
     items: Sequence[Dict[str, Any]],
     batch_size: int = 32,
     max_length: int = 256,
+    return_item_correct: bool = False,
 ) -> Dict[str, Any]:
     """Evaluates WinoGrande validation split (1,267 items) via exact lm-eval-harness suffix log-likelihood."""
     pairs: List[Tuple[str, str]] = []
@@ -309,21 +470,23 @@ def evaluate_winogrande_benchmark(
     all_lls = compute_continuation_loglikelihoods_batched(
         model, tokenizer, pairs, batch_size=batch_size, max_length=max_length
     )
-    correct = 0
+    flags: List[int] = []
     for idx, gold in enumerate(golds):
         ll0 = all_lls[2 * idx]
         ll1 = all_lls[2 * idx + 1]
         pred = 0 if ll0 >= ll1 else 1
-        if pred == gold:
-            correct += 1
+        flags.append(1 if pred == gold else 0)
     n = max(len(golds), 1)
-    acc = correct / n
+    acc = sum(flags) / n
     se = math.sqrt(max(acc * (1.0 - acc), 0.0) / n)
-    return {
+    out: Dict[str, Any] = {
         "n_items": len(golds),
         "acc": round(acc, 4),
         "acc_stderr": round(se, 4),
     }
+    if return_item_correct:
+        out["item_correct"] = flags
+    return out
 
 
 def train_mcq_contrastive_lora(
@@ -340,9 +503,10 @@ def train_mcq_contrastive_lora(
     seed: int = 42,
     step_callback: Optional[Callable[[int, Any, float], None]] = None,
     callback_steps: Optional[Sequence[int]] = None,
+    target_modules: Optional[Sequence[str]] = None,
 ) -> Tuple[Any, Dict[str, Any]]:
     """
-    Trains an MLP-only LoRA on real MCQ items (`ARC-Challenge + SciQ`) using the exact
+    Trains a LoRA on real MCQ items (`ARC-Challenge + SciQ`) using the exact
     differentiable `acc_norm` contrastive cross-entropy loss over candidate choices plus
     a mild gold-choice SFT NLL anchor (`sft_weight`), matching `lm-eval-harness` directly.
     """
@@ -359,17 +523,22 @@ def train_mcq_contrastive_lora(
     if pad_id is None:
         pad_id = 0
 
+    resolved_targets = list(target_modules) if target_modules is not None else ["gate_proj", "up_proj", "down_proj"]
     lora_cfg = LoraConfig(
         r=r,
         lora_alpha=lora_alpha,
-        target_modules=["gate_proj", "up_proj", "down_proj"],
+        target_modules=resolved_targets,
         layers_to_transform=list(target_layers),
+        layers_pattern="layers",
         lora_dropout=0.05,
         bias="none",
         task_type="CAUSAL_LM",
     )
     peft_model = get_peft_model(base_model, lora_cfg)
     peft_model.train()
+    trainable_params = sum(p.numel() for p in peft_model.parameters() if p.requires_grad)
+    total_params = sum(p.numel() for p in peft_model.parameters())
+    assert trainable_params > 0, f"No trainable LoRA params matched for target_modules={resolved_targets}, layers={target_layers}"
 
     tokenized_items: List[Tuple[List[List[int]], List[int], List[float], int]] = []
     for it in train_items:
@@ -460,6 +629,9 @@ def train_mcq_contrastive_lora(
     peft_model.eval()
     meta = {
         "target_layers": list(target_layers),
+        "target_modules": resolved_targets,
+        "trainable_params": int(trainable_params),
+        "total_params": int(total_params),
         "r": r,
         "lora_alpha": lora_alpha,
         "max_steps": int(max_steps),
@@ -510,11 +682,15 @@ def harvest_mcq_plasmid_dataset(
     max_task_items: int = 600,
     batch_size: int = 16,
     seed: int = 42,
+    on_policy: bool = True,
 ) -> Dict[int, Dict[str, Any]]:
     """
     Harvests real-skill `(h_in, delta_out)` states from Donor A's MLP LoRA across:
       - `task`: answer-decision & continuation token states of `(prompt + choice)` pairs
       - `neutral`: general SQuAD anchor states (target delta = 0)
+    When `on_policy=True`, harvests exact step-by-step LoRA-trajectory deltas
+    `MLP_lora(h_lora) - MLP_base(h_lora)` so multi-layer cascading plasmids match the
+    exact on-policy inputs seen across stacked layers.
     """
     import torch
     from src.canonicalize import get_transformer_blocks
@@ -581,20 +757,28 @@ def harvest_mcq_plasmid_dataset(
                 cache_out.clear()
                 peft_model.enable_adapter_layers()
                 _ = peft_model(input_ids=input_ids, attention_mask=attn_mask, use_cache=False)
+                in_lora = {l: cache_in[l].clone() for l in target_layers}
                 out_lora = {l: cache_out[l].clone() for l in target_layers}
 
-                cache_in.clear()
-                cache_out.clear()
                 peft_model.disable_adapter_layers()
-                _ = peft_model(input_ids=input_ids, attention_mask=attn_mask, use_cache=False)
-                in_base = {l: cache_in[l].clone() for l in target_layers}
-                out_base = {l: cache_out[l].clone() for l in target_layers}
+                if on_policy:
+                    in_ref = in_lora
+                    out_base: Dict[int, Any] = {}
+                    # Evaluate exact base MLP on the on-policy LoRA input at each layer
+                    for l in target_layers:
+                        out_base[l] = blocks[l].mlp(in_lora[l]).detach()
+                else:
+                    cache_in.clear()
+                    cache_out.clear()
+                    _ = peft_model(input_ids=input_ids, attention_mask=attn_mask, use_cache=False)
+                    in_ref = {l: cache_in[l].clone() for l in target_layers}
+                    out_base = {l: cache_out[l].clone() for l in target_layers}
 
                 for l in target_layers:
                     for row_i, (_, s_pos, e_pos, wt) in enumerate(batch):
                         if e_pos <= s_pos:
                             continue
-                        h_slice = in_base[l][row_i, s_pos:e_pos].float().cpu()
+                        h_slice = in_ref[l][row_i, s_pos:e_pos].float().cpu()
                         d_slice = (out_lora[l][row_i, s_pos:e_pos] - out_base[l][row_i, s_pos:e_pos]).float().cpu()
                         w_slice = torch.full((h_slice.size(0),), float(wt), dtype=torch.float32)
                         h_task[l].append(h_slice)
@@ -630,7 +814,7 @@ def harvest_mcq_plasmid_dataset(
             "mu_A": anchor_mu_a[l].detach().cpu().float().squeeze(0),
         }
     print(
-        f"[Harvest MCQ] Layers {target_layers[0]}-{target_layers[-1]} | "
+        f"[Harvest MCQ {'on-policy' if on_policy else 'off-policy'}] Layers {target_layers[0]}-{target_layers[-1]} | "
         f"N_task_tokens={dataset[target_layers[0]]['h_task'].size(0)} | "
         f"N_null_tokens={dataset[target_layers[0]]['h_null'].size(0)}",
         flush=True,
@@ -860,3 +1044,446 @@ def apply_and_eval_task_vector_ties_baseline(
                     param = getattr(mlp, name).weight
                     param.data.copy_(w_orig.to(device=param.device, dtype=param.dtype))
     return results
+
+
+# =============================================================================
+# Fair Aligned Baselines on CanonHostB:
+#   B1: R_late-Aligned Task Vector (raw & TIES-20%)
+#   B2: R_late + Git Re-Basin Neuron-Aligned Task Vector (P_l in S_{d_ff})
+#   B3: Uncompressed Direct Functional Delta (Donor-MLP Diff, zero transcoder)
+# =============================================================================
+
+def harvest_mlp_hidden_activations(
+    model: Any,
+    tokenizer: Any,
+    prompts: Sequence[str],
+    target_layers: List[int],
+    batch_size: int = 32,
+    max_length: int = 96,
+) -> Dict[int, Any]:
+    """
+    Harvests last-token SwiGLU hidden neuron activations `Z_l = SiLU(W_gate h) * (W_up h)`
+    (`down_proj` input) of shape `[N, d_ff]` in CPU BF16 for Git Re-Basin neuron matching.
+    """
+    import torch
+    from src.canonicalize import get_transformer_blocks
+
+    model.eval()
+    device = next(model.parameters()).device
+    orig_side = tokenizer.padding_side
+    tokenizer.padding_side = "right"
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    blocks = get_transformer_blocks(model)
+    buckets: Dict[int, List[Any]] = {l: [] for l in target_layers}
+    cache_z: Dict[int, Any] = {}
+
+    def _make_pre_hook(l_idx: int):
+        def _hook(_mod, inp):
+            cache_z[l_idx] = inp[0].detach()
+
+        return _hook
+
+    hooks = [blocks[l].mlp.down_proj.register_forward_pre_hook(_make_pre_hook(l)) for l in target_layers]
+    try:
+        with torch.no_grad():
+            for start in range(0, len(prompts), batch_size):
+                batch_p = list(prompts[start : start + batch_size])
+                enc = tokenizer(batch_p, return_tensors="pt", padding=True, truncation=True, max_length=max_length)
+                enc = {k: v.to(device) for k, v in enc.items()}
+                cache_z.clear()
+                _ = model(**enc, use_cache=False)
+                lens = enc["attention_mask"].sum(dim=1) - 1
+                rows = torch.arange(len(batch_p), device=device)
+                for l in target_layers:
+                    z_last = cache_z[l][rows, lens].to(dtype=torch.bfloat16).cpu()
+                    buckets[l].append(z_last)
+    finally:
+        for h in hooks:
+            h.remove()
+        tokenizer.padding_side = orig_side
+
+    return {l: torch.cat(buckets[l], dim=0) for l in target_layers}
+
+
+def solve_neuron_permutation_gpu(
+    Z_a: Any,
+    Z_b: Any,
+    device: str = "cuda",
+    eps_schedule: Sequence[float] = (0.1, 0.02, 0.005),
+    max_iters_per_eps: int = 200,
+    two_opt_passes: int = 2,
+) -> Tuple[Any, Dict[str, float]]:
+    """
+    Solves the linear assignment problem `max_{perm} sum_j cos(Z_b[:, j], Z_a[:, perm[j]])`
+    between two `[N, d_ff]` neuron activation matrices using a vectorized GPU/CPU
+    epsilon-scaling Auction algorithm + greedy completion + 2-opt swap polish.
+
+    Returns:
+      - `perm` (`LongTensor [d_ff]` on CPU): bijection where Host B neuron `j` maps to Donor A neuron `perm[j]`.
+      - `stats`: train-set mean cosine before vs after matching and wall-clock time.
+    """
+    import torch
+
+    t0 = time.time()
+    dev = torch.device(device if (str(device).startswith("cuda") and torch.cuda.is_available()) else "cpu")
+    A = Z_a.to(device=dev, dtype=torch.float32)
+    B = Z_b.to(device=dev, dtype=torch.float32)
+    A = A - A.mean(dim=0, keepdim=True)
+    B = B - B.mean(dim=0, keepdim=True)
+    A = A / A.norm(dim=0, keepdim=True).clamp(min=1e-8)
+    B = B / B.norm(dim=0, keepdim=True).clamp(min=1e-8)
+
+    d_ff = int(B.size(1))
+    assert A.size(1) == d_ff, f"Expected matched d_ff, got A={A.size(1)} vs B={d_ff}"
+
+    # Similarity matrix S[j, i] = cos(Z_b[:, j], Z_a[:, i]) in [-1, 1]
+    S = B.T @ A  # [d_ff, d_ff]
+    raw_cos = float(S.diagonal().mean().item())
+
+    # 1) Vectorized epsilon-scaling Auction (Bertsekas)
+    prices = torch.zeros(d_ff, device=dev, dtype=torch.float32)
+    row_to_col = torch.full((d_ff,), -1, device=dev, dtype=torch.long)
+    col_to_row = torch.full((d_ff,), -1, device=dev, dtype=torch.long)
+
+    for eps in eps_schedule:
+        row_to_col.fill_(-1)
+        col_to_row.fill_(-1)
+        for _it in range(int(max_iters_per_eps)):
+            unassigned = torch.nonzero(row_to_col == -1, as_tuple=False).squeeze(-1)
+            if unassigned.numel() == 0:
+                break
+            # Compute top-2 net values (S[r, c] - prices[c]) for all unassigned rows in parallel
+            net = S[unassigned] - prices.unsqueeze(0)
+            top2_vals, top2_cols = torch.topk(net, k=2, dim=1)
+            best_cols = top2_cols[:, 0]
+            bids = top2_vals[:, 0] - top2_vals[:, 1] + float(eps)
+
+            # Resolve competing bids per column deterministically (CUDA-safe, no duplicate scatter_ race):
+            # Sort ascending by bid, then stably by column so the last entry of each column group is the max bidder.
+            o1 = torch.argsort(bids, stable=True)
+            o2 = torch.argsort(best_cols[o1], stable=True)
+            idx_sorted = o1[o2]
+            s_cols = best_cols[idx_sorted]
+            s_rows = unassigned[idx_sorted]
+            s_bids = bids[idx_sorted]
+
+            is_last = torch.ones_like(s_cols, dtype=torch.bool)
+            if s_cols.numel() > 1:
+                is_last[:-1] = s_cols[:-1] != s_cols[1:]
+
+            won_cols = s_cols[is_last]
+            new_owners = s_rows[is_last]
+            won_bids = s_bids[is_last]
+            prev_owners = col_to_row[won_cols]
+
+            # Evict previous owners
+            evicted = prev_owners[prev_owners >= 0]
+            if evicted.numel() > 0:
+                row_to_col[evicted] = -1
+
+            # Assign winning rows and raise column prices
+            row_to_col[new_owners] = won_cols
+            col_to_row[won_cols] = new_owners
+            prices[won_cols] += won_bids
+
+        if int((row_to_col == -1).sum().item()) == 0:
+            continue
+
+    # 2) Exact greedy completion for any unassigned residual rows/cols
+    rem_rows = torch.nonzero(row_to_col == -1, as_tuple=False).squeeze(-1)
+    rem_cols = torch.nonzero(col_to_row == -1, as_tuple=False).squeeze(-1)
+    if rem_rows.numel() > 0:
+        sub_S = S[rem_rows][:, rem_cols]  # [m, m]
+        m = int(rem_rows.numel())
+        used_c = torch.zeros(m, device=dev, dtype=torch.bool)
+        # Assign in order of highest peak similarity
+        row_order = torch.argsort(sub_S.max(dim=1).values, descending=True)
+        neg_inf = torch.tensor(-1e9, device=dev, dtype=torch.float32)
+        for idx_r in row_order.tolist():
+            scores = torch.where(used_c, neg_inf, sub_S[idx_r])
+            best_c = int(torch.argmax(scores).item())
+            used_c[best_c] = True
+            r_global = int(rem_rows[idx_r].item())
+            c_global = int(rem_cols[best_c].item())
+            row_to_col[r_global] = c_global
+            col_to_row[c_global] = r_global
+
+    # 3) Fast vectorized 2-opt swap polish on top-k candidate partners per row
+    perm = row_to_col.clone()
+    inv_perm = col_to_row.clone()
+    row_idx = torch.arange(d_ff, device=dev)
+    for _pass in range(int(two_opt_passes)):
+        cur_sim = S[row_idx, perm]  # [d_ff]
+        # Propose each row's top-1 favorite column; check pairwise swap gain
+        fav_col = torch.argmax(S, dim=1)
+        partner_row = inv_perm[fav_col]
+        gain = (S[row_idx, fav_col] + S[partner_row, perm]) - (cur_sim + cur_sim[partner_row])
+        # Apply disjoint improving swaps greedily in descending gain order
+        improv = torch.nonzero((gain > 1e-5) & (partner_row != row_idx), as_tuple=False).squeeze(-1)
+        if improv.numel() == 0:
+            break
+        improv = improv[torch.argsort(gain[improv], descending=True)]
+        touched = torch.zeros(d_ff, device=dev, dtype=torch.bool)
+        swaps = 0
+        for r1 in improv[:4096].tolist():
+            r2 = int(partner_row[r1].item())
+            if touched[r1] or touched[r2]:
+                continue
+            c1 = int(perm[r1].item())
+            c2 = int(perm[r2].item())
+            if float(S[r1, c2].item() + S[r2, c1].item()) > float(S[r1, c1].item() + S[r2, c2].item()) + 1e-6:
+                perm[r1] = c2
+                perm[r2] = c1
+                inv_perm[c2] = r1
+                inv_perm[c1] = r2
+                touched[r1] = True
+                touched[r2] = True
+                swaps += 1
+        if swaps == 0:
+            break
+
+    matched_cos = float(S[row_idx, perm].mean().item())
+    perm_cpu = perm.detach().cpu()
+    # Assert exact bijection
+    assert int(torch.unique(perm_cpu).numel()) == d_ff, "Neuron permutation is not a valid bijection!"
+    del S, A, B
+    if dev.type == "cuda":
+        torch.cuda.empty_cache()
+
+    return perm_cpu, {
+        "d_ff": d_ff,
+        "train_cos_before": round(raw_cos, 4),
+        "train_cos_after": round(matched_cos, 4),
+        "elapsed_sec": round(time.time() - t0, 2),
+    }
+
+
+def evaluate_neuron_permutation_cos(Z_a: Any, Z_b: Any, perm: Any) -> Dict[str, float]:
+    """Evaluates held-out neuron activation cosine before (identity) vs after permutation `perm`."""
+    import torch
+
+    A = Z_a.float()
+    B = Z_b.float()
+    A = A - A.mean(dim=0, keepdim=True)
+    B = B - B.mean(dim=0, keepdim=True)
+    A = A / A.norm(dim=0, keepdim=True).clamp(min=1e-8)
+    B = B / B.norm(dim=0, keepdim=True).clamp(min=1e-8)
+    cos_before = float((B * A).sum(dim=0).mean().item())
+    cos_after = float((B * A[:, perm.long()]).sum(dim=0).mean().item())
+    return {
+        "val_cos_before": round(cos_before, 4),
+        "val_cos_after": round(cos_after, 4),
+    }
+
+
+def apply_and_eval_aligned_task_vector_baseline(
+    canon_host_b: Any,
+    donor_lora_deltas: Dict[int, Dict[str, Any]],
+    s_in_by_layer: Dict[int, float],
+    rho_out_by_layer: Dict[int, float],
+    alphas: Sequence[float],
+    eval_fn: Callable[[], Dict[str, Any]],
+    neuron_perms: Optional[Dict[int, Any]] = None,
+    ties_keep_fracs: Sequence[float] = (1.0, 0.2),
+    label_prefix: str = "B1_Rlate_TV",
+) -> List[Dict[str, Any]]:
+    """
+    Evaluates fair weight-space aligned task-vector baselines directly on `CanonHostB`:
+      - B1 (`neuron_perms=None`): `R_late`-aligned task vector (residual basis aligned,
+        MLP hidden neurons unaligned) with input/output RMS calibration `(1/s_in, rho_out)`.
+      - B2 (`neuron_perms={l: perm_l}`): `R_late` + Git Re-Basin neuron-aligned task vector
+        (`P_l dW_gate_A`, `P_l dW_up_A`, `dW_down_A P_l^T`).
+    Restores exact original `CanonHostB` weights after every configuration.
+    """
+    import torch
+    from src.canonicalize import get_transformer_blocks
+
+    blocks = get_transformer_blocks(canon_host_b)
+    backup: Dict[int, Dict[str, Any]] = {}
+    with torch.no_grad():
+        for l_idx, d_map in donor_lora_deltas.items():
+            mlp = blocks[l_idx].mlp
+            backup[l_idx] = {
+                name: getattr(mlp, name).weight.data.detach().clone().cpu()
+                for name in d_map.keys()
+            }
+
+        results: List[Dict[str, Any]] = []
+        try:
+            for keep_frac in ties_keep_fracs:
+                mode_tag = "raw" if float(keep_frac) >= 1.0 else f"ties{int(round(keep_frac * 100))}"
+                for alpha in alphas:
+                    for l_idx, d_map in donor_lora_deltas.items():
+                        mlp = blocks[l_idx].mlp
+                        s_in = max(float(s_in_by_layer.get(l_idx, 1.0)), 1e-6)
+                        rho_out = float(rho_out_by_layer.get(l_idx, 1.0))
+                        perm = neuron_perms[l_idx].long() if (neuron_perms is not None and l_idx in neuron_perms) else None
+                        for name, dw_raw in d_map.items():
+                            param = getattr(mlp, name).weight
+                            w_b = backup[l_idx][name].float()
+                            delta = dw_raw.float()
+                            if perm is not None:
+                                if name in ("gate_proj", "up_proj"):
+                                    delta = delta[perm, :]
+                                elif name == "down_proj":
+                                    delta = delta[:, perm]
+                            if float(keep_frac) < 1.0:
+                                flat = delta.abs().reshape(-1)
+                                k_keep = max(1, int(flat.numel() * float(keep_frac)))
+                                thresh = torch.kthvalue(flat, flat.numel() - k_keep + 1).values
+                                delta = torch.where(delta.abs() >= thresh, delta, torch.zeros_like(delta))
+                            if name in ("gate_proj", "up_proj"):
+                                scale_eff = float(alpha) / s_in
+                            else:
+                                scale_eff = float(alpha) * rho_out
+                            updated = w_b + scale_eff * delta
+                            param.data.copy_(updated.to(device=param.device, dtype=param.dtype))
+
+                    metrics = eval_fn()
+                    row = {
+                        "mode": mode_tag,
+                        "ties_keep_frac": float(keep_frac),
+                        "alpha": float(alpha),
+                        **metrics,
+                    }
+                    results.append(row)
+                    print(f"[{label_prefix} {mode_tag} a={alpha:.2f}] {metrics}", flush=True)
+        finally:
+            for l_idx, w_map in backup.items():
+                mlp = blocks[l_idx].mlp
+                for name, w_orig in w_map.items():
+                    param = getattr(mlp, name).weight
+                    param.data.copy_(w_orig.to(device=param.device, dtype=param.dtype))
+    return results
+
+
+class UncompressedDonorMLPDiffGraft:
+    """
+    Baseline B3: Pure residual-space alignment with ZERO plasmid compression/denoising.
+    Directly injects `alpha * rho_out[la] * (MLP_A_lora_la(u_A) - MLP_A_base_la(u_A)) @ R_out[la].T`
+    into frozen Host B at layer `lb = layer_map[la]` (defaults to `la`), where
+    `u_A = ((h_B - mu_B[la]) / s_in[la]) @ R_in[la] + mu_A[la]` matches the plasmid's exact
+    affine input/output frame. When `r_in_by_layer=None` and `r_out_by_layer=None`, operates
+    in pure identity mode (`R_in=I, R_out=I`) on canonicalized `CanonHostB`.
+    """
+
+    def __init__(
+        self,
+        canon_host_b: Any,
+        donor_base_mlps: Dict[int, Dict[str, Any]],
+        donor_lora_deltas: Dict[int, Dict[str, Any]],
+        mu_a: Dict[int, Any],
+        mu_b_canon: Dict[int, Any],
+        s_in: Dict[int, float],
+        rho_out: Dict[int, float],
+        alpha: float = 0.5,
+        layer_map: Optional[Dict[int, int]] = None,
+        r_in_by_layer: Optional[Dict[int, Any]] = None,
+        r_out_by_layer: Optional[Dict[int, Any]] = None,
+    ):
+        self.host = canon_host_b
+        self.donor_base_mlps = donor_base_mlps
+        self.donor_lora_deltas = donor_lora_deltas
+        self.mu_a = mu_a
+        self.mu_b_canon = mu_b_canon
+        self.s_in = s_in
+        self.rho_out = rho_out
+        self.alpha = float(alpha)
+        self.layer_map = layer_map
+        self.r_in_by_layer = r_in_by_layer
+        self.r_out_by_layer = r_out_by_layer
+        self._handles: List[Any] = []
+        self._gpu_weights: Dict[int, Dict[str, Any]] = {}
+        self._rel_delta_sum = 0.0
+        self._rel_delta_count = 0
+
+    def mean_rel_delta(self) -> float:
+        return self._rel_delta_sum / max(self._rel_delta_count, 1)
+
+    def __enter__(self):
+        import torch
+        import torch.nn.functional as F
+        from src.canonicalize import get_transformer_blocks
+
+        dev = next(self.host.parameters()).device
+        dtype = next(self.host.parameters()).dtype
+        blocks = get_transformer_blocks(self.host)
+
+        for la in sorted(self.donor_lora_deltas.keys()):
+            lb = int(self.layer_map[la]) if (self.layer_map is not None and la in self.layer_map) else int(la)
+            base_w = self.donor_base_mlps[la]
+            dw = self.donor_lora_deltas[la]
+            w_g_b = base_w["gate_proj"].to(device=dev, dtype=dtype)
+            w_u_b = base_w["up_proj"].to(device=dev, dtype=dtype)
+            w_d_b = base_w["down_proj"].to(device=dev, dtype=dtype)
+            w_g_l = (base_w["gate_proj"].float() + dw["gate_proj"].float()).to(device=dev, dtype=dtype)
+            w_u_l = (base_w["up_proj"].float() + dw["up_proj"].float()).to(device=dev, dtype=dtype)
+            w_d_l = (base_w["down_proj"].float() + dw["down_proj"].float()).to(device=dev, dtype=dtype)
+            r_in = (
+                self.r_in_by_layer[la].to(device=dev, dtype=torch.float32)
+                if (self.r_in_by_layer is not None and la in self.r_in_by_layer)
+                else None
+            )
+            r_out = (
+                self.r_out_by_layer[la].to(device=dev, dtype=torch.float32)
+                if (self.r_out_by_layer is not None and la in self.r_out_by_layer)
+                else None
+            )
+            self._gpu_weights[la] = {
+                "w_g_b": w_g_b,
+                "w_u_b": w_u_b,
+                "w_d_b": w_d_b,
+                "w_g_l": w_g_l,
+                "w_u_l": w_u_l,
+                "w_d_l": w_d_l,
+                "mu_a": self.mu_a[la].to(device=dev, dtype=torch.float32),
+                "mu_b": self.mu_b_canon[la].to(device=dev, dtype=torch.float32),
+                "s_in": max(float(self.s_in[la]), 1e-6),
+                "rho_out": float(self.rho_out[la]),
+                "r_in": r_in,
+                "r_out": r_out,
+            }
+
+            def _make_hook(layer_id: int):
+                def _hook(_mod, inp, kwargs, out):
+                    st = self._gpu_weights[layer_id]
+                    h_b = inp[0] if (len(inp) > 0 and inp[0] is not None) else kwargs.get("hidden_states", kwargs.get("x"))
+                    out_t = out[0] if isinstance(out, tuple) else out
+                    h_scaled = (h_b.float() - st["mu_b"]) / st["s_in"]
+                    if st["r_in"] is not None:
+                        h_scaled = h_scaled @ st["r_in"]
+                    u_a = (h_scaled + st["mu_a"]).to(dtype=dtype)
+                    y_base = F.linear(F.silu(F.linear(u_a, st["w_g_b"])) * F.linear(u_a, st["w_u_b"]), st["w_d_b"])
+                    y_lora = F.linear(F.silu(F.linear(u_a, st["w_g_l"])) * F.linear(u_a, st["w_u_l"]), st["w_d_l"])
+                    dy_a = y_lora.float() - y_base.float()
+                    if st["r_out"] is not None:
+                        dy_a = dy_a @ st["r_out"].T
+                    dy = dy_a * (self.alpha * st["rho_out"])
+                    out_rms = out_t.float().norm(dim=-1).mean().item()
+                    dy_rms = dy.norm(dim=-1).mean().item()
+                    if out_rms > 1e-6:
+                        self._rel_delta_sum += dy_rms / out_rms
+                        self._rel_delta_count += 1
+                    updated = out_t + dy.to(dtype=out_t.dtype)
+                    if isinstance(out, tuple):
+                        return (updated,) + out[1:]
+                    return updated
+
+                return _hook
+
+            target_sublayer = blocks[lb].mlp if hasattr(blocks[lb], "mlp") else blocks[lb].mixer
+            self._handles.append(target_sublayer.register_forward_hook(_make_hook(la), with_kwargs=True))
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        import torch
+
+        for h in self._handles:
+            h.remove()
+        self._handles.clear()
+        self._gpu_weights.clear()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        return False

@@ -122,26 +122,48 @@ def evaluate_wikitext2_ppl(
     max_chunks: int = 32,
     seq_len: int = 256,
     precomputed_chunks: Optional[List[torch.Tensor]] = None,
+    batch_size: int = 1,
 ) -> float:
     """Measures collateral damage on general language modeling (WikiText-2 test split)."""
     model.eval()
+    model_dev = getattr(model, "device", next(model.parameters()).device)
     chunks = (
         precomputed_chunks
         if precomputed_chunks is not None
         else load_wikitext2_chunks(tokenizer, max_chunks=max_chunks, seq_len=seq_len)
     )
-    losses: List[float] = []
-    for chunk in chunks:
-        chunk_dev = chunk.to(model.device)
-        out = model(input_ids=chunk_dev, use_cache=False)
-        logits = out.logits[:, :-1, :].float()
-        targets = chunk_dev[:, 1:]
-        loss = torch.nn.functional.cross_entropy(
-            logits.reshape(-1, logits.size(-1)),
-            targets.reshape(-1),
-        )
-        losses.append(float(loss.item()))
-    return math.exp(sum(losses) / max(len(losses), 1))
+    bs = max(1, int(batch_size))
+    total_nll = 0.0
+    total_toks = 0
+    for start in range(0, len(chunks), bs):
+        batch_chunks = chunks[start : start + bs]
+        # Stack if all shapes match; otherwise fall back to individual evaluation
+        if len(batch_chunks) > 1 and len({tuple(c.shape) for c in batch_chunks}) == 1:
+            chunk_dev = torch.cat(batch_chunks, dim=0).to(model_dev)
+            out = model(input_ids=chunk_dev, use_cache=False)
+            logits = out.logits[:, :-1, :].float()
+            targets = chunk_dev[:, 1:]
+            loss_sum = torch.nn.functional.cross_entropy(
+                logits.reshape(-1, logits.size(-1)),
+                targets.reshape(-1),
+                reduction="sum",
+            )
+            total_nll += float(loss_sum.item())
+            total_toks += int(targets.numel())
+        else:
+            for chunk in batch_chunks:
+                chunk_dev = chunk.to(model_dev)
+                out = model(input_ids=chunk_dev, use_cache=False)
+                logits = out.logits[:, :-1, :].float()
+                targets = chunk_dev[:, 1:]
+                loss_sum = torch.nn.functional.cross_entropy(
+                    logits.reshape(-1, logits.size(-1)),
+                    targets.reshape(-1),
+                    reduction="sum",
+                )
+                total_nll += float(loss_sum.item())
+                total_toks += int(targets.numel())
+    return math.exp(total_nll / max(total_toks, 1))
 
 
 def run_alpha_sweep(
