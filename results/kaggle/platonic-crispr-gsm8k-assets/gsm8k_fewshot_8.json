@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Lana had 8 blank pages left in her binder, but she knew she would need more for her next class. Duane took half of the 42 pages in his binder out and gave them to her. How many pages does Lana have in her binder after adding Duane\u2019s?",
+    "answer": "Duane gave Lana 42 / 2 = <<42/2=21>>21 pages.\nAfter adding Duane\u2019s, Lana has 21 + 8 = <<21+8=29>>29 pages in her binder.\n#### 29",
+    "gold_num": "29"
+  },
+  {
+    "question": "Julie works at a restaurant that pays her an hourly rate of $5. She works 8 hours a day and 6 days a week. How much is her monthly salary if she was not able to go to work for a day?",
+    "answer": "Julie's daily earnings are $5 x 8 = $<<5*8=40>>40.\nHer weekly earnings are $40 x 6 = $<<40*6=240>>240.\nHer monthly earnings are $240 x 4 = $<<240*4=960>>960.\nSince she was not able to work for a day, her salary will be $960 - $40 = $<<960-40=920>>920.\n#### 920",
+    "gold_num": "920"
+  },
+  {
+    "question": "For every white duck at the lake there are 5 fish.  For every black duck there are 10 fish and for every multicolor duck there are 12 fish.  Currently there are 3 white ducks, 7 black ducks and 6 multicolored ducks.  How many fish are in the lake?",
+    "answer": "For every white duck there are 5 fish and there are 3 white ducks for a total of 5*3 = <<5*3=15>>15 fish\nFor every black duck there are 10 fish and there are 7 black ducks for a total of 10*7 = <<10*7=70>>70 fish\nFor every multicolored duck there are 12 fish and there are 6 multicolored ducks for a total of 12*6 = <<12*6=72>>72 fish\nAll total there are 15+70+72 = <<15+70+72=157>>157 fish in the lake\n#### 157",
+    "gold_num": "157"
+  },
+  {
+    "question": "Joshua, Jose, and Albert are collecting rocks. Joshua collected 80 rocks while Jose collected 14 fewer rocks. Albert has collected 20 more rocks than Jose. How many more rocks did Albert collect than Joshua?",
+    "answer": "Jose collected 80 - 14 = <<80-14=66>>66 rocks.\nAlbert collected 66 + 20 = <<66+20=86>>86 rocks.\nThus, Albert collected 86 - 80 = <<86-80=6>>6 more rocks than Joshua.\n#### 6",
+    "gold_num": "6"
+  },
+  {
+    "question": "At the family reunion, everyone ate too much food and gained weight.  Orlando gained 5 pounds.  Jose gained two pounds more than twice what Orlando gained.  Fernando gained 3 pounds less than half of what Jose gained.  How much weight, in pounds, did the three family members gain at their reunion?",
+    "answer": "Twice what Orlando gained is 2*5=<<2*5=10>>10 pounds.\nJose gained two pounds more than twice what Orlando gained for a total of 2+10=<<2+10=12>>12 pounds..\nHalf of what Jose gained is 12/2=<<12/2=6>>6 pounds.\nFernando gained 3 pounds less than half of what Jose gained, for a total of 6-3=<<6-3=3>>3 pounds.\nIn total, the three family members gained 5+12+3=<<5+12+3=20>>20 pounds at the reunion.\n#### 20",
+    "gold_num": "20"
+  },
+  {
+    "question": "Kim has 4 dozen shirts.  She lets her sister have 1/3 of them.  How many shirts does she have left?",
+    "answer": "She had 4*12=<<4*12=48>>48 shirts to start with\nShe gives away 48/3=<<48/3=16>>16\nSo she has 48-16=<<48-16=32>>32 left\n#### 32",
+    "gold_num": "32"
+  },
+  {
+    "question": "If I'm 4 times older than Billy currently, and Billy is 4 years old, how old was I when Billy was born?",
+    "answer": "I would currently be 4*4=<<4*4=16>>16 years old, since I'm 4 times older than Billy's age of 4.\nTherefore, in order to find my age at Billy's birth we'd simply subtract Billy's age of 4 from my age, meaning I was 16-4= <<16-4=12>>12 years old\n#### 12",
+    "gold_num": "12"
+  },
+  {
+    "question": "A hotel had operations expenses totaling $100. If the hotel received clients whose total payments for services offered totaled 3/4 of the cost of the operations, calculate the loss the hotel incurred.",
+    "answer": "The total payment from the clients who used the hotel's services is 3/4*100=$<<3/4*100=75>>75\nThe hotel incurred a loss of $100-$75=$<<100-75=25>>25\n#### 25",
+    "gold_num": "25"
+  }
+]

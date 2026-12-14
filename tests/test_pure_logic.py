@@ -2678,9 +2678,187 @@ class TestRealBenchmarksKillGate(unittest.TestCase):
         for n, p in m.named_parameters():
             self.assertTrue(torch.equal(p, host_before[n]), f"Frozen host weight {n} mutated!")
 
+    def test_gsm8k_utils_parsing_loops_and_disjoint_splits(self):
+        from src.gsm8k_utils import (
+            build_disjoint_gsm8k_splits,
+            extract_gsm8k_gold_answer,
+            extract_gsm8k_predicted_answer,
+            format_gsm8k_fewshot_prefix,
+            format_gsm8k_prompt,
+            grade_gsm8k_prediction,
+            is_degenerate_loop,
+            normalize_numeric_str,
+            trim_gsm8k_generation,
+        )
+
+        self.assertEqual(normalize_numeric_str("$1,234.00"), "1234")
+        self.assertEqual(normalize_numeric_str(" -42.500 "), "-42.5")
+        self.assertEqual(extract_gsm8k_gold_answer("Step 1: 2+2=4.\n#### $1,200.00"), "1200")
+        self.assertEqual(trim_gsm8k_generation("So 3+4=7.\n#### 7\n\nQuestion: Next?"), "So 3+4=7.\n#### 7")
+
+        self.assertEqual(extract_gsm8k_predicted_answer("Work...\n#### $42.00"), ("42", "hash"))
+        self.assertEqual(extract_gsm8k_predicted_answer("Therefore \\boxed{1,024}."), ("1024", "boxed"))
+        self.assertEqual(extract_gsm8k_predicted_answer("Thus total is 99 apples."), ("99", "last_number"))
+        self.assertEqual(extract_gsm8k_predicted_answer("No digits here."), (None, "none"))
+
+        loop_txt = " ".join(["the total number of apples is clearly ten"] * 4)
+        self.assertTrue(is_degenerate_loop(loop_txt))
+        self.assertFalse(is_degenerate_loop("First add 3 and 5 to get 8. Then multiply by 2 to get 16. #### 16"))
+
+        g_ok = grade_gsm8k_prediction("3 * 14 = 42.\n#### 42\n\nQuestion: Ignore", "42.0")
+        self.assertTrue(g_ok["exact_match"])
+        self.assertEqual(g_ok["extract_source"], "hash")
+        self.assertFalse(g_ok["is_loop"])
+
+        raw_train = [
+            {"question": f"Train Q{i} has apples?", "answer": f"Step 1: {i} + 1 = {i + 1}. " + ("x" * 130) + f"\n#### {i + 1}"}
+            for i in range(60)
+        ]
+        # Inject an intentional duplicate of a test question into raw_train to verify zero-leakage filtering
+        raw_test = [
+            {"question": "Train Q0 has apples?", "answer": "#### 1"},
+            {"question": "Test Q1 unique?", "answer": "Step 1: 5 + 5 = 10.\n#### 10"},
+            {"question": "Test Q2 unique?", "answer": "Step 1: 6 + 6 = 12.\n#### 12"},
+        ]
+        splits = build_disjoint_gsm8k_splits(raw_train, raw_test, n_dev=10, n_fewshot=4, seed=42)
+        self.assertEqual(len(splits["test"]), 3)
+        self.assertEqual(len(splits["dev"]), 10)
+        self.assertEqual(len(splits["fewshot_8"]), 4)
+        self.assertEqual(len(splits["train"]), 60 - 1 - 10 - 4)
+        tr_qs = {r["question"] for r in splits["train"]}
+        dv_qs = {r["question"] for r in splits["dev"]}
+        te_qs = {r["question"] for r in splits["test"]}
+        fs_qs = {r["question"] for r in splits["fewshot_8"]}
+        self.assertTrue(tr_qs.isdisjoint(dv_qs) and tr_qs.isdisjoint(te_qs) and dv_qs.isdisjoint(te_qs))
+        self.assertTrue(fs_qs.isdisjoint(tr_qs) and fs_qs.isdisjoint(dv_qs) and fs_qs.isdisjoint(te_qs))
+        prefix = format_gsm8k_fewshot_prefix(splits["fewshot_8"], k=2)
+        prompt = format_gsm8k_prompt("What is 2+2?", fewshot_prefix=prefix)
+        self.assertTrue(prompt.endswith("Question: What is 2+2?\nAnswer:"))
+
+    def test_mistral_closure_and_gsm8k_prep_kaggle_notebooks(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb_mc = generate_kaggle_notebook("DUMMYB64", tier="mistral_mechanistic_closure_7b_gga", run_theta=False)
+        src_mc = "\n".join("".join(c["source"]) for c in nb_mc["cells"])
+        self.assertIn("HF_HUB_OFFLINE", src_mc)
+        self.assertIn("scripts.run_mistral_mechanistic_closure_7b", src_mc)
+        self.assertIn("--model_mistral", src_mc)
+        self.assertIn("--local_files_only", src_mc)
+
+        nb_gsm = generate_kaggle_notebook("DUMMYB64", tier="gsm8k_assets_prep", run_theta=False)
+        src_gsm = "\n".join("".join(c["source"]) for c in nb_gsm["cells"])
+        self.assertIn("openai/gsm8k", src_gsm)
+        self.assertIn("build_disjoint_gsm8k_splits", src_gsm)
+        self.assertIn("gsm8k_manifest.json", src_gsm)
+        self.assertIn("gsm8k_fewshot_8.json", src_gsm)
+
+        from scripts.run_mistral_mechanistic_closure_7b import _extract_ci95_pair
+        from src.real_benchmarks import paired_bootstrap_ci_and_mcnemar
+
+        bs = paired_bootstrap_ci_and_mcnemar([1, 1, 1, 0, 1, 0], [0, 1, 0, 0, 1, 0], n_boot=500, seed=42)
+        pair = _extract_ci95_pair(bs)
+        self.assertEqual(len(pair), 2)
+        self.assertLessEqual(pair[0], pair[1])
+        self.assertIn("mcnemar_exact_p", bs)
+
+    @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+    def test_geodesic_rotation_bisection_and_clean_decoder_training(self):
+        import tempfile
+        import torch
+        from scripts.run_mistral_mechanistic_closure_7b import (
+            build_rotated_zone_geometry,
+            evaluate_mean_zone_val_cos,
+            find_theta_for_target_val_cos,
+            geodesic_rotate_basis,
+            make_skew_orthogonal_generator,
+        )
+        from src.gate4_plasmid import (
+            RobustTopKPlasmid,
+            WienerFilteredPlasmid,
+            load_robust_plasmid_bank,
+            save_robust_plasmid_bank,
+        )
+        from src.real_benchmarks import train_real_skill_plasmid_bank
+
+        torch.manual_seed(11)
+        d = 16
+        J = make_skew_orthogonal_generator(d, seed=7)
+        self.assertLess((J + J.T).abs().max().item(), 1e-12)
+        self.assertLess((J @ J + torch.eye(d, dtype=torch.float64)).abs().max().item(), 1e-12)
+
+        R0 = torch.linalg.qr(torch.randn(d, d))[0]
+        R_zero = geodesic_rotate_basis(R0, J, 0.0)
+        self.assertLess((R_zero - R0).abs().max().item(), 1e-6)
+
+        R_rot = geodesic_rotate_basis(R0, J, 0.73)
+        self.assertLess((R_rot.T @ R_rot - torch.eye(d)).abs().max().item(), 1e-5)
+        self.assertAlmostEqual(float(torch.linalg.det(R_rot @ R0.T).item()), 1.0, places=4)
+
+        # Synthetic aligned states with base val_cos ~ 0.85 -> bisect cleanly to 0.50
+        n_tr, n_va = 96, 48
+        a_tr = torch.randn(n_tr, d)
+        a_va = torch.randn(n_va, d)
+        b_tr = (a_tr + 0.6 * torch.randn(n_tr, d)) @ R0.T
+        b_va = (a_va + 0.6 * torch.randn(n_va, d)) @ R0.T
+
+        c0, _ = evaluate_mean_zone_val_cos(
+            [R0], {0: 0}, [0], {0: 0}, {0: a_tr}, {0: a_va}, {0: b_tr}, {0: b_va}, {0: 1.0}
+        )
+        self.assertGreater(c0, 0.70)
+        sol = find_theta_for_target_val_cos(
+            [R0], [J], {0: 0}, [0], {0: 0}, {0: a_tr}, {0: a_va}, {0: b_tr}, {0: b_va}, {0: 1.0}, target_val_cos=0.50
+        )
+        self.assertAlmostEqual(sol["achieved_val_cos"], 0.50, delta=0.005)
+        self.assertGreater(sol["theta_deg"], 15.0)
+
+        geom = build_rotated_zone_geometry(
+            zone_specs=[(0, 1, [0])],
+            rotated_R_list=sol["rotated_R"],
+            target_layers_a=[0],
+            layer_map={0: 0},
+            a_mlp_tr={0: a_tr},
+            b_norm_tr={0: b_tr},
+            a_mlp_va={0: a_va},
+            b_norm_va={0: b_va},
+            s_in_by_la={0: 1.0},
+            rho_out_by_la={0: 1.0},
+            wiener_k=8,
+        )
+        self.assertAlmostEqual(geom["summary"]["mean_zone_pureid_val_cos"], 0.50, delta=0.005)
+
+        # Verify CleanDecoder (noise_mode="clean") with wiener_filters=None (RobustTopKPlasmid) & with Wiener
+        ds = {
+            0: {
+                "h_task": a_tr[:64],
+                "d_task": 0.25 * a_tr[:64],
+                "w_task": torch.ones(64),
+                "h_null": torch.randn(32, d),
+                "mu_A": a_tr.mean(dim=0),
+            }
+        }
+        pl_clean_nw, st_nw = train_real_skill_plasmid_bank(
+            ds, d_model=d, wiener_filters=None, noise_mode="clean", d_latent=24, k=6, steps=20, device="cpu", seed=42
+        )
+        self.assertIsInstance(pl_clean_nw[0], RobustTopKPlasmid)
+        self.assertIn("clean_R2", st_nw[0])
+        with tempfile.TemporaryDirectory() as td:
+            ckpt = Path(td) / "clean_nw.pt"
+            save_robust_plasmid_bank(pl_clean_nw, ckpt, metadata={"mode": "clean_nw"})
+            loaded, meta = load_robust_plasmid_bank(ckpt)
+            self.assertIsInstance(loaded[0], RobustTopKPlasmid)
+            self.assertEqual(meta["mode"], "clean_nw")
+            x_p = torch.randn(4, d)
+            self.assertLess((pl_clean_nw[0](x_p) - loaded[0](x_p)).abs().max().item(), 1e-6)
+
+        pl_clean_w, _ = train_real_skill_plasmid_bank(
+            ds, d_model=d, wiener_filters=geom["wiener"], noise_mode="clean", d_latent=24, k=6, steps=20, device="cpu", seed=42
+        )
+        self.assertIsInstance(pl_clean_w[0], WienerFilteredPlasmid)
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 

@@ -1,0 +1,74 @@
+[{"stream_name":"stderr","time":8.639514096,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.639633128,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.639640235,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.639644267,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.381072586,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.38111112,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.38111726,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.381121751,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":10.858486033,"data":"Extracted platonic-crispr to /kaggle/working/platonic-crispr | Python: 3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]\n"}
+,{"stream_name":"stderr","time":15.324731661,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":15.324768975,"data":"\n"}
+,{"stream_name":"stderr","time":15.324773051,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":20.35319785,"data":"Saved /kaggle/working/gsm8k_assets/gsm8k_train.json: 7065 items (4205708 bytes, sha256=ff714e576390abfa...)\n"}
+,{"stream_name":"stdout","time":20.361843668,"data":"Saved /kaggle/working/gsm8k_assets/gsm8k_dev.json: 400 items (235246 bytes, sha256=467de56c3eecf653...)\n"}
+,{"stream_name":"stdout","time":20.410304003,"data":"Saved /kaggle/working/gsm8k_assets/gsm8k_test.json: 1319 items (798917 bytes, sha256=8c9b31e52f0dff0d...)\n"}
+,{"stream_name":"stdout","time":20.411724368,"data":"Saved /kaggle/working/gsm8k_assets/gsm8k_fewshot_8.json: 8 items (4057 bytes, sha256=84181733208eb943...)\n"}
+,{"stream_name":"stdout","time":20.413838912,"data":"GSM8K MANIFEST: {\n"}
+,{"stream_name":"stdout","time":20.413868082,"data":"  \"dataset\": \"openai/gsm8k\",\n"}
+,{"stream_name":"stdout","time":20.413873573,"data":"  \"config\": \"main\",\n"}
+,{"stream_name":"stdout","time":20.413877545,"data":"  \"seed\": 42,\n"}
+,{"stream_name":"stdout","time":20.413881203,"data":"  \"raw_counts\": {\n"}
+,{"stream_name":"stdout","time":20.413885202,"data":"    \"train\": 7473,\n"}
+,{"stream_name":"stdout","time":20.413888872,"data":"    \"test\": 1319\n"}
+,{"stream_name":"stdout","time":20.413892699,"data":"  },\n"}
+,{"stream_name":"stdout","time":20.413896514,"data":"  \"split_counts\": {\n"}
+,{"stream_name":"stdout","time":20.413900221,"data":"    \"train\": 7065,\n"}
+,{"stream_name":"stdout","time":20.413903792,"data":"    \"dev\": 400,\n"}
+,{"stream_name":"stdout","time":20.413907329,"data":"    \"test\": 1319,\n"}
+,{"stream_name":"stdout","time":20.413910675,"data":"    \"fewshot_8\": 8\n"}
+,{"stream_name":"stdout","time":20.413913171,"data":"  },\n"}
+,{"stream_name":"stdout","time":20.413915475,"data":"  \"files\": {\n"}
+,{"stream_name":"stdout","time":20.413917835,"data":"    \"gsm8k_train.json\": {\n"}
+,{"stream_name":"stdout","time":20.413920492,"data":"      \"count\": 7065,\n"}
+,{"stream_name":"stdout","time":20.413923186,"data":"      \"bytes\": 4205708,\n"}
+,{"stream_name":"stdout","time":20.413940449,"data":"      \"sha256\": \"ff714e576390abfa0bbc944c2b457d4025b5cb5ce4a538cbf96f27fb141ac99a\"\n"}
+,{"stream_name":"stdout","time":20.413943428,"data":"    },\n"}
+,{"stream_name":"stdout","time":20.413945721,"data":"    \"gsm8k_dev.json\": {\n"}
+,{"stream_name":"stdout","time":20.413948141,"data":"      \"count\": 400,\n"}
+,{"stream_name":"stdout","time":20.413950467,"data":"      \"bytes\": 235246,\n"}
+,{"stream_name":"stdout","time":20.413952832,"data":"      \"sha256\": \"467de56c3eecf6533d594ce4070910337aa0587fe7575c8e1516435be273d453\"\n"}
+,{"stream_name":"stdout","time":20.413955493,"data":"    },\n"}
+,{"stream_name":"stdout","time":20.413957794,"data":"    \"gsm8k_test.json\": {\n"}
+,{"stream_name":"stdout","time":20.413960116,"data":"      \"count\": 1319,\n"}
+,{"stream_name":"stdout","time":20.413962529,"data":"      \"bytes\": 798917,\n"}
+,{"stream_name":"stdout","time":20.413964844,"data":"      \"sha256\": \"8c9b31e52f0dff0d82ab99e99adcbc5ea8e70f9e6c128e99aca643b369562612\"\n"}
+,{"stream_name":"stdout","time":20.413967254,"data":"    },\n"}
+,{"stream_name":"stdout","time":20.413969434,"data":"    \"gsm8k_fewshot_8.json\": {\n"}
+,{"stream_name":"stdout","time":20.413971823,"data":"      \"count\": 8,\n"}
+,{"stream_name":"stdout","time":20.413974314,"data":"      \"bytes\": 4057,\n"}
+,{"stream_name":"stdout","time":20.413976674,"data":"      \"sha256\": \"84181733208eb9431dfbbfa70c921e8c51c96b64b86a481de8f2ff0bdd952acc\"\n"}
+,{"stream_name":"stdout","time":20.413985955,"data":"    }\n"}
+,{"stream_name":"stdout","time":20.413988451,"data":"  },\n"}
+,{"stream_name":"stdout","time":20.413990737,"data":"  \"zero_overlap_verified\": true,\n"}
+,{"stream_name":"stdout","time":20.413993061,"data":"  \"elapsed_sec\": 5.39,\n"}
+,{"stream_name":"stdout","time":20.413995374,"data":"  \"sample_fewshot_0\": {\n"}
+,{"stream_name":"stdout","time":20.41399877,"data":"    \"question\": \"Lana had 8 blank pages left in her binder, but she knew she would need more for her next class. Duane took half of the 42 pages in his binder out and gave them to her. How many pages does Lana have in her binder after adding Duane\\u2019s?\",\n"}
+,{"stream_name":"stdout","time":20.414011097,"data":"    \"answer\": \"Duane gave Lana 42 / 2 = \u003c\u003c42/2=21\u003e\u003e21 pages.\\nAfter adding Duane\\u2019s, Lana has 21 + 8 = \u003c\u003c21+8=29\u003e\u003e29 pages in her binder.\\n#### 29\",\n"}
+,{"stream_name":"stdout","time":20.414019161,"data":"    \"gold_num\": \"29\"\n"}
+,{"stream_name":"stdout","time":20.414021605,"data":"  },\n"}
+,{"stream_name":"stdout","time":20.414023815,"data":"  \"sample_test_0\": {\n"}
+,{"stream_name":"stdout","time":20.414026305,"data":"    \"question\": \"Janet\\u2019s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?\",\n"}
+,{"stream_name":"stdout","time":20.414029289,"data":"    \"answer\": \"Janet sells 16 - 3 - 4 = \u003c\u003c16-3-4=9\u003e\u003e9 duck eggs a day.\\nShe makes 9 * 2 = $\u003c\u003c9*2=18\u003e\u003e18 every day at the farmer\\u2019s market.\\n#### 18\",\n"}
+,{"stream_name":"stdout","time":20.414032406,"data":"    \"gold_num\": \"18\"\n"}
+,{"stream_name":"stdout","time":20.414035222,"data":"  }\n"}
+,{"stream_name":"stdout","time":20.4140375,"data":"}\n"}
+,{"stream_name":"stderr","time":24.24874556,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":24.248807987,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":24.437817217,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":24.437849657,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":25.326836851,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":25.437482186,"data":"[NbConvertApp] Writing 577657 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":28.660057741,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":29.331286841,"data":"[NbConvertApp] Writing 842988 bytes to __results__.html\n"}
+]

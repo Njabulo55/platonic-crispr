@@ -1,0 +1,49 @@
+{
+  "dataset": "openai/gsm8k",
+  "config": "main",
+  "seed": 42,
+  "raw_counts": {
+    "train": 7473,
+    "test": 1319
+  },
+  "split_counts": {
+    "train": 7065,
+    "dev": 400,
+    "test": 1319,
+    "fewshot_8": 8
+  },
+  "files": {
+    "gsm8k_train.json": {
+      "count": 7065,
+      "bytes": 4205708,
+      "sha256": "ff714e576390abfa0bbc944c2b457d4025b5cb5ce4a538cbf96f27fb141ac99a"
+    },
+    "gsm8k_dev.json": {
+      "count": 400,
+      "bytes": 235246,
+      "sha256": "467de56c3eecf6533d594ce4070910337aa0587fe7575c8e1516435be273d453"
+    },
+    "gsm8k_test.json": {
+      "count": 1319,
+      "bytes": 798917,
+      "sha256": "8c9b31e52f0dff0d82ab99e99adcbc5ea8e70f9e6c128e99aca643b369562612"
+    },
+    "gsm8k_fewshot_8.json": {
+      "count": 8,
+      "bytes": 4057,
+      "sha256": "84181733208eb9431dfbbfa70c921e8c51c96b64b86a481de8f2ff0bdd952acc"
+    }
+  },
+  "zero_overlap_verified": true,
+  "elapsed_sec": 5.39,
+  "sample_fewshot_0": {
+    "question": "Lana had 8 blank pages left in her binder, but she knew she would need more for her next class. Duane took half of the 42 pages in his binder out and gave them to her. How many pages does Lana have in her binder after adding Duane\u2019s?",
+    "answer": "Duane gave Lana 42 / 2 = <<42/2=21>>21 pages.\nAfter adding Duane\u2019s, Lana has 21 + 8 = <<21+8=29>>29 pages in her binder.\n#### 29",
+    "gold_num": "29"
+  },
+  "sample_test_0": {
+    "question": "Janet\u2019s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?",
+    "answer": "Janet sells 16 - 3 - 4 = <<16-3-4=9>>9 duck eggs a day.\nShe makes 9 * 2 = $<<9*2=18>>18 every day at the farmer\u2019s market.\n#### 18",
+    "gold_num": "18"
+  }
+}

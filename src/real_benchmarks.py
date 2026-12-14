@@ -825,7 +825,7 @@ def harvest_mcq_plasmid_dataset(
 def train_real_skill_plasmid_bank(
     dataset: Dict[int, Dict[str, Any]],
     d_model: int,
-    wiener_filters: Dict[int, Tuple[Any, Any]],
+    wiener_filters: Optional[Dict[int, Tuple[Any, Any]]] = None,
     noise_mode: str = "oof_residual",
     oof_residuals: Optional[Dict[int, Any]] = None,
     d_latent: int = 512,
@@ -837,16 +837,19 @@ def train_real_skill_plasmid_bank(
     device: str = "cuda",
     seed: int = 42,
 ) -> Tuple[Dict[int, Any], Dict[int, Dict[str, float]]]:
-    """Trains per-layer `WienerFilteredPlasmid` transcoders on real-skill MCQ trajectory deltas."""
+    """
+    Trains per-layer `WienerFilteredPlasmid` (when `wiener_filters` is provided) or
+    `RobustTopKPlasmid` (when `wiener_filters is None`) on real-skill trajectory deltas.
+    Supports `noise_mode` in `{"oof_residual", "universal", "clean"}`.
+    """
     import torch
-    from src.gate4_plasmid import WienerFilteredPlasmid
+    from src.gate4_plasmid import RobustTopKPlasmid, WienerFilteredPlasmid
 
     torch.manual_seed(seed)
     plasmids: Dict[int, Any] = {}
     stats: Dict[int, Dict[str, float]] = {}
 
     for l_idx, part in sorted(dataset.items()):
-        V_b, w_r = wiener_filters[l_idx]
         mu_A = part["mu_A"].to(device=device, dtype=torch.float32)
         H_t = part["h_task"].to(device=device, dtype=torch.float32)
         D_t = part["d_task"].to(device=device, dtype=torch.float32)
@@ -862,14 +865,23 @@ def train_real_skill_plasmid_bank(
         sig_rms = float((H_t - mu_A.unsqueeze(0)).norm(dim=-1).mean().item())
         d_rms = float(D_t.norm(dim=-1).mean().item())
 
-        plasmid = WienerFilteredPlasmid(
-            d_model=d_model,
-            V_basis=V_b.to(device=device, dtype=torch.float32),
-            weights_r=w_r.to(device=device, dtype=torch.float32),
-            d_latent=d_latent,
-            k=k,
-            mu_A=mu_A,
-        ).to(device)
+        if wiener_filters is not None and l_idx in wiener_filters:
+            V_b, w_r = wiener_filters[l_idx]
+            plasmid: Any = WienerFilteredPlasmid(
+                d_model=d_model,
+                V_basis=V_b.to(device=device, dtype=torch.float32),
+                weights_r=w_r.to(device=device, dtype=torch.float32),
+                d_latent=d_latent,
+                k=k,
+                mu_A=mu_A,
+            ).to(device)
+        else:
+            plasmid = RobustTopKPlasmid(
+                d_model=d_model,
+                d_latent=d_latent,
+                k=k,
+                mu_A=mu_A,
+            ).to(device)
 
         opt = torch.optim.AdamW(plasmid.parameters(), lr=lr, weight_decay=1e-4)
         sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps)
@@ -887,7 +899,10 @@ def train_real_skill_plasmid_bank(
             wt = W_t[idx_t]
             hn = H_n[idx_n]
 
-            if noise_mode == "oof_residual" and oof_E is not None:
+            if noise_mode == "clean":
+                ht_in = ht
+                hn_in = hn
+            elif noise_mode == "oof_residual" and oof_E is not None:
                 e_t = oof_E[torch.randint(0, oof_E.size(0), (b_t,), device=device)]
                 e_n = oof_E[torch.randint(0, oof_E.size(0), (b_n,), device=device)]
                 s_t = torch.rand((b_t, 1), device=device)

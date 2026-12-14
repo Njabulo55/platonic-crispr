@@ -1,0 +1,488 @@
+
+================ MISTRAL-7B MECHANISTIC CLOSURE (EXP 1A & 1B) ================
+run_id=20261214T010815Z | seed=42 | target_cos_levels=[0.51, 0.465, 0.4, 0.3]
+
+--- PHASE 1: Donor A & Mistral-7B-v0.3 Anchors + Clean 3-Zone Geometry ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:05<27:38,  5.72s/it]
+Loading weights:   1%|          | 2/291 [00:06<13:25,  2.79s/it]
+Loading weights:  11%|█         | 31/291 [00:06<00:30,  8.49it/s]
+Loading weights:  13%|█▎        | 37/291 [00:06<00:25, 10.03it/s]
+Loading weights:  14%|█▍        | 42/291 [00:07<00:26,  9.39it/s]
+Loading weights:  17%|█▋        | 49/291 [00:08<00:24,  9.82it/s]
+Loading weights:  20%|█▉        | 58/291 [00:08<00:21, 10.75it/s]
+Loading weights:  21%|██        | 61/291 [00:09<00:19, 11.76it/s]
+Loading weights:  23%|██▎       | 67/291 [00:09<00:19, 11.26it/s]
+Loading weights:  26%|██▌       | 76/291 [00:10<00:17, 12.13it/s]
+Loading weights:  29%|██▉       | 84/291 [00:10<00:12, 16.77it/s]
+Loading weights:  30%|███       | 88/291 [00:10<00:15, 12.77it/s]
+Loading weights:  32%|███▏      | 94/291 [00:11<00:16, 11.59it/s]
+Loading weights:  35%|███▌      | 103/291 [00:12<00:14, 12.59it/s]
+Loading weights:  38%|███▊      | 112/291 [00:12<00:14, 12.43it/s]
+Loading weights:  42%|████▏     | 121/291 [00:13<00:13, 12.56it/s]
+Loading weights:  45%|████▍     | 130/291 [00:14<00:12, 12.66it/s]
+Loading weights:  48%|████▊     | 139/291 [00:15<00:12, 12.12it/s]
+Loading weights:  51%|█████     | 148/291 [00:15<00:12, 11.90it/s]
+Loading weights:  54%|█████▍    | 157/291 [00:16<00:10, 12.19it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:17<00:10, 11.88it/s]
+Loading weights:  60%|██████    | 175/291 [00:18<00:09, 11.73it/s]
+Loading weights:  63%|██████▎   | 184/291 [00:18<00:08, 12.10it/s]
+Loading weights:  65%|██████▌   | 190/291 [00:19<00:07, 14.42it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:19<00:08, 11.57it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:20<00:07, 11.59it/s]
+Loading weights:  70%|███████   | 204/291 [00:20<00:07, 12.08it/s]
+Loading weights:  73%|███████▎  | 211/291 [00:21<00:07, 10.99it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:22<00:06, 11.32it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:22<00:05, 11.54it/s]
+Loading weights:  82%|████████▏ | 238/291 [00:23<00:04, 11.30it/s]
+Loading weights:  85%|████████▍ | 247/291 [00:24<00:04, 10.99it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:25<00:03, 11.23it/s]
+Loading weights:  91%|█████████ | 265/291 [00:26<00:02, 11.25it/s]
+Loading weights:  94%|█████████▍| 273/291 [00:26<00:01, 14.79it/s]
+Loading weights:  95%|█████████▍| 276/291 [00:26<00:01, 11.12it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:27<00:00, 10.83it/s]
+Loading weights: 100%|██████████| 291/291 [00:27<00:00, 10.54it/s]
+[Base Donor A] ARC-C=54.69% | OBQA=45.80%
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:01<07:50,  1.62s/it]
+Loading weights:   4%|▍         | 13/291 [00:02<00:41,  6.69it/s]
+Loading weights:   8%|▊         | 22/291 [00:03<00:30,  8.69it/s]
+Loading weights:  11%|█         | 31/291 [00:03<00:26,  9.75it/s]
+Loading weights:  14%|█▎        | 40/291 [00:04<00:23, 10.56it/s]
+Loading weights:  14%|█▍        | 42/291 [00:04<00:22, 11.12it/s]
+Loading weights:  17%|█▋        | 49/291 [00:05<00:22, 10.79it/s]
+Loading weights:  20%|█▉        | 58/291 [00:06<00:20, 11.32it/s]
+Loading weights:  21%|██        | 60/291 [00:06<00:19, 11.69it/s]
+Loading weights:  23%|██▎       | 67/291 [00:07<00:21, 10.51it/s]
+Loading weights:  26%|██▌       | 76/291 [00:07<00:20, 10.69it/s]
+Loading weights:  29%|██▉       | 85/291 [00:08<00:18, 11.22it/s]
+Loading weights:  32%|███▏      | 94/291 [00:09<00:16, 11.74it/s]
+Loading weights:  33%|███▎      | 96/291 [00:09<00:16, 11.77it/s]
+Loading weights:  35%|███▌      | 103/291 [00:10<00:16, 11.52it/s]
+Loading weights:  37%|███▋      | 109/291 [00:10<00:12, 14.97it/s]
+Loading weights:  38%|███▊      | 112/291 [00:10<00:16, 10.62it/s]
+Loading weights:  42%|████▏     | 121/291 [00:11<00:15, 11.28it/s]
+Loading weights:  45%|████▍     | 130/291 [00:12<00:13, 11.90it/s]
+Loading weights:  48%|████▊     | 139/291 [00:13<00:12, 12.04it/s]
+Loading weights:  50%|████▉     | 145/291 [00:13<00:09, 14.95it/s]
+Loading weights:  51%|█████     | 148/291 [00:13<00:13, 10.65it/s]
+Loading weights:  54%|█████▍    | 157/291 [00:14<00:12, 10.93it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:15<00:10, 11.54it/s]
+Loading weights:  60%|██████    | 175/291 [00:16<00:09, 11.75it/s]
+Loading weights:  63%|██████▎   | 184/291 [00:16<00:09, 11.77it/s]
+Loading weights:  64%|██████▍   | 186/291 [00:16<00:08, 12.08it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:17<00:08, 11.45it/s]
+Loading weights:  68%|██████▊   | 199/291 [00:17<00:06, 14.53it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:18<00:08, 10.79it/s]
+Loading weights:  70%|███████   | 204/291 [00:18<00:07, 11.50it/s]
+Loading weights:  73%|███████▎  | 211/291 [00:19<00:06, 11.56it/s]
+Loading weights:  73%|███████▎  | 213/291 [00:19<00:06, 11.62it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:19<00:06, 10.95it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:20<00:05, 11.27it/s]
+Loading weights:  81%|████████  | 236/291 [00:20<00:03, 15.39it/s]
+Loading weights:  82%|████████▏ | 239/291 [00:21<00:05, 10.08it/s]
+Loading weights:  85%|████████▍ | 247/291 [00:22<00:04, 10.82it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:23<00:03, 10.98it/s]
+Loading weights:  91%|█████████ | 265/291 [00:23<00:02, 11.09it/s]
+Loading weights:  94%|█████████▍| 274/291 [00:24<00:01, 11.13it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:25<00:00, 11.04it/s]
+Loading weights: 100%|██████████| 291/291 [00:25<00:00, 11.36it/s]
+[Base Mistral-7B-v0.3] Dev=70.17% | ARC=54.35% | OBQA=44.80% | WG=74.11% | PIQA=82.48% | DevPPL=8.505 | TestPPL=6.196
+  [level_0_clean] theta=0.00 deg | mean_val_cos=0.5575 | wiener_cos=0.6333 | mean_w=0.6220
+  [level_1_cos510] theta=23.80 deg | target=0.510 -> achieved=0.5100 | wiener_cos=0.6171 | mean_w=0.5817 | orth_err=2.98e-07
+  [level_2_cos465] theta=33.45 deg | target=0.465 -> achieved=0.4650 | wiener_cos=0.6003 | mean_w=0.5431 | orth_err=2.38e-07
+  [level_3_cos400] theta=44.12 deg | target=0.400 -> achieved=0.4000 | wiener_cos=0.5724 | mean_w=0.4849 | orth_err=2.98e-07
+  [level_4_cos300] theta=57.42 deg | target=0.300 -> achieved=0.3000 | wiener_cos=0.5176 | mean_w=0.3881 | orth_err=3.58e-07
+
+--- PHASE 2: RMSNorm-Folded Donor A LoRA (seed=42) + On-Policy Harvest ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:00<00:32,  8.83it/s]
+Loading weights:  29%|██▊       | 83/291 [00:00<00:00, 450.37it/s]
+Loading weights:  48%|████▊     | 140/291 [00:00<00:00, 494.58it/s]
+Loading weights:  69%|██████▊   | 200/291 [00:00<00:00, 529.88it/s]
+Loading weights:  88%|████████▊ | 257/291 [00:00<00:00, 541.60it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 506.38it/s]
+[MCQ LoRA L12-31] step 50/300 | loss=1.0296 | elapsed=15.8s
+[MCQ LoRA L12-31] step 100/300 | loss=0.7895 | elapsed=29.5s
+[MCQ LoRA L12-31] step 150/300 | loss=0.7925 | elapsed=43.3s
+[MCQ LoRA L12-31] step 200/300 | loss=0.6611 | elapsed=56.9s
+[MCQ LoRA L12-31] step 250/300 | loss=0.5067 | elapsed=70.7s
+[MCQ LoRA L12-31] step 300/300 | loss=0.5611 | elapsed=84.5s
+[Donor A LoRA s=42] ARC=72.35% (+17.66pp) | OBQA=58.20% (+12.40pp)
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=16494 | N_null_tokens=2500
+
+--- PHASE 3: Experiment 1B (2x2 CleanDecoder vs. NoiseRobustPlasmid + B3 Controls) ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  20%|█▉        | 58/291 [00:00<00:00, 547.83it/s]
+Loading weights:  41%|████      | 119/291 [00:00<00:00, 579.37it/s]
+Loading weights:  61%|██████    | 177/291 [00:00<00:00, 571.45it/s]
+Loading weights:  81%|████████  | 235/291 [00:00<00:00, 573.88it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 581.39it/s]
+  [Gauge Invariance level_0_clean] max_logit_diff=3.862e-05 | mean_logit_diff=2.130e-06 | top1_agree=1.0000
+  [Exp1B B3_raw a=0.15] Dev=70.83% (+0.66) | DevPPL=8.506 (+0.01%) | rel_d=0.0442
+  [Exp1B B3_raw a=0.25] Dev=71.00% (+0.83) | DevPPL=8.514 (+0.10%) | rel_d=0.0736
+  [Exp1B B3_raw a=0.40] Dev=71.17% (+1.00) | DevPPL=8.521 (+0.19%) | rel_d=0.1177
+  [Exp1B B3_raw a=0.55] Dev=71.67% (+1.50) | DevPPL=8.541 (+0.42%) | rel_d=0.1617
+  [Exp1B B3_raw a=0.75] Dev=72.33% (+2.16) | DevPPL=8.567 (+0.72%) | rel_d=0.2203
+  [Exp1B B3_raw a=1.00] Dev=73.00% (+2.83) | DevPPL=8.608 (+1.22%) | rel_d=0.2934
+  [Exp1B B3_raw a=1.25] Dev=73.83% (+3.66) | DevPPL=8.666 (+1.89%) | rel_d=0.3663
+  [Exp1B B3_raw a=1.50] Dev=73.33% (+3.16) | DevPPL=8.730 (+2.65%) | rel_d=0.4392
+  ==> [TEST Exp1B B3_raw a=1.25 feas=True] ARC=60.58% (+6.23pp) | OBQA=50.00% (+5.20pp) | TestPPL=+1.96%
+  [Exp1B B3_wiener a=0.15] Dev=70.67% (+0.50) | DevPPL=8.507 (+0.02%) | rel_d=0.0513
+  [Exp1B B3_wiener a=0.25] Dev=70.83% (+0.66) | DevPPL=8.512 (+0.08%) | rel_d=0.0854
+  [Exp1B B3_wiener a=0.40] Dev=71.17% (+1.00) | DevPPL=8.528 (+0.27%) | rel_d=0.1364
+  [Exp1B B3_wiener a=0.55] Dev=72.67% (+2.50) | DevPPL=8.544 (+0.46%) | rel_d=0.1873
+  [Exp1B B3_wiener a=0.75] Dev=73.83% (+3.66) | DevPPL=8.572 (+0.79%) | rel_d=0.2549
+  [Exp1B B3_wiener a=1.00] Dev=74.17% (+4.00) | DevPPL=8.627 (+1.43%) | rel_d=0.3392
+  [Exp1B B3_wiener a=1.25] Dev=74.17% (+4.00) | DevPPL=8.682 (+2.08%) | rel_d=0.4231
+  [Exp1B B3_wiener a=1.50] Dev=74.00% (+3.83) | DevPPL=8.754 (+2.93%) | rel_d=0.5067
+  [Exp1B B3_wiener a=2.00] Dev=74.83% (+4.66) | DevPPL=8.930 (+5.00%) | rel_d=0.6731
+  ==> [TEST Exp1B B3_wiener a=1.00 feas=True] ARC=60.24% (+5.89pp) | OBQA=49.80% (+5.00pp) | TestPPL=+1.43%
+[RealSkillPlasmid clean L12] clean_R2=0.5690 | pred/sig=0.907 | null/sig=0.0578
+[RealSkillPlasmid clean L16] clean_R2=0.3671 | pred/sig=0.710 | null/sig=0.0499
+[RealSkillPlasmid clean L20] clean_R2=0.2141 | pred/sig=0.654 | null/sig=0.0990
+[RealSkillPlasmid clean L24] clean_R2=0.2568 | pred/sig=0.618 | null/sig=0.1438
+[RealSkillPlasmid clean L28] clean_R2=0.4089 | pred/sig=0.757 | null/sig=0.1167
+[RealSkillPlasmid clean L31] clean_R2=0.6587 | pred/sig=0.877 | null/sig=0.0604
+  [Exp1B CleanDecoder_NoWiener clean a=0.50] Dev=70.67% (+0.50) | DevPPL=8.503 (-0.02%) | rel_d=0.0664
+  [Exp1B CleanDecoder_NoWiener clean a=0.75] Dev=70.83% (+0.66) | DevPPL=8.503 (-0.02%) | rel_d=0.1006
+  [Exp1B CleanDecoder_NoWiener clean a=1.00] Dev=71.67% (+1.50) | DevPPL=8.506 (+0.01%) | rel_d=0.1353
+  [Exp1B CleanDecoder_NoWiener clean a=1.25] Dev=72.00% (+1.83) | DevPPL=8.510 (+0.06%) | rel_d=0.1707
+  [Exp1B CleanDecoder_NoWiener clean a=1.50] Dev=72.33% (+2.16) | DevPPL=8.517 (+0.14%) | rel_d=0.2067
+  [Exp1B CleanDecoder_NoWiener clean a=1.75] Dev=73.50% (+3.33) | DevPPL=8.523 (+0.21%) | rel_d=0.2433
+  [Exp1B CleanDecoder_NoWiener clean a=2.00] Dev=74.17% (+4.00) | DevPPL=8.527 (+0.26%) | rel_d=0.2805
+  [Exp1B CleanDecoder_NoWiener clean a=2.50] Dev=74.50% (+4.33) | DevPPL=8.545 (+0.47%) | rel_d=0.3569
+  ==> [TEST Exp1B CleanDecoder_NoWiener sel=clean@2.50 feas=True] ARC=61.86% (+7.51pp) | OBQA=49.40% (+4.60pp) | TestPPL=+0.66%
+[RealSkillPlasmid clean L12] clean_R2=0.5794 | pred/sig=0.910 | null/sig=0.0639
+[RealSkillPlasmid clean L16] clean_R2=0.4780 | pred/sig=0.767 | null/sig=0.1286
+[RealSkillPlasmid clean L20] clean_R2=0.2936 | pred/sig=0.691 | null/sig=0.1550
+[RealSkillPlasmid clean L24] clean_R2=0.3587 | pred/sig=0.671 | null/sig=0.1860
+[RealSkillPlasmid clean L28] clean_R2=0.4730 | pred/sig=0.785 | null/sig=0.1511
+[RealSkillPlasmid clean L31] clean_R2=0.7632 | pred/sig=0.912 | null/sig=0.0754
+  [Exp1B CleanDecoder_Wiener clean a=0.50] Dev=71.83% (+1.66) | DevPPL=8.518 (+0.15%) | rel_d=0.1047
+  [Exp1B CleanDecoder_Wiener clean a=0.75] Dev=73.50% (+3.33) | DevPPL=8.524 (+0.23%) | rel_d=0.1584
+  [Exp1B CleanDecoder_Wiener clean a=1.00] Dev=74.00% (+3.83) | DevPPL=8.535 (+0.35%) | rel_d=0.2130
+  [Exp1B CleanDecoder_Wiener clean a=1.25] Dev=75.00% (+4.83) | DevPPL=8.547 (+0.50%) | rel_d=0.2685
+  [Exp1B CleanDecoder_Wiener clean a=1.50] Dev=75.17% (+5.00) | DevPPL=8.567 (+0.73%) | rel_d=0.3252
+  [Exp1B CleanDecoder_Wiener clean a=1.75] Dev=75.83% (+5.66) | DevPPL=8.581 (+0.89%) | rel_d=0.3833
+  [Exp1B CleanDecoder_Wiener clean a=2.00] Dev=76.17% (+6.00) | DevPPL=8.600 (+1.12%) | rel_d=0.4423
+  [Exp1B CleanDecoder_Wiener clean a=2.50] Dev=77.00% (+6.83) | DevPPL=8.642 (+1.61%) | rel_d=0.5650
+  ==> [TEST Exp1B CleanDecoder_Wiener sel=clean@2.50 feas=True] ARC=64.76% (+10.41pp) | OBQA=52.20% (+7.40pp) | TestPPL=+1.63%
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5165 | pred/sig=0.944 | null/sig=0.0485
+[RealSkillPlasmid oof_residual L16] clean_R2=0.3916 | pred/sig=0.768 | null/sig=0.0514
+[RealSkillPlasmid oof_residual L20] clean_R2=0.1859 | pred/sig=0.667 | null/sig=0.0846
+[RealSkillPlasmid oof_residual L24] clean_R2=0.1731 | pred/sig=0.599 | null/sig=0.0907
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4037 | pred/sig=0.789 | null/sig=0.0866
+[RealSkillPlasmid oof_residual L31] clean_R2=0.6386 | pred/sig=0.917 | null/sig=0.0440
+[RealSkillPlasmid universal L12] clean_R2=0.5116 | pred/sig=0.955 | null/sig=0.0671
+[RealSkillPlasmid universal L16] clean_R2=0.3239 | pred/sig=0.690 | null/sig=0.1473
+[RealSkillPlasmid universal L20] clean_R2=0.1713 | pred/sig=0.681 | null/sig=0.0656
+[RealSkillPlasmid universal L24] clean_R2=0.1631 | pred/sig=0.604 | null/sig=0.1028
+[RealSkillPlasmid universal L28] clean_R2=0.3744 | pred/sig=0.803 | null/sig=0.1040
+[RealSkillPlasmid universal L31] clean_R2=0.6446 | pred/sig=0.935 | null/sig=0.0643
+  [Exp1B NoiseRobust_NoWiener oof_residual a=0.50] Dev=70.83% (+0.66) | DevPPL=8.502 (-0.04%) | rel_d=0.0664
+  [Exp1B NoiseRobust_NoWiener oof_residual a=0.75] Dev=71.83% (+1.66) | DevPPL=8.500 (-0.06%) | rel_d=0.1007
+  [Exp1B NoiseRobust_NoWiener oof_residual a=1.00] Dev=72.83% (+2.66) | DevPPL=8.505 (-0.00%) | rel_d=0.1359
+  [Exp1B NoiseRobust_NoWiener oof_residual a=1.25] Dev=73.33% (+3.16) | DevPPL=8.511 (+0.07%) | rel_d=0.1718
+  [Exp1B NoiseRobust_NoWiener oof_residual a=1.50] Dev=73.83% (+3.66) | DevPPL=8.514 (+0.11%) | rel_d=0.2085
+  [Exp1B NoiseRobust_NoWiener oof_residual a=1.75] Dev=74.50% (+4.33) | DevPPL=8.518 (+0.15%) | rel_d=0.2462
+  [Exp1B NoiseRobust_NoWiener oof_residual a=2.00] Dev=74.67% (+4.50) | DevPPL=8.521 (+0.19%) | rel_d=0.2845
+  [Exp1B NoiseRobust_NoWiener oof_residual a=2.50] Dev=75.00% (+4.83) | DevPPL=8.532 (+0.32%) | rel_d=0.3646
+  [Exp1B NoiseRobust_NoWiener universal a=0.50] Dev=71.00% (+0.83) | DevPPL=8.504 (-0.02%) | rel_d=0.0753
+  [Exp1B NoiseRobust_NoWiener universal a=0.75] Dev=71.83% (+1.66) | DevPPL=8.506 (+0.01%) | rel_d=0.1145
+  [Exp1B NoiseRobust_NoWiener universal a=1.00] Dev=72.83% (+2.66) | DevPPL=8.508 (+0.03%) | rel_d=0.1548
+  [Exp1B NoiseRobust_NoWiener universal a=1.25] Dev=73.17% (+3.00) | DevPPL=8.511 (+0.07%) | rel_d=0.1962
+  [Exp1B NoiseRobust_NoWiener universal a=1.50] Dev=73.33% (+3.16) | DevPPL=8.520 (+0.17%) | rel_d=0.2389
+  [Exp1B NoiseRobust_NoWiener universal a=1.75] Dev=74.50% (+4.33) | DevPPL=8.523 (+0.21%) | rel_d=0.2830
+  [Exp1B NoiseRobust_NoWiener universal a=2.00] Dev=74.83% (+4.66) | DevPPL=8.533 (+0.33%) | rel_d=0.3283
+  [Exp1B NoiseRobust_NoWiener universal a=2.50] Dev=75.50% (+5.33) | DevPPL=8.557 (+0.62%) | rel_d=0.4239
+  ==> [TEST Exp1B NoiseRobust_NoWiener sel=universal@2.50 feas=True] ARC=63.05% (+8.70pp) | OBQA=51.20% (+6.40pp) | TestPPL=+1.01%
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5339 | pred/sig=0.940 | null/sig=0.0860
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4097 | pred/sig=0.756 | null/sig=0.1037
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2545 | pred/sig=0.693 | null/sig=0.1288
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2952 | pred/sig=0.657 | null/sig=0.1397
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4597 | pred/sig=0.805 | null/sig=0.1227
+[RealSkillPlasmid oof_residual L31] clean_R2=0.6295 | pred/sig=0.894 | null/sig=0.0633
+[RealSkillPlasmid universal L12] clean_R2=0.5625 | pred/sig=0.940 | null/sig=0.0652
+[RealSkillPlasmid universal L16] clean_R2=0.4323 | pred/sig=0.759 | null/sig=0.0949
+[RealSkillPlasmid universal L20] clean_R2=0.2453 | pred/sig=0.692 | null/sig=0.1048
+[RealSkillPlasmid universal L24] clean_R2=0.2765 | pred/sig=0.642 | null/sig=0.1589
+[RealSkillPlasmid universal L28] clean_R2=0.4730 | pred/sig=0.807 | null/sig=0.1326
+[RealSkillPlasmid universal L31] clean_R2=0.7468 | pred/sig=0.923 | null/sig=0.0796
+  [Exp1B NoiseRobustPlasmid oof_residual a=1.00] Dev=74.67% (+4.50) | DevPPL=8.513 (+0.09%) | rel_d=0.2016
+  [Exp1B NoiseRobustPlasmid oof_residual a=1.25] Dev=75.67% (+5.50) | DevPPL=8.522 (+0.19%) | rel_d=0.2549
+  [Exp1B NoiseRobustPlasmid oof_residual a=1.50] Dev=75.83% (+5.66) | DevPPL=8.528 (+0.27%) | rel_d=0.3097
+  [Exp1B NoiseRobustPlasmid oof_residual a=1.75] Dev=76.00% (+5.83) | DevPPL=8.538 (+0.38%) | rel_d=0.3658
+  [Exp1B NoiseRobustPlasmid oof_residual a=2.00] Dev=76.83% (+6.66) | DevPPL=8.546 (+0.48%) | rel_d=0.4240
+  [Exp1B NoiseRobustPlasmid oof_residual a=2.50] Dev=77.17% (+7.00) | DevPPL=8.566 (+0.72%) | rel_d=0.5466
+  [Exp1B NoiseRobustPlasmid universal a=1.00] Dev=73.83% (+3.66) | DevPPL=8.520 (+0.18%) | rel_d=0.2029
+  [Exp1B NoiseRobustPlasmid universal a=1.25] Dev=75.50% (+5.33) | DevPPL=8.528 (+0.27%) | rel_d=0.2566
+  [Exp1B NoiseRobustPlasmid universal a=1.50] Dev=75.67% (+5.50) | DevPPL=8.537 (+0.37%) | rel_d=0.3118
+  [Exp1B NoiseRobustPlasmid universal a=1.75] Dev=76.50% (+6.33) | DevPPL=8.545 (+0.46%) | rel_d=0.3684
+  [Exp1B NoiseRobustPlasmid universal a=2.00] Dev=76.67% (+6.50) | DevPPL=8.558 (+0.62%) | rel_d=0.4267
+  [Exp1B NoiseRobustPlasmid universal a=2.50] Dev=75.67% (+5.50) | DevPPL=8.583 (+0.91%) | rel_d=0.5492
+  ==> [TEST Exp1B NoiseRobustPlasmid sel=oof_residual@2.50 feas=True] ARC=63.57% (+9.22pp) | OBQA=50.60% (+5.80pp) | TestPPL=+0.77%
+
+--- PHASE 4: Experiment 1A (5-Point Geodesic Alignment Dose-Response Curve) ---
+
+  >>> Dose-Response Level: level_1_cos510 (target_cos=0.510) <<<
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  14%|█▍        | 41/291 [00:00<00:00, 388.56it/s]
+Loading weights:  35%|███▌      | 103/291 [00:00<00:00, 501.09it/s]
+Loading weights:  57%|█████▋    | 165/291 [00:00<00:00, 542.11it/s]
+Loading weights:  76%|███████▌  | 221/291 [00:00<00:00, 548.61it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:00<00:00, 564.31it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 550.15it/s]
+  [Gauge Invariance level_1_cos510] max_logit_diff=4.143e-05 | mean_logit_diff=2.150e-06 | top1_agree=1.0000
+  [level_1_cos510 B3_raw a=0.15] Dev=71.00% (+0.83) | DevPPL=8.503 (-0.02%) | rel_d=0.0436
+  [level_1_cos510 B3_raw a=0.25] Dev=70.67% (+0.50) | DevPPL=8.513 (+0.10%) | rel_d=0.0726
+  [level_1_cos510 B3_raw a=0.40] Dev=71.17% (+1.00) | DevPPL=8.522 (+0.20%) | rel_d=0.1161
+  [level_1_cos510 B3_raw a=0.55] Dev=71.33% (+1.16) | DevPPL=8.535 (+0.35%) | rel_d=0.1595
+  [level_1_cos510 B3_raw a=0.75] Dev=72.00% (+1.83) | DevPPL=8.557 (+0.62%) | rel_d=0.2174
+  [level_1_cos510 B3_raw a=1.00] Dev=72.50% (+2.33) | DevPPL=8.599 (+1.11%) | rel_d=0.2896
+  [level_1_cos510 B3_raw a=1.25] Dev=72.83% (+2.66) | DevPPL=8.652 (+1.72%) | rel_d=0.3617
+  [level_1_cos510 B3_raw a=1.50] Dev=73.33% (+3.16) | DevPPL=8.713 (+2.44%) | rel_d=0.4337
+  ==> [TEST level_1_cos510 B3_raw a=1.50 feas=True] ARC=60.32% (+5.97pp) | OBQA=49.60% (+4.80pp) | TestPPL=+2.32%
+  [level_1_cos510 B3_wiener a=0.15] Dev=70.67% (+0.50) | DevPPL=8.508 (+0.03%) | rel_d=0.0512
+  [level_1_cos510 B3_wiener a=0.25] Dev=70.67% (+0.50) | DevPPL=8.514 (+0.10%) | rel_d=0.0853
+  [level_1_cos510 B3_wiener a=0.40] Dev=70.83% (+0.66) | DevPPL=8.522 (+0.20%) | rel_d=0.1363
+  [level_1_cos510 B3_wiener a=0.55] Dev=72.33% (+2.16) | DevPPL=8.536 (+0.36%) | rel_d=0.1872
+  [level_1_cos510 B3_wiener a=0.75] Dev=73.00% (+2.83) | DevPPL=8.566 (+0.71%) | rel_d=0.2549
+  [level_1_cos510 B3_wiener a=1.00] Dev=74.33% (+4.16) | DevPPL=8.615 (+1.29%) | rel_d=0.3394
+  [level_1_cos510 B3_wiener a=1.25] Dev=73.83% (+3.66) | DevPPL=8.672 (+1.96%) | rel_d=0.4237
+  [level_1_cos510 B3_wiener a=1.50] Dev=74.50% (+4.33) | DevPPL=8.743 (+2.80%) | rel_d=0.5077
+  [level_1_cos510 B3_wiener a=2.00] Dev=74.67% (+4.50) | DevPPL=8.911 (+4.77%) | rel_d=0.6754
+  ==> [TEST level_1_cos510 B3_wiener a=1.50 feas=True] ARC=60.92% (+6.57pp) | OBQA=51.40% (+6.60pp) | TestPPL=+2.48%
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5676 | pred/sig=0.953 | null/sig=0.0675
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4400 | pred/sig=0.777 | null/sig=0.1058
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2765 | pred/sig=0.708 | null/sig=0.1275
+[RealSkillPlasmid oof_residual L24] clean_R2=0.3108 | pred/sig=0.669 | null/sig=0.1391
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4273 | pred/sig=0.795 | null/sig=0.1138
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7335 | pred/sig=0.933 | null/sig=0.0773
+[RealSkillPlasmid universal L12] clean_R2=0.5526 | pred/sig=0.933 | null/sig=0.0690
+[RealSkillPlasmid universal L16] clean_R2=0.4547 | pred/sig=0.774 | null/sig=0.1097
+[RealSkillPlasmid universal L20] clean_R2=0.2577 | pred/sig=0.696 | null/sig=0.1211
+[RealSkillPlasmid universal L24] clean_R2=0.2981 | pred/sig=0.654 | null/sig=0.1351
+[RealSkillPlasmid universal L28] clean_R2=0.4420 | pred/sig=0.795 | null/sig=0.1222
+[RealSkillPlasmid universal L31] clean_R2=0.7481 | pred/sig=0.921 | null/sig=0.0827
+  [level_1_cos510 Plasmid_refit oof_residual a=1.00] Dev=73.33% (+3.16) | DevPPL=8.510 (+0.06%) | rel_d=0.2001
+  [level_1_cos510 Plasmid_refit oof_residual a=1.50] Dev=74.67% (+4.50) | DevPPL=8.521 (+0.18%) | rel_d=0.3071
+  [level_1_cos510 Plasmid_refit oof_residual a=2.00] Dev=75.00% (+4.83) | DevPPL=8.537 (+0.37%) | rel_d=0.4202
+  [level_1_cos510 Plasmid_refit oof_residual a=2.50] Dev=76.00% (+5.83) | DevPPL=8.555 (+0.59%) | rel_d=0.5411
+  [level_1_cos510 Plasmid_refit oof_residual a=3.00] Dev=75.17% (+5.00) | DevPPL=8.575 (+0.82%) | rel_d=0.6713
+  [level_1_cos510 Plasmid_refit oof_residual a=3.50] Dev=75.33% (+5.16) | DevPPL=8.609 (+1.22%) | rel_d=0.8127
+  [level_1_cos510 Plasmid_refit universal a=1.00] Dev=73.33% (+3.16) | DevPPL=8.513 (+0.10%) | rel_d=0.1955
+  [level_1_cos510 Plasmid_refit universal a=1.50] Dev=74.83% (+4.66) | DevPPL=8.524 (+0.22%) | rel_d=0.3002
+  [level_1_cos510 Plasmid_refit universal a=2.00] Dev=75.33% (+5.16) | DevPPL=8.540 (+0.42%) | rel_d=0.4100
+  [level_1_cos510 Plasmid_refit universal a=2.50] Dev=75.33% (+5.16) | DevPPL=8.560 (+0.64%) | rel_d=0.5259
+  [level_1_cos510 Plasmid_refit universal a=3.00] Dev=75.67% (+5.50) | DevPPL=8.590 (+1.00%) | rel_d=0.6511
+  [level_1_cos510 Plasmid_refit universal a=3.50] Dev=75.00% (+4.83) | DevPPL=8.619 (+1.34%) | rel_d=0.7863
+  ==> [TEST level_1_cos510 Plasmid_refit sel=oof_residual@2.50 feas=True] ARC=62.80% (+8.45pp) | OBQA=51.40% (+6.60pp) | TestPPL=+0.82%
+  [level_1_cos510 Plasmid_fixed_clean oof_residual a=1.00] Dev=74.33% (+4.16) | DevPPL=8.512 (+0.09%) | rel_d=0.1971
+  [level_1_cos510 Plasmid_fixed_clean oof_residual a=1.50] Dev=75.00% (+4.83) | DevPPL=8.524 (+0.22%) | rel_d=0.3021
+  [level_1_cos510 Plasmid_fixed_clean oof_residual a=2.00] Dev=75.67% (+5.50) | DevPPL=8.543 (+0.44%) | rel_d=0.4125
+  [level_1_cos510 Plasmid_fixed_clean oof_residual a=2.50] Dev=75.50% (+5.33) | DevPPL=8.559 (+0.64%) | rel_d=0.5298
+  [level_1_cos510 Plasmid_fixed_clean oof_residual a=3.00] Dev=75.17% (+5.00) | DevPPL=8.583 (+0.92%) | rel_d=0.6557
+  [level_1_cos510 Plasmid_fixed_clean oof_residual a=3.50] Dev=74.33% (+4.16) | DevPPL=8.608 (+1.21%) | rel_d=0.7925
+  ==> [TEST level_1_cos510 Plasmid_fixed_clean sel=oof_residual@2.00 feas=True] ARC=62.37% (+8.02pp) | OBQA=50.40% (+5.60pp) | TestPPL=+0.40%
+
+  >>> Dose-Response Level: level_2_cos465 (target_cos=0.465) <<<
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  17%|█▋        | 49/291 [00:00<00:00, 476.45it/s]
+Loading weights:  35%|███▌      | 103/291 [00:00<00:00, 509.14it/s]
+Loading weights:  56%|█████▋    | 164/291 [00:00<00:00, 549.39it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:00<00:00, 549.29it/s]
+Loading weights:  95%|█████████▍| 276/291 [00:00<00:00, 550.27it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 552.67it/s]
+  [Gauge Invariance level_2_cos465] max_logit_diff=4.387e-05 | mean_logit_diff=2.170e-06 | top1_agree=1.0000
+  [level_2_cos465 B3_raw a=0.15] Dev=70.33% (+0.16) | DevPPL=8.502 (-0.03%) | rel_d=0.0431
+  [level_2_cos465 B3_raw a=0.25] Dev=70.33% (+0.16) | DevPPL=8.514 (+0.10%) | rel_d=0.0719
+  [level_2_cos465 B3_raw a=0.40] Dev=71.17% (+1.00) | DevPPL=8.519 (+0.17%) | rel_d=0.1149
+  [level_2_cos465 B3_raw a=0.55] Dev=71.17% (+1.00) | DevPPL=8.535 (+0.35%) | rel_d=0.1580
+  [level_2_cos465 B3_raw a=0.75] Dev=71.50% (+1.33) | DevPPL=8.552 (+0.55%) | rel_d=0.2153
+  [level_2_cos465 B3_raw a=1.00] Dev=72.33% (+2.16) | DevPPL=8.589 (+0.99%) | rel_d=0.2870
+  [level_2_cos465 B3_raw a=1.25] Dev=72.33% (+2.16) | DevPPL=8.640 (+1.59%) | rel_d=0.3584
+  [level_2_cos465 B3_raw a=1.50] Dev=72.67% (+2.50) | DevPPL=8.702 (+2.32%) | rel_d=0.4299
+  ==> [TEST level_2_cos465 B3_raw a=1.50 feas=True] ARC=58.79% (+4.44pp) | OBQA=50.00% (+5.20pp) | TestPPL=+2.08%
+  [level_2_cos465 B3_wiener a=0.15] Dev=70.50% (+0.33) | DevPPL=8.504 (-0.02%) | rel_d=0.0514
+  [level_2_cos465 B3_wiener a=0.25] Dev=70.67% (+0.50) | DevPPL=8.514 (+0.10%) | rel_d=0.0856
+  [level_2_cos465 B3_wiener a=0.40] Dev=70.83% (+0.66) | DevPPL=8.523 (+0.21%) | rel_d=0.1369
+  [level_2_cos465 B3_wiener a=0.55] Dev=71.33% (+1.16) | DevPPL=8.535 (+0.35%) | rel_d=0.1882
+  [level_2_cos465 B3_wiener a=0.75] Dev=72.33% (+2.16) | DevPPL=8.562 (+0.66%) | rel_d=0.2564
+  [level_2_cos465 B3_wiener a=1.00] Dev=73.50% (+3.33) | DevPPL=8.601 (+1.13%) | rel_d=0.3414
+  [level_2_cos465 B3_wiener a=1.25] Dev=73.83% (+3.66) | DevPPL=8.659 (+1.81%) | rel_d=0.4264
+  [level_2_cos465 B3_wiener a=1.50] Dev=74.33% (+4.16) | DevPPL=8.721 (+2.54%) | rel_d=0.5113
+  [level_2_cos465 B3_wiener a=2.00] Dev=74.33% (+4.16) | DevPPL=8.880 (+4.41%) | rel_d=0.6806
+  ==> [TEST level_2_cos465 B3_wiener a=1.50 feas=True] ARC=60.49% (+6.14pp) | OBQA=51.40% (+6.60pp) | TestPPL=+2.15%
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5552 | pred/sig=0.954 | null/sig=0.0734
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4241 | pred/sig=0.769 | null/sig=0.0941
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2770 | pred/sig=0.711 | null/sig=0.1323
+[RealSkillPlasmid oof_residual L24] clean_R2=0.3063 | pred/sig=0.669 | null/sig=0.1352
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4577 | pred/sig=0.813 | null/sig=0.1170
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7255 | pred/sig=0.932 | null/sig=0.0846
+[RealSkillPlasmid universal L12] clean_R2=0.5973 | pred/sig=0.944 | null/sig=0.0655
+[RealSkillPlasmid universal L16] clean_R2=0.4301 | pred/sig=0.760 | null/sig=0.1006
+[RealSkillPlasmid universal L20] clean_R2=0.2586 | pred/sig=0.697 | null/sig=0.1021
+[RealSkillPlasmid universal L24] clean_R2=0.2688 | pred/sig=0.634 | null/sig=0.1598
+[RealSkillPlasmid universal L28] clean_R2=0.4418 | pred/sig=0.792 | null/sig=0.1267
+[RealSkillPlasmid universal L31] clean_R2=0.7497 | pred/sig=0.922 | null/sig=0.0789
+  [level_2_cos465 Plasmid_refit oof_residual a=1.00] Dev=73.67% (+3.50) | DevPPL=8.511 (+0.07%) | rel_d=0.1954
+  [level_2_cos465 Plasmid_refit oof_residual a=1.50] Dev=74.67% (+4.50) | DevPPL=8.518 (+0.15%) | rel_d=0.2987
+  [level_2_cos465 Plasmid_refit oof_residual a=2.00] Dev=74.67% (+4.50) | DevPPL=8.533 (+0.33%) | rel_d=0.4069
+  [level_2_cos465 Plasmid_refit oof_residual a=2.50] Dev=74.83% (+4.66) | DevPPL=8.553 (+0.57%) | rel_d=0.5209
+  [level_2_cos465 Plasmid_refit oof_residual a=3.00] Dev=74.33% (+4.16) | DevPPL=8.577 (+0.84%) | rel_d=0.6423
+  [level_2_cos465 Plasmid_refit oof_residual a=3.50] Dev=73.83% (+3.66) | DevPPL=8.606 (+1.18%) | rel_d=0.7720
+  [level_2_cos465 Plasmid_refit universal a=1.00] Dev=73.00% (+2.83) | DevPPL=8.512 (+0.08%) | rel_d=0.1928
+  [level_2_cos465 Plasmid_refit universal a=1.50] Dev=74.83% (+4.66) | DevPPL=8.524 (+0.23%) | rel_d=0.2950
+  [level_2_cos465 Plasmid_refit universal a=2.00] Dev=74.50% (+4.33) | DevPPL=8.540 (+0.42%) | rel_d=0.4020
+  [level_2_cos465 Plasmid_refit universal a=2.50] Dev=74.83% (+4.66) | DevPPL=8.556 (+0.60%) | rel_d=0.5145
+  [level_2_cos465 Plasmid_refit universal a=3.00] Dev=74.33% (+4.16) | DevPPL=8.581 (+0.89%) | rel_d=0.6337
+  [level_2_cos465 Plasmid_refit universal a=3.50] Dev=74.17% (+4.00) | DevPPL=8.611 (+1.25%) | rel_d=0.7613
+  ==> [TEST level_2_cos465 Plasmid_refit sel=universal@1.50 feas=True] ARC=60.15% (+5.80pp) | OBQA=49.00% (+4.20pp) | TestPPL=+0.33%
+  [level_2_cos465 Plasmid_fixed_clean oof_residual a=1.00] Dev=73.83% (+3.66) | DevPPL=8.511 (+0.07%) | rel_d=0.1922
+  [level_2_cos465 Plasmid_fixed_clean oof_residual a=1.50] Dev=74.83% (+4.66) | DevPPL=8.523 (+0.22%) | rel_d=0.2939
+  [level_2_cos465 Plasmid_fixed_clean oof_residual a=2.00] Dev=74.50% (+4.33) | DevPPL=8.534 (+0.34%) | rel_d=0.4002
+  [level_2_cos465 Plasmid_fixed_clean oof_residual a=2.50] Dev=75.00% (+4.83) | DevPPL=8.553 (+0.57%) | rel_d=0.5123
+  [level_2_cos465 Plasmid_fixed_clean oof_residual a=3.00] Dev=74.33% (+4.16) | DevPPL=8.576 (+0.84%) | rel_d=0.6318
+  [level_2_cos465 Plasmid_fixed_clean oof_residual a=3.50] Dev=73.33% (+3.16) | DevPPL=8.599 (+1.11%) | rel_d=0.7601
+  ==> [TEST level_2_cos465 Plasmid_fixed_clean sel=oof_residual@2.50 feas=True] ARC=61.86% (+7.51pp) | OBQA=50.00% (+5.20pp) | TestPPL=+0.54%
+
+  >>> Dose-Response Level: level_3_cos400 (target_cos=0.400) <<<
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  14%|█▍        | 41/291 [00:00<00:00, 407.35it/s]
+Loading weights:  35%|███▌      | 103/291 [00:00<00:00, 492.12it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:00<00:00, 550.61it/s]
+Loading weights:  77%|███████▋  | 223/291 [00:00<00:00, 547.01it/s]
+Loading weights:  98%|█████████▊| 285/291 [00:00<00:00, 572.25it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 558.65it/s]
+  [Gauge Invariance level_3_cos400] max_logit_diff=4.315e-05 | mean_logit_diff=2.190e-06 | top1_agree=1.0000
+  [level_3_cos400 B3_raw a=0.15] Dev=70.67% (+0.50) | DevPPL=8.508 (+0.03%) | rel_d=0.0428
+  [level_3_cos400 B3_raw a=0.25] Dev=70.67% (+0.50) | DevPPL=8.512 (+0.08%) | rel_d=0.0713
+  [level_3_cos400 B3_raw a=0.40] Dev=71.00% (+0.83) | DevPPL=8.520 (+0.18%) | rel_d=0.1141
+  [level_3_cos400 B3_raw a=0.55] Dev=70.83% (+0.66) | DevPPL=8.528 (+0.27%) | rel_d=0.1569
+  [level_3_cos400 B3_raw a=0.75] Dev=70.83% (+0.66) | DevPPL=8.550 (+0.52%) | rel_d=0.2139
+  [level_3_cos400 B3_raw a=1.00] Dev=71.50% (+1.33) | DevPPL=8.587 (+0.96%) | rel_d=0.2852
+  [level_3_cos400 B3_raw a=1.25] Dev=72.67% (+2.50) | DevPPL=8.633 (+1.50%) | rel_d=0.3563
+  [level_3_cos400 B3_raw a=1.50] Dev=72.67% (+2.50) | DevPPL=8.685 (+2.12%) | rel_d=0.4277
+  ==> [TEST level_3_cos400 B3_raw a=1.25 feas=True] ARC=57.59% (+3.24pp) | OBQA=48.80% (+4.00pp) | TestPPL=+1.30%
+  [level_3_cos400 B3_wiener a=0.15] Dev=70.50% (+0.33) | DevPPL=8.508 (+0.04%) | rel_d=0.0510
+  [level_3_cos400 B3_wiener a=0.25] Dev=71.00% (+0.83) | DevPPL=8.510 (+0.06%) | rel_d=0.0850
+  [level_3_cos400 B3_wiener a=0.40] Dev=71.00% (+0.83) | DevPPL=8.518 (+0.16%) | rel_d=0.1360
+  [level_3_cos400 B3_wiener a=0.55] Dev=71.33% (+1.16) | DevPPL=8.530 (+0.30%) | rel_d=0.1869
+  [level_3_cos400 B3_wiener a=0.75] Dev=71.83% (+1.66) | DevPPL=8.550 (+0.53%) | rel_d=0.2548
+  [level_3_cos400 B3_wiener a=1.00] Dev=72.67% (+2.50) | DevPPL=8.594 (+1.04%) | rel_d=0.3396
+  [level_3_cos400 B3_wiener a=1.25] Dev=73.50% (+3.33) | DevPPL=8.641 (+1.60%) | rel_d=0.4244
+  [level_3_cos400 B3_wiener a=1.50] Dev=73.83% (+3.66) | DevPPL=8.700 (+2.29%) | rel_d=0.5093
+  [level_3_cos400 B3_wiener a=2.00] Dev=74.00% (+3.83) | DevPPL=8.848 (+4.04%) | rel_d=0.6793
+  ==> [TEST level_3_cos400 B3_wiener a=1.50 feas=True] ARC=59.39% (+5.04pp) | OBQA=50.20% (+5.40pp) | TestPPL=+1.82%
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5452 | pred/sig=0.963 | null/sig=0.0584
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4189 | pred/sig=0.769 | null/sig=0.1087
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2455 | pred/sig=0.701 | null/sig=0.1228
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2821 | pred/sig=0.660 | null/sig=0.1287
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4664 | pred/sig=0.819 | null/sig=0.1216
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7221 | pred/sig=0.934 | null/sig=0.0860
+[RealSkillPlasmid universal L12] clean_R2=0.5767 | pred/sig=0.936 | null/sig=0.0730
+[RealSkillPlasmid universal L16] clean_R2=0.4672 | pred/sig=0.776 | null/sig=0.1258
+[RealSkillPlasmid universal L20] clean_R2=0.2721 | pred/sig=0.700 | null/sig=0.1203
+[RealSkillPlasmid universal L24] clean_R2=0.3093 | pred/sig=0.659 | null/sig=0.1468
+[RealSkillPlasmid universal L28] clean_R2=0.4850 | pred/sig=0.807 | null/sig=0.1296
+[RealSkillPlasmid universal L31] clean_R2=0.7498 | pred/sig=0.919 | null/sig=0.0769
+  [level_3_cos400 Plasmid_refit oof_residual a=1.00] Dev=72.67% (+2.50) | DevPPL=8.514 (+0.10%) | rel_d=0.1812
+  [level_3_cos400 Plasmid_refit oof_residual a=1.50] Dev=73.83% (+3.66) | DevPPL=8.527 (+0.26%) | rel_d=0.2769
+  [level_3_cos400 Plasmid_refit oof_residual a=2.00] Dev=73.83% (+3.66) | DevPPL=8.537 (+0.38%) | rel_d=0.3768
+  [level_3_cos400 Plasmid_refit oof_residual a=2.50] Dev=74.33% (+4.16) | DevPPL=8.557 (+0.61%) | rel_d=0.4818
+  [level_3_cos400 Plasmid_refit oof_residual a=3.00] Dev=74.50% (+4.33) | DevPPL=8.577 (+0.85%) | rel_d=0.5930
+  [level_3_cos400 Plasmid_refit oof_residual a=3.50] Dev=73.17% (+3.00) | DevPPL=8.604 (+1.17%) | rel_d=0.7119
+  [level_3_cos400 Plasmid_refit universal a=1.00] Dev=72.33% (+2.16) | DevPPL=8.513 (+0.10%) | rel_d=0.1910
+  [level_3_cos400 Plasmid_refit universal a=1.50] Dev=73.17% (+3.00) | DevPPL=8.529 (+0.28%) | rel_d=0.2913
+  [level_3_cos400 Plasmid_refit universal a=2.00] Dev=73.50% (+3.33) | DevPPL=8.541 (+0.42%) | rel_d=0.3959
+  [level_3_cos400 Plasmid_refit universal a=2.50] Dev=73.50% (+3.33) | DevPPL=8.562 (+0.66%) | rel_d=0.5055
+  [level_3_cos400 Plasmid_refit universal a=3.00] Dev=73.83% (+3.66) | DevPPL=8.591 (+1.01%) | rel_d=0.6209
+  [level_3_cos400 Plasmid_refit universal a=3.50] Dev=74.33% (+4.16) | DevPPL=8.621 (+1.37%) | rel_d=0.7434
+  ==> [TEST level_3_cos400 Plasmid_refit sel=oof_residual@3.00 feas=True] ARC=60.07% (+5.72pp) | OBQA=50.40% (+5.60pp) | TestPPL=+0.95%
+  [level_3_cos400 Plasmid_fixed_clean oof_residual a=1.00] Dev=72.50% (+2.33) | DevPPL=8.510 (+0.05%) | rel_d=0.1820
+  [level_3_cos400 Plasmid_fixed_clean oof_residual a=1.50] Dev=73.50% (+3.33) | DevPPL=8.519 (+0.16%) | rel_d=0.2774
+  [level_3_cos400 Plasmid_fixed_clean oof_residual a=2.00] Dev=73.33% (+3.16) | DevPPL=8.530 (+0.29%) | rel_d=0.3765
+  [level_3_cos400 Plasmid_fixed_clean oof_residual a=2.50] Dev=74.00% (+3.83) | DevPPL=8.548 (+0.50%) | rel_d=0.4799
+  [level_3_cos400 Plasmid_fixed_clean oof_residual a=3.00] Dev=74.00% (+3.83) | DevPPL=8.568 (+0.74%) | rel_d=0.5888
+  [level_3_cos400 Plasmid_fixed_clean oof_residual a=3.50] Dev=73.00% (+2.83) | DevPPL=8.589 (+0.99%) | rel_d=0.7036
+  ==> [TEST level_3_cos400 Plasmid_fixed_clean sel=oof_residual@2.50 feas=True] ARC=60.41% (+6.06pp) | OBQA=48.00% (+3.20pp) | TestPPL=+0.47%
+
+  >>> Dose-Response Level: level_4_cos300 (target_cos=0.300) <<<
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  14%|█▍        | 41/291 [00:00<00:00, 384.79it/s]
+Loading weights:  36%|███▌      | 104/291 [00:00<00:00, 505.05it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:00<00:00, 546.53it/s]
+Loading weights:  76%|███████▋  | 222/291 [00:00<00:00, 546.96it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:00<00:00, 561.53it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 553.89it/s]
+  [Gauge Invariance level_4_cos300] max_logit_diff=4.625e-05 | mean_logit_diff=2.180e-06 | top1_agree=1.0000
+  [level_4_cos300 B3_raw a=0.15] Dev=70.17% (+0.00) | DevPPL=8.505 (-0.01%) | rel_d=0.0423
+  [level_4_cos300 B3_raw a=0.25] Dev=71.00% (+0.83) | DevPPL=8.511 (+0.06%) | rel_d=0.0705
+  [level_4_cos300 B3_raw a=0.40] Dev=71.00% (+0.83) | DevPPL=8.517 (+0.14%) | rel_d=0.1128
+  [level_4_cos300 B3_raw a=0.55] Dev=71.17% (+1.00) | DevPPL=8.528 (+0.27%) | rel_d=0.1551
+  [level_4_cos300 B3_raw a=0.75] Dev=71.33% (+1.16) | DevPPL=8.543 (+0.45%) | rel_d=0.2116
+  [level_4_cos300 B3_raw a=1.00] Dev=71.17% (+1.00) | DevPPL=8.580 (+0.89%) | rel_d=0.2823
+  [level_4_cos300 B3_raw a=1.25] Dev=71.33% (+1.16) | DevPPL=8.622 (+1.37%) | rel_d=0.3530
+  [level_4_cos300 B3_raw a=1.50] Dev=71.67% (+1.50) | DevPPL=8.671 (+1.95%) | rel_d=0.4238
+  ==> [TEST level_4_cos300 B3_raw a=1.50 feas=True] ARC=56.48% (+2.13pp) | OBQA=47.20% (+2.40pp) | TestPPL=+1.65%
+  [level_4_cos300 B3_wiener a=0.15] Dev=70.67% (+0.50) | DevPPL=8.505 (+0.00%) | rel_d=0.0513
+  [level_4_cos300 B3_wiener a=0.25] Dev=70.67% (+0.50) | DevPPL=8.507 (+0.03%) | rel_d=0.0855
+  [level_4_cos300 B3_wiener a=0.40] Dev=70.50% (+0.33) | DevPPL=8.515 (+0.12%) | rel_d=0.1369
+  [level_4_cos300 B3_wiener a=0.55] Dev=70.67% (+0.50) | DevPPL=8.525 (+0.24%) | rel_d=0.1882
+  [level_4_cos300 B3_wiener a=0.75] Dev=71.67% (+1.50) | DevPPL=8.541 (+0.42%) | rel_d=0.2567
+  [level_4_cos300 B3_wiener a=1.00] Dev=71.50% (+1.33) | DevPPL=8.576 (+0.84%) | rel_d=0.3425
+  [level_4_cos300 B3_wiener a=1.25] Dev=71.50% (+1.33) | DevPPL=8.618 (+1.33%) | rel_d=0.4284
+  [level_4_cos300 B3_wiener a=1.50] Dev=72.33% (+2.16) | DevPPL=8.670 (+1.94%) | rel_d=0.5146
+  [level_4_cos300 B3_wiener a=2.00] Dev=72.67% (+2.50) | DevPPL=8.806 (+3.54%) | rel_d=0.6874
+  ==> [TEST level_4_cos300 B3_wiener a=1.50 feas=True] ARC=57.76% (+3.41pp) | OBQA=47.20% (+2.40pp) | TestPPL=+1.49%
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5752 | pred/sig=0.984 | null/sig=0.0778
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4680 | pred/sig=0.813 | null/sig=0.0836
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2425 | pred/sig=0.713 | null/sig=0.0909
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2885 | pred/sig=0.670 | null/sig=0.1273
+[RealSkillPlasmid oof_residual L28] clean_R2=0.5210 | pred/sig=0.850 | null/sig=0.1116
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7291 | pred/sig=0.948 | null/sig=0.0813
+[RealSkillPlasmid universal L12] clean_R2=0.6480 | pred/sig=0.948 | null/sig=0.0852
+[RealSkillPlasmid universal L16] clean_R2=0.4673 | pred/sig=0.771 | null/sig=0.1073
+[RealSkillPlasmid universal L20] clean_R2=0.3251 | pred/sig=0.721 | null/sig=0.1389
+[RealSkillPlasmid universal L24] clean_R2=0.3188 | pred/sig=0.663 | null/sig=0.1437
+[RealSkillPlasmid universal L28] clean_R2=0.5865 | pred/sig=0.841 | null/sig=0.1121
+[RealSkillPlasmid universal L31] clean_R2=0.7586 | pred/sig=0.918 | null/sig=0.0713
+  [level_4_cos300 Plasmid_refit oof_residual a=1.00] Dev=72.33% (+2.16) | DevPPL=8.509 (+0.04%) | rel_d=0.1756
+  [level_4_cos300 Plasmid_refit oof_residual a=1.50] Dev=73.17% (+3.00) | DevPPL=8.512 (+0.08%) | rel_d=0.2676
+  [level_4_cos300 Plasmid_refit oof_residual a=2.00] Dev=73.17% (+3.00) | DevPPL=8.521 (+0.18%) | rel_d=0.3628
+  [level_4_cos300 Plasmid_refit oof_residual a=2.50] Dev=72.17% (+2.00) | DevPPL=8.535 (+0.35%) | rel_d=0.4618
+  [level_4_cos300 Plasmid_refit oof_residual a=3.00] Dev=71.67% (+1.50) | DevPPL=8.553 (+0.56%) | rel_d=0.5662
+  [level_4_cos300 Plasmid_refit oof_residual a=3.50] Dev=71.00% (+0.83) | DevPPL=8.573 (+0.80%) | rel_d=0.6767
+  [level_4_cos300 Plasmid_refit universal a=1.00] Dev=72.33% (+2.16) | DevPPL=8.514 (+0.11%) | rel_d=0.1948
+  [level_4_cos300 Plasmid_refit universal a=1.50] Dev=72.83% (+2.66) | DevPPL=8.527 (+0.26%) | rel_d=0.2960
+  [level_4_cos300 Plasmid_refit universal a=2.00] Dev=72.50% (+2.33) | DevPPL=8.547 (+0.49%) | rel_d=0.4003
+  [level_4_cos300 Plasmid_refit universal a=2.50] Dev=72.67% (+2.50) | DevPPL=8.567 (+0.72%) | rel_d=0.5082
+  [level_4_cos300 Plasmid_refit universal a=3.00] Dev=72.17% (+2.00) | DevPPL=8.599 (+1.10%) | rel_d=0.6204
+  [level_4_cos300 Plasmid_refit universal a=3.50] Dev=72.00% (+1.83) | DevPPL=8.632 (+1.49%) | rel_d=0.7377
+  ==> [TEST level_4_cos300 Plasmid_refit sel=oof_residual@1.50 feas=True] ARC=58.02% (+3.67pp) | OBQA=47.40% (+2.60pp) | TestPPL=+0.07%
+  [level_4_cos300 Plasmid_fixed_clean oof_residual a=1.00] Dev=71.50% (+1.33) | DevPPL=8.510 (+0.06%) | rel_d=0.1596
+  [level_4_cos300 Plasmid_fixed_clean oof_residual a=1.50] Dev=72.83% (+2.66) | DevPPL=8.520 (+0.17%) | rel_d=0.2423
+  [level_4_cos300 Plasmid_fixed_clean oof_residual a=2.00] Dev=72.17% (+2.00) | DevPPL=8.534 (+0.34%) | rel_d=0.3272
+  [level_4_cos300 Plasmid_fixed_clean oof_residual a=2.50] Dev=72.17% (+2.00) | DevPPL=8.548 (+0.51%) | rel_d=0.4147
+  [level_4_cos300 Plasmid_fixed_clean oof_residual a=3.00] Dev=72.00% (+1.83) | DevPPL=8.570 (+0.77%) | rel_d=0.5052
+  [level_4_cos300 Plasmid_fixed_clean oof_residual a=3.50] Dev=71.67% (+1.50) | DevPPL=8.594 (+1.05%) | rel_d=0.5995
+  ==> [TEST level_4_cos300 Plasmid_fixed_clean sel=oof_residual@1.50 feas=True] ARC=56.83% (+2.48pp) | OBQA=47.20% (+2.40pp) | TestPPL=+0.07%
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/kaggle/working/platonic-crispr/scripts/run_mistral_mechanistic_closure_7b.py", line 1291, in <module>
+    main()
+    ~~~~^^
+  File "/kaggle/working/platonic-crispr/scripts/run_mistral_mechanistic_closure_7b.py", line 1188, in main
+    "arc_ci95": r["arc_vs_base"]["ci95_pp"],
+                ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'ci95_pp'

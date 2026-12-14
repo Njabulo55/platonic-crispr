@@ -235,6 +235,8 @@ async function startServer() {
     'mamba_3seed_lockin_7b_gga',
     'mamba_stage1a_diag_7b_gga',
     'controls_ceilings_audit_7b_gga',
+    'mistral_mechanistic_closure_7b_gga',
+    'gsm8k_assets_prep',
     'tier2',
   ]);
 
@@ -253,7 +255,7 @@ async function startServer() {
     const enableGpu =
       req.body?.enableGpu !== undefined
         ? Boolean(req.body.enableGpu)
-        : tier !== 'offline_assets_prep' && tier !== 'falcon_mamba_assets_prep';
+        : tier !== 'offline_assets_prep' && tier !== 'falcon_mamba_assets_prep' && tier !== 'gsm8k_assets_prep';
     const enableInternet =
       req.body?.enableInternet !== undefined
         ? Boolean(req.body.enableInternet)
@@ -265,7 +267,8 @@ async function startServer() {
           tier !== 'mamba_cross_arch_7b_gga' &&
           tier !== 'mamba_3seed_lockin_7b_gga' &&
           tier !== 'mamba_stage1a_diag_7b_gga' &&
-          tier !== 'controls_ceilings_audit_7b_gga';
+          tier !== 'controls_ceilings_audit_7b_gga' &&
+          tier !== 'mistral_mechanistic_closure_7b_gga';
     const machineShapeRaw = typeof req.body?.machineShape === 'string' ? req.body.machineShape.trim() : '';
     const machineShape = /^[a-zA-Z0-9_-]+$/.test(machineShapeRaw) ? machineShapeRaw : '';
     const kernelSources = sanitizeSlugList(req.body?.kernelSources, /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/);
@@ -436,7 +439,7 @@ async function startServer() {
     const enableGpu =
       req.body?.enableGpu !== undefined
         ? Boolean(req.body.enableGpu)
-        : tier !== 'offline_assets_prep' && tier !== 'falcon_mamba_assets_prep';
+        : tier !== 'offline_assets_prep' && tier !== 'falcon_mamba_assets_prep' && tier !== 'gsm8k_assets_prep';
     const enableInternet =
       req.body?.enableInternet !== undefined
         ? Boolean(req.body.enableInternet)
@@ -448,7 +451,8 @@ async function startServer() {
           tier !== 'mamba_cross_arch_7b_gga' &&
           tier !== 'mamba_3seed_lockin_7b_gga' &&
           tier !== 'mamba_stage1a_diag_7b_gga' &&
-          tier !== 'controls_ceilings_audit_7b_gga';
+          tier !== 'controls_ceilings_audit_7b_gga' &&
+          tier !== 'mistral_mechanistic_closure_7b_gga';
     const machineShapeRaw = typeof req.body?.machineShape === 'string' ? req.body.machineShape.trim() : '';
     const machineShape = /^[a-zA-Z0-9_-]+$/.test(machineShapeRaw) ? machineShapeRaw : '';
 
