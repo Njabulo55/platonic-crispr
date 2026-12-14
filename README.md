@@ -1,142 +1,73 @@
-# platonic-crispr: Gate 3 & Gate 4 — Platonic Gauge Canonicalization & Skill Plasmid Transfer
+# Platonic CRISPR
 
-Falsification research codebase testing whether activation-space Orthogonal Procrustes alignment (**Plato's Key**) induces a universal residual-stream coordinate system for weight-space operations (**Weight Space Labs Theta / AI CRISPR**).
+**Can we teach one language model a skill, isolate what changed inside it, and give that change to a different model without fine-tuning the recipient?**
 
-## Research Experiments
+The aim is a removable module that changes how a model responds when a skill is useful and stays quiet elsewhere. The project calls this module a *plasmid* and its installation a *graft*. Both are metaphors for operations on neural networks.
 
-1. **Gate 3 (Global Residual Gauge Canonicalization):**
-   Tests whether a single global orthogonal matrix $R \in O(d)$—solved via origin-fixed SVD on 600 unlabeled anchor prompts after exact pre-RMSNorm gain folding—aligns independently trained Transformers across all layers, or whether representations exhibit measurable **rotational depth drift** ($\|R_{l+1} R_l^\top - I\|_F / \sqrt{2d}$). Includes piecewise-constant block canonicalization ($R_{\text{early}}, R_{\text{mid}}, R_{\text{late}}$) and same-architecture Linear Mode Connectivity (LMC) barrier evaluation.
-2. **Gate 3 × Theta Section 2.2 Symmetry Test:**
-   Directly tests Weight Space Labs Theta's deliberate omission of symmetry equivariance (`wsl-theta`, `weightspacelabs/theta-3B`): encodes independently trained RMSNorm models $A$ and $B$ (with LAPE + text description) before and after rotating $B$ into $A$'s basis via Gate 3's global $R$, measuring latent-space distance, linear latent interpolation, and reconstruction MSE.
-3. **Upgraded Gate 1 (Theta-3B Plasmid Roundtrip & AdaLN Conditioning):**
-   Passes Gate 4 `TopKResidualPlasmid` modules (or MLP Donor LoRAs) directly through `WeightSpacePipeline.from_pretrained("weightspacelabs/theta-3B")` with LAPE + task description conditioning to measure encode–decode roundtrip fidelity and AdaLN text-steered interpolation between two distinct skill plasmids (`[ZORVIX]` and `[KALDOR]`).
-4. **Gate 4 (Platonic Skill Plasmids):**
-   Distills an MLP-only Donor LoRA on Model $A$ into a per-layer **Sparse TopK Residual Transcoder** $T_l$ with neutral null-preservation regularization, then **zero-shot grafts** $T_l$ into frozen Model $B$ across an $\alpha$-sweep with WikiText-2 perplexity monitoring, layer ablation, and an optional Fast-Absorption Distillation fallback.
+The strongest evidence so far is improved multiple-choice science QA when transferring from Llama 3.1 8B to Mistral 7B v0.3. A smaller gain crosses from a Transformer to Falcon-Mamba 7B, a state-space model. **The open question is how much of that gain depends on the specific skill learned by the donor.**
 
-## Repository Structure
+[Audit and evidence](docs/audit.md) · [Related work and next experiments](docs/literature.md) · [Run archive](results/kaggle/)
 
-```text
-platonic-crispr/
-├── README.md
-├── requirements.txt
-├── pyproject.toml
-├── configs/
-│   ├── tier0_twin.yaml                # Mandatory synthetic rotated-twin control
-│   ├── tier1_cleanroom.yaml           # Same-arch, same-tokenizer, 2-seed pair (LMC + Theta 2.2)
-│   └── tier2_cross_model.yaml         # Cross-family RMSNorm pair (SmolLM2-1.7B -> TinyLlama-1.1B)
-├── src/
-│   ├── __init__.py
-│   ├── config.py                      # Config loader, layer parser, seeding, JSON reporting
-│   ├── canonicalize.py                # Exact RMSNorm folding, untie lm_head, global O(d) rotation, LayerNorm helper
-│   ├── anchors.py                     # 600-prompt neutral SQuAD anchor loader & last-token harvester
-│   ├── gate3_procrustes.py            # Origin-fixed/affine/centered Procrustes, R^2 layer matching, drift, piecewise blocks, LMC
-│   ├── synthetic_skill.py             # Contamination-free Tasks 4.1 ([ZORVIX]), 4.1b ([KALDOR]), 4.2 (KEX-01..128)
-│   ├── train_donor_lora.py            # MLP-only LoRA fine-tuning on Model A
-│   ├── gate4_plasmid.py               # Delta harvesting, TopK Transcoder, zero-shot graft, fast-absorption fallback
-│   ├── eval_harness.py                # Deterministic routing eval, alpha-sweep, WikiText-2 PPL, kill-gate verdicts
-│   └── theta_bridge.py                # Weight Space Labs Theta (wsl-theta) Section 2.2 & Plasmid roundtrip/AdaLN tests
-├── scripts/
-│   ├── __init__.py
-│   ├── run_tier0_control.py           # Stage 0: FP32 invariance + rotated-twin Gate 3 & Gate 4 sanity check
-│   ├── run_gate3.py                   # Stage 1: Gate 3 alignment, R^2 matrix, depth drift, piecewise blocks
-│   ├── run_donor_lora.py              # Stage 2: MLP-only Donor LoRA training on Model A
-│   ├── run_train_plasmids.py          # Stage 3: Delta harvesting + TopK Plasmid training
-│   ├── run_gate4_eval.py              # Stage 4: Zero-shot graft, alpha-sweep, WikiText-2 PPL, kill-gate report
-│   ├── run_theta_gate3_symmetry.py    # Theta Section 2.2 symmetry falsification test
-│   ├── run_theta_plasmid_roundtrip.py # Upgraded Gate 1: Theta-3B plasmid roundtrip & AdaLN interpolation
-│   ├── run_pipeline.sh                # End-to-end reproducible runbook
-│   └── submit_kaggle.py               # Kaggle GPU kernel packaging & submission CLI
-├── notebooks/
-│   └── kaggle_runner.ipynb            # Ready-to-run Kaggle GPU notebook
-└── tests/
-    ├── __init__.py
-    └── test_pure_logic.py             # Unit tests (pure Python + conditional PyTorch suite)
-```
+## What moves between models?
 
-## Quickstart
+Imagine asking the same question twice, once with a donor's task adapter enabled and once with it disabled. Inside one feed-forward layer, keep the input fixed. The difference in that layer's outputs is the signal the project tries to capture. A different input can call for a different correction.
 
-### Local GPU (16–24 GB VRAM)
+1. **Learn the change.** Train a low-rank adapter (LoRA) on six Llama MLPs using ARC-Challenge and SciQ training examples. Record the adapted and original MLP outputs on the same states visited by the adapted donor.
+2. **Match the models.** Run shared prompts through both models. Match layers and estimate how to translate their activations with orthogonal Procrustes maps, centering and scale. The three-zone variant shares a rotation across each depth range and changes coordinates at zone boundaries.
+3. **Distill the correction.** Fit a small network per layer to predict the donor's output difference. Downweight directions that agree poorly across models, retain the strongest hidden features with TopK, and penalize changes on neutral prompts.
+4. **Apply it to the host.** Read a host MLP or mixer input, translate it into donor coordinates, predict the correction and map it back. Add the scaled correction to the host sublayer output. Removing the hooks disables the correction.
+
+For a host input $h$, the simplified update is
+
+$$
+y' = y + \alpha\, Q_{A\to B}\big(T_\ell(P_{B\to A}(h))\big).
+$$
+
+Here $P$ translates states, $T_\ell$ predicts the donor change, $Q$ translates **differences** without adding a mean, and $\alpha$ sets strength. In the three-zone runs the host weights are re-expressed in aligned coordinates. Identity rotations at the hooks still leave boundary transforms, scale factors and module computation.
+
+**What “frozen” means here.** The transfer path takes no optimizer steps on the host backbone. Each host supplies activations for alignment and filter fitting. Labeled development questions select the module variant and strength. The experiments have yet to show that one unchanged module works across new hosts without calibration.
+
+## What the saved runs show
+
+Mean change from each host's own baseline over seeds 42, 123 and 777. Accuracy changes are percentage points (pp). WikiText-2 perplexity (PPL) changes are relative percentages, where lower is better.
+
+| Host | Three-zone intervention | ARC-Challenge | OpenBookQA | PPL |
+| --- | --- | ---: | ---: | ---: |
+| [Mistral 7B v0.3][mis] | Uncompressed donor difference (B3) | +5.43 pp | +4.73 pp | +2.42% |
+| Mistral 7B v0.3 | Distilled plasmid | **+8.47 pp** | **+5.40 pp** | +0.64% |
+| [Falcon-Mamba 7B][mam] | Uncompressed donor difference (B3) | +1.11 pp | +2.47 pp | +1.23% |
+| Falcon-Mamba 7B | Distilled plasmid | **+3.44 pp** | **+4.00 pp** | +0.61% |
+
+B3 evaluates the donor MLP difference directly on mapped host states. The distilled module beats B3 on ARC for both hosts. On Mistral, the OpenBookQA difference is uncertain. On Falcon-Mamba, five-shot prompting alone gives +3.33 and +4.40 pp respectively, statistically indistinguishable from the graft in these comparisons.
+
+[Direct host training][audit] gives larger gains. For example, 300-step six-layer Mistral LoRA averages +16.81 pp on ARC, with +8.81% PPL in a separate run using longer WikiText windows. These results leave open whether transfer saves compute, preserves unrelated skills broadly, or improves free-form reasoning.
+
+## Inspect or run the project
+
+Read the JSON reports above without downloading models. For local checks, use Python 3.10+ in a fresh environment at the repository root.
 
 ```bash
-pip install -r requirements.txt
-# Optional: Weight Space Labs Theta experiments
-pip install wsl-theta
-
-# Run unit tests
-python3 -m unittest discover -s tests -v
-
-# Execute end-to-end Tier 0 + Tier 2 pipeline
-bash scripts/run_pipeline.sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m scripts.run_sparse6_3seed_lockin --help
+python -m scripts.run_mamba_cross_arch_7b --help
+python -m scripts.run_controls_ceilings_audit_7b --help
 ```
 
-### Individual Stages
+The large runs require GPU resources, authorized local model snapshots, the benchmark files listed in [the loader](src/real_benchmarks.py), anchors and WikiText-2. The archive contains reports and some assets. It does not bundle the full weights, benchmark suite or trained module banks. See [Kaggle packaging](scripts/submit_kaggle.py) for the actual invocations and [the audit](docs/audit.md) for reproduction limits.
 
-```bash
-# Stage 0: Verify folding & global rotation invariance (< 2 min)
-python -m scripts.run_tier0_control \
-  --model HuggingFaceTB/SmolLM2-1.7B \
-  --seed 42 \
-  --dtype float32
+| Research question | Where to start |
+| --- | --- |
+| Does a rotation preserve a model's function? | [Rotated twin](scripts/run_tier0_control.py), [basis changes](src/canonicalize.py) |
+| Does one coordinate system fit all depths? | [Gate 3](src/gate3_procrustes.py), [anchor collection](src/anchors.py) |
+| How are donors, transcoders and grafts implemented? | [Benchmark training](src/real_benchmarks.py), [Gate 4](src/gate4_plasmid.py) |
+| Can multiple skills coexist or survive weight encoding? | [Co-grafting](scripts/run_distinct_domain_cograft.py), [Theta experiments](scripts/run_theta_t1_t2.py) |
+| How were the latest comparisons run? | [Mistral](scripts/run_sparse6_3seed_lockin.py), [Falcon-Mamba](scripts/run_mamba_cross_arch_7b.py), [controls](scripts/run_controls_ceilings_audit_7b.py) |
 
-# Stage 1: Gate 3 Alignment & Rotational Depth Drift on Tier 2 pair
-python -m scripts.run_gate3 \
-  --model_a HuggingFaceTB/SmolLM2-1.7B \
-  --model_b TinyLlama/TinyLlama_v1.1 \
-  --n_train_anchors 600 \
-  --n_val_anchors 200 \
-  --out_dir artifacts/gate3_smol_tiny
+The [shell pipeline](scripts/run_pipeline.sh) and [YAML configurations](configs/) cover earlier experiments. The optional [web workbench](web/) runs with `npm install` and `npm run dev`. Keep it on a trusted network because its server can submit Kaggle jobs using configured credentials.
 
-# Stage 2: Train MLP-only Donor LoRA on Model A (middle 50% layers: L6..L18)
-python -m scripts.run_donor_lora \
-  --model_a HuggingFaceTB/SmolLM2-1.7B \
-  --target_layers 6-18 \
-  --rank 16 \
-  --epochs 6 \
-  --out_dir artifacts/donor_lora_smol
-
-# Stage 3: Harvest deltas (with neutral null-preservation) & train TopK Plasmids
-python -m scripts.run_train_plasmids \
-  --model_a HuggingFaceTB/SmolLM2-1.7B \
-  --lora_dir artifacts/donor_lora_smol \
-  --d_latent 1024 \
-  --topk 32 \
-  --steps 1200 \
-  --out_dir artifacts/plasmids_smol
-
-# Stage 4: Zero-shot graft into frozen Model B + alpha sweep + WikiText-2 PPL
-python -m scripts.run_gate4_eval \
-  --model_b TinyLlama/TinyLlama_v1.1 \
-  --gate3_dir artifacts/gate3_smol_tiny \
-  --plasmid_dir artifacts/plasmids_smol \
-  --map_mode both \
-  --alphas 0.0 0.25 0.5 0.75 1.0 1.25 1.5
-
-# Theta Section 2.2 Symmetry Test (requires `pip install wsl-theta`)
-python -m scripts.run_theta_gate3_symmetry \
-  --model_a HuggingFaceTB/SmolLM2-1.7B \
-  --model_b TinyLlama/TinyLlama_v1.1 \
-  --gate3_dir artifacts/gate3_smol_tiny \
-  --theta_model weightspacelabs/theta-3B \
-  --out_dir results/theta_gate3_symmetry
-
-# Upgraded Gate 1: Theta-3B Plasmid Roundtrip & AdaLN Conditioning
-python -m scripts.run_theta_plasmid_roundtrip \
-  --plasmid_dir_a artifacts/plasmids_smol \
-  --theta_model weightspacelabs/theta-3B \
-  --out_dir results/theta_plasmid_roundtrip
-```
-
-### Running on Kaggle GPU
-
-Configure `~/.kaggle/kaggle.json` (or `KAGGLE_USERNAME` + `KAGGLE_KEY` environment variables), then push the packaged experiment kernel directly:
-
-```bash
-pip install kaggle
-python -m scripts.submit_kaggle \
-  --username "$KAGGLE_USERNAME" \
-  --slug platonic-crispr-gate3-gate4 \
-  --tier tier2 \
-  --push
-```
-
-Or upload `notebooks/kaggle_runner.ipynb` directly to Kaggle with GPU accelerator enabled (`T4 x2` or `P100`).
+[mis]: results/kaggle/platonic-crispr-sparse6-3seed-7b-gga/sparse6_3seed_7b_20261212T042242Z.json
+[mam]: results/kaggle/platonic-crispr-mamba-3seed-7b-gga/mamba_cross_arch_7b_20261213T015547Z.json
+[audit]: results/kaggle/platonic-crispr-audit-7b-gga/controls_ceilings_audit_7b_20261213T223103Z.json
