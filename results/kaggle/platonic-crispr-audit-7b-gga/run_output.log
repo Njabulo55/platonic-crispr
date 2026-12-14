@@ -1,0 +1,620 @@
+
+================ CONTROLS & CEILINGS AUDIT (BLOCKS A–D) ================
+run_id=20261213T223103Z | audit_seed=42 | mistral_b4_seeds=[42, 123, 777]
+b3_raw_alphas=[0.15, 0.25, 0.4, 0.55, 0.75, 1.0, 1.25, 1.5] | b3_denoised_alphas=[0.15, 0.25, 0.4, 0.55, 0.75, 1.0, 1.25, 1.5, 2.0] | d_latent=1024 | topk=64 (0.0625)
+
+--- PHASE 1: Apples-to-Apples Alignment Dump (Llama -> Mistral & Llama -> Falcon-Mamba) ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:05<25:49,  5.34s/it]
+Loading weights:   1%|          | 2/291 [00:05<12:27,  2.58s/it]
+Loading weights:  11%|█         | 31/291 [00:06<00:28,  9.04it/s]
+Loading weights:  13%|█▎        | 37/291 [00:06<00:25,  9.95it/s]
+Loading weights:  14%|█▍        | 41/291 [00:06<00:24, 10.18it/s]
+Loading weights:  15%|█▌        | 44/291 [00:07<00:21, 11.28it/s]
+Loading weights:  17%|█▋        | 49/291 [00:07<00:24, 10.02it/s]
+Loading weights:  20%|█▉        | 58/291 [00:08<00:21, 10.79it/s]
+Loading weights:  23%|██▎       | 67/291 [00:09<00:19, 11.29it/s]
+Loading weights:  26%|██▌       | 76/291 [00:10<00:19, 11.29it/s]
+Loading weights:  29%|██▉       | 85/291 [00:10<00:17, 11.80it/s]
+Loading weights:  32%|███▏      | 94/291 [00:11<00:16, 12.20it/s]
+Loading weights:  35%|███▍      | 101/291 [00:11<00:12, 15.28it/s]
+Loading weights:  36%|███▌      | 104/291 [00:12<00:15, 12.13it/s]
+Loading weights:  38%|███▊      | 110/291 [00:12<00:12, 14.65it/s]
+Loading weights:  39%|███▉      | 113/291 [00:12<00:15, 11.44it/s]
+Loading weights:  42%|████▏     | 121/291 [00:13<00:14, 11.55it/s]
+Loading weights:  42%|████▏     | 123/291 [00:13<00:14, 11.52it/s]
+Loading weights:  45%|████▍     | 130/291 [00:14<00:14, 11.50it/s]
+Loading weights:  47%|████▋     | 137/291 [00:14<00:09, 15.87it/s]
+Loading weights:  48%|████▊     | 140/291 [00:15<00:13, 11.50it/s]
+Loading weights:  51%|█████     | 148/291 [00:15<00:12, 11.24it/s]
+Loading weights:  54%|█████▍    | 157/291 [00:16<00:12, 11.14it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:17<00:10, 11.82it/s]
+Loading weights:  60%|██████    | 175/291 [00:18<00:09, 11.98it/s]
+Loading weights:  63%|██████▎   | 184/291 [00:18<00:08, 11.93it/s]
+Loading weights:  65%|██████▌   | 190/291 [00:18<00:06, 14.66it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:19<00:08, 11.61it/s]
+Loading weights:  67%|██████▋   | 195/291 [00:19<00:08, 11.45it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:20<00:08, 11.11it/s]
+Loading weights:  73%|███████▎  | 211/291 [00:21<00:06, 11.74it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:21<00:05, 12.27it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:22<00:05, 12.35it/s]
+Loading weights:  82%|████████▏ | 238/291 [00:23<00:04, 12.57it/s]
+Loading weights:  84%|████████▍ | 244/291 [00:23<00:03, 15.04it/s]
+Loading weights:  85%|████████▍ | 247/291 [00:23<00:03, 11.65it/s]
+Loading weights:  86%|████████▌ | 249/291 [00:23<00:03, 12.12it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:24<00:02, 11.93it/s]
+Loading weights:  91%|█████████ | 265/291 [00:25<00:02, 12.34it/s]
+Loading weights:  94%|█████████▍| 274/291 [00:25<00:01, 12.45it/s]
+Loading weights:  97%|█████████▋| 281/291 [00:26<00:00, 16.12it/s]
+Loading weights:  98%|█████████▊| 284/291 [00:26<00:00, 12.08it/s]
+Loading weights: 100%|██████████| 291/291 [00:26<00:00, 10.89it/s]
+[Base Donor A] ARC-C=54.69% | OBQA=45.80%
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:01<07:32,  1.56s/it]
+Loading weights:   3%|▎         | 10/291 [00:01<00:35,  8.00it/s]
+Loading weights:   5%|▌         | 15/291 [00:02<00:36,  7.57it/s]
+Loading weights:   8%|▊         | 22/291 [00:02<00:29,  8.98it/s]
+Loading weights:  11%|█         | 31/291 [00:03<00:25, 10.27it/s]
+Loading weights:  14%|█▎        | 40/291 [00:04<00:21, 11.52it/s]
+Loading weights:  17%|█▋        | 49/291 [00:05<00:20, 11.95it/s]
+Loading weights:  20%|█▉        | 58/291 [00:05<00:19, 11.93it/s]
+Loading weights:  22%|██▏       | 64/291 [00:05<00:15, 14.62it/s]
+Loading weights:  23%|██▎       | 67/291 [00:06<00:20, 11.01it/s]
+Loading weights:  26%|██▌       | 76/291 [00:07<00:18, 11.65it/s]
+Loading weights:  29%|██▉       | 85/291 [00:08<00:17, 11.69it/s]
+Loading weights:  32%|███▏      | 94/291 [00:08<00:16, 12.19it/s]
+Loading weights:  33%|███▎      | 96/291 [00:08<00:15, 12.34it/s]
+Loading weights:  35%|███▌      | 103/291 [00:09<00:15, 12.01it/s]
+Loading weights:  38%|███▊      | 110/291 [00:09<00:11, 16.22it/s]
+Loading weights:  39%|███▉      | 113/291 [00:10<00:14, 12.08it/s]
+Loading weights:  42%|████▏     | 121/291 [00:10<00:13, 12.25it/s]
+Loading weights:  42%|████▏     | 123/291 [00:10<00:13, 12.82it/s]
+Loading weights:  45%|████▍     | 130/291 [00:11<00:13, 11.77it/s]
+Loading weights:  48%|████▊     | 139/291 [00:12<00:12, 11.79it/s]
+Loading weights:  51%|█████     | 148/291 [00:13<00:12, 11.79it/s]
+Loading weights:  53%|█████▎    | 155/291 [00:13<00:08, 15.18it/s]
+Loading weights:  54%|█████▍    | 158/291 [00:13<00:11, 11.45it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:14<00:10, 11.37it/s]
+Loading weights:  60%|██████    | 175/291 [00:15<00:10, 11.48it/s]
+Loading weights:  63%|██████▎   | 184/291 [00:16<00:09, 11.61it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:16<00:07, 12.29it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:17<00:07, 12.15it/s]
+Loading weights:  70%|███████   | 204/291 [00:17<00:06, 12.45it/s]
+Loading weights:  73%|███████▎  | 211/291 [00:18<00:07, 11.21it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:19<00:06, 10.89it/s]
+Loading weights:  78%|███████▊  | 226/291 [00:19<00:04, 13.65it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:20<00:06,  9.39it/s]
+Loading weights:  82%|████████▏ | 238/291 [00:21<00:05,  9.89it/s]
+Loading weights:  85%|████████▍ | 247/291 [00:21<00:04, 10.68it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:22<00:03, 10.77it/s]
+Loading weights:  91%|█████████ | 265/291 [00:23<00:02, 11.44it/s]
+Loading weights:  94%|█████████▍| 274/291 [00:24<00:01, 11.75it/s]
+Loading weights:  97%|█████████▋| 281/291 [00:24<00:00, 15.00it/s]
+Loading weights:  98%|█████████▊| 284/291 [00:24<00:00, 11.19it/s]
+Loading weights: 100%|██████████| 291/291 [00:24<00:00, 11.71it/s]
+  [Mistral-7B-v0.3 L12->H12] CKA=0.8623 | diag_cos=0.5678 (oof=0.5444) | zone_cos=0.5578 | zone_wiener_cos=0.6323
+  [Mistral-7B-v0.3 L16->H16] CKA=0.8673 | diag_cos=0.6110 (oof=0.5839) | zone_cos=0.5719 | zone_wiener_cos=0.6589
+  [Mistral-7B-v0.3 L20->H20] CKA=0.8146 | diag_cos=0.6195 (oof=0.5884) | zone_cos=0.6210 | zone_wiener_cos=0.6677
+  [Mistral-7B-v0.3 L24->H24] CKA=0.7316 | diag_cos=0.5776 (oof=0.5427) | zone_cos=0.5464 | zone_wiener_cos=0.6324
+  [Mistral-7B-v0.3 L28->H28] CKA=0.6808 | diag_cos=0.5272 (oof=0.4946) | zone_cos=0.5355 | zone_wiener_cos=0.6004
+  [Mistral-7B-v0.3 L31->H31] CKA=0.7468 | diag_cos=0.5277 (oof=0.4974) | zone_cos=0.5124 | zone_wiener_cos=0.6079
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:  18%|█▊        | 118/643 [00:00<00:00, 1116.90it/s]
+Loading weights:  40%|████      | 258/643 [00:00<00:00, 1258.52it/s]
+Loading weights:  60%|██████    | 388/643 [00:00<00:00, 1272.09it/s]
+Loading weights:  82%|████████▏ | 528/643 [00:00<00:00, 1300.93it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1244.39it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `selective_scan_fn` is falling back to its reference PyTorch implementation because `mamba_ssm` is not installed. This is correct but much slower; install `mamba_ssm` for the optimized kernel.
+  [Falcon-Mamba-7B (sparse_6) L12->H34] CKA=0.6932 | diag_cos=0.4753 (oof=0.4521) | zone_cos=0.4568 | zone_wiener_cos=0.5785
+  [Falcon-Mamba-7B (sparse_6) L16->H40] CKA=0.6980 | diag_cos=0.5196 (oof=0.4929) | zone_cos=0.4847 | zone_wiener_cos=0.6131
+  [Falcon-Mamba-7B (sparse_6) L20->H46] CKA=0.6529 | diag_cos=0.5101 (oof=0.4800) | zone_cos=0.5044 | zone_wiener_cos=0.6138
+  [Falcon-Mamba-7B (sparse_6) L24->H50] CKA=0.6015 | diag_cos=0.4991 (oof=0.4679) | zone_cos=0.4707 | zone_wiener_cos=0.5862
+  [Falcon-Mamba-7B (sparse_6) L28->H52] CKA=0.5668 | diag_cos=0.4669 (oof=0.4372) | zone_cos=0.4691 | zone_wiener_cos=0.5632
+  [Falcon-Mamba-7B (sparse_6) L31->H54] CKA=0.5329 | diag_cos=0.4432 (oof=0.4162) | zone_cos=0.4148 | zone_wiener_cos=0.5487
+  [Falcon-Mamba-7B (sparse_8) L04->H17] CKA=0.6730 | diag_cos=0.4584 (oof=0.4401) | zone_cos=0.3979 | zone_wiener_cos=0.5344
+  [Falcon-Mamba-7B (sparse_8) L08->H22] CKA=0.6909 | diag_cos=0.4715 (oof=0.4518) | zone_cos=0.4626 | zone_wiener_cos=0.5667
+  [Falcon-Mamba-7B (sparse_8) L12->H34] CKA=0.6932 | diag_cos=0.4753 (oof=0.4521) | zone_cos=0.4568 | zone_wiener_cos=0.5785
+  [Falcon-Mamba-7B (sparse_8) L16->H40] CKA=0.6980 | diag_cos=0.5196 (oof=0.4929) | zone_cos=0.4847 | zone_wiener_cos=0.6131
+  [Falcon-Mamba-7B (sparse_8) L20->H46] CKA=0.6529 | diag_cos=0.5101 (oof=0.4800) | zone_cos=0.5044 | zone_wiener_cos=0.6139
+  [Falcon-Mamba-7B (sparse_8) L24->H50] CKA=0.6015 | diag_cos=0.4991 (oof=0.4679) | zone_cos=0.4707 | zone_wiener_cos=0.5861
+  [Falcon-Mamba-7B (sparse_8) L28->H52] CKA=0.5668 | diag_cos=0.4669 (oof=0.4372) | zone_cos=0.4691 | zone_wiener_cos=0.5631
+  [Falcon-Mamba-7B (sparse_8) L31->H54] CKA=0.5329 | diag_cos=0.4432 (oof=0.4162) | zone_cos=0.4148 | zone_wiener_cos=0.5486
+
+--- PHASE 2: Identical-Seed Donor LoRAs (run_a, run_b) + sparse_8 Donor ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   8%|▊         | 22/291 [00:00<00:01, 218.03it/s]
+Loading weights:  29%|██▉       | 85/291 [00:00<00:00, 427.66it/s]
+Loading weights:  49%|████▉     | 142/291 [00:00<00:00, 489.61it/s]
+Loading weights:  70%|███████   | 204/291 [00:00<00:00, 539.64it/s]
+Loading weights:  90%|█████████ | 263/291 [00:00<00:00, 552.01it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 521.40it/s]
+[MCQ LoRA L12-31] step 50/300 | loss=1.0296 | elapsed=16.0s
+[MCQ LoRA L12-31] step 100/300 | loss=0.7895 | elapsed=30.0s
+[MCQ LoRA L12-31] step 150/300 | loss=0.7925 | elapsed=44.1s
+[MCQ LoRA L12-31] step 200/300 | loss=0.6630 | elapsed=58.0s
+[MCQ LoRA L12-31] step 250/300 | loss=0.5069 | elapsed=72.1s
+[MCQ LoRA L12-31] step 300/300 | loss=0.5620 | elapsed=86.2s
+  [Donor sparse_6 run_a s=42] loss=0.57853 | ARC=72.35% (+17.66pp) | OBQA=58.40% (+12.60pp)
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=16494 | N_null_tokens=2500
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5285 | pred/sig=0.939 | null/sig=0.0647
+[RealSkillPlasmid oof_residual L16] clean_R2=0.3792 | pred/sig=0.739 | null/sig=0.0803
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2265 | pred/sig=0.680 | null/sig=0.1226
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2826 | pred/sig=0.650 | null/sig=0.1502
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4756 | pred/sig=0.811 | null/sig=0.1264
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7319 | pred/sig=0.930 | null/sig=0.0842
+    [Plasmid mistral run_a oof_residual] mean_clean_R2=0.4374
+[RealSkillPlasmid universal L12] clean_R2=0.5710 | pred/sig=0.938 | null/sig=0.0786
+[RealSkillPlasmid universal L16] clean_R2=0.4212 | pred/sig=0.754 | null/sig=0.1081
+[RealSkillPlasmid universal L20] clean_R2=0.2602 | pred/sig=0.695 | null/sig=0.1261
+[RealSkillPlasmid universal L24] clean_R2=0.2905 | pred/sig=0.651 | null/sig=0.1643
+[RealSkillPlasmid universal L28] clean_R2=0.4798 | pred/sig=0.812 | null/sig=0.1291
+[RealSkillPlasmid universal L31] clean_R2=0.7378 | pred/sig=0.921 | null/sig=0.0818
+    [Plasmid mistral run_a universal] mean_clean_R2=0.4601
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5422 | pred/sig=0.950 | null/sig=0.0752
+[RealSkillPlasmid oof_residual L16] clean_R2=0.3997 | pred/sig=0.755 | null/sig=0.0927
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2447 | pred/sig=0.696 | null/sig=0.1201
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2949 | pred/sig=0.660 | null/sig=0.1533
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4550 | pred/sig=0.810 | null/sig=0.1257
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7231 | pred/sig=0.937 | null/sig=0.0832
+    [Plasmid mamba run_a oof_residual] mean_clean_R2=0.4433
+[RealSkillPlasmid universal L12] clean_R2=0.5432 | pred/sig=0.929 | null/sig=0.0733
+[RealSkillPlasmid universal L16] clean_R2=0.4096 | pred/sig=0.743 | null/sig=0.1145
+[RealSkillPlasmid universal L20] clean_R2=0.2692 | pred/sig=0.699 | null/sig=0.1330
+[RealSkillPlasmid universal L24] clean_R2=0.3428 | pred/sig=0.679 | null/sig=0.1499
+[RealSkillPlasmid universal L28] clean_R2=0.4407 | pred/sig=0.794 | null/sig=0.1287
+[RealSkillPlasmid universal L31] clean_R2=0.7494 | pred/sig=0.924 | null/sig=0.0774
+    [Plasmid mamba run_a universal] mean_clean_R2=0.4592
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:00<00:31,  9.22it/s]
+Loading weights:  28%|██▊       | 82/291 [00:00<00:00, 460.95it/s]
+Loading weights:  48%|████▊     | 139/291 [00:00<00:00, 505.53it/s]
+Loading weights:  69%|██████▊   | 200/291 [00:00<00:00, 543.48it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:00<00:00, 544.23it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 515.61it/s]
+[MCQ LoRA L12-31] step 50/300 | loss=1.0296 | elapsed=15.8s
+[MCQ LoRA L12-31] step 100/300 | loss=0.7895 | elapsed=29.8s
+[MCQ LoRA L12-31] step 150/300 | loss=0.7925 | elapsed=43.8s
+[MCQ LoRA L12-31] step 200/300 | loss=0.6627 | elapsed=57.7s
+[MCQ LoRA L12-31] step 250/300 | loss=0.5073 | elapsed=71.5s
+[MCQ LoRA L12-31] step 300/300 | loss=0.5619 | elapsed=85.4s
+  [Donor sparse_6 run_b s=42] loss=0.57860 | ARC=72.35% (+17.66pp) | OBQA=59.00% (+13.20pp)
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=16494 | N_null_tokens=2500
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5472 | pred/sig=0.944 | null/sig=0.0591
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4391 | pred/sig=0.773 | null/sig=0.1180
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2533 | pred/sig=0.694 | null/sig=0.1215
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2744 | pred/sig=0.641 | null/sig=0.1609
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4790 | pred/sig=0.812 | null/sig=0.1182
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7350 | pred/sig=0.930 | null/sig=0.0810
+    [Plasmid mistral run_b oof_residual] mean_clean_R2=0.4547
+[RealSkillPlasmid universal L12] clean_R2=0.5517 | pred/sig=0.935 | null/sig=0.0686
+[RealSkillPlasmid universal L16] clean_R2=0.4427 | pred/sig=0.771 | null/sig=0.1059
+[RealSkillPlasmid universal L20] clean_R2=0.2441 | pred/sig=0.688 | null/sig=0.1212
+[RealSkillPlasmid universal L24] clean_R2=0.2883 | pred/sig=0.649 | null/sig=0.1551
+[RealSkillPlasmid universal L28] clean_R2=0.4723 | pred/sig=0.807 | null/sig=0.1262
+[RealSkillPlasmid universal L31] clean_R2=0.7486 | pred/sig=0.926 | null/sig=0.0735
+    [Plasmid mistral run_b universal] mean_clean_R2=0.4580
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5278 | pred/sig=0.946 | null/sig=0.0701
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4309 | pred/sig=0.774 | null/sig=0.1048
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2477 | pred/sig=0.694 | null/sig=0.1226
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2824 | pred/sig=0.654 | null/sig=0.1484
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4716 | pred/sig=0.811 | null/sig=0.1275
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7347 | pred/sig=0.940 | null/sig=0.0808
+    [Plasmid mamba run_b oof_residual] mean_clean_R2=0.4492
+[RealSkillPlasmid universal L12] clean_R2=0.5653 | pred/sig=0.937 | null/sig=0.0709
+[RealSkillPlasmid universal L16] clean_R2=0.4502 | pred/sig=0.774 | null/sig=0.1113
+[RealSkillPlasmid universal L20] clean_R2=0.2507 | pred/sig=0.690 | null/sig=0.1241
+[RealSkillPlasmid universal L24] clean_R2=0.2879 | pred/sig=0.651 | null/sig=0.1483
+[RealSkillPlasmid universal L28] clean_R2=0.4808 | pred/sig=0.808 | null/sig=0.1341
+[RealSkillPlasmid universal L31] clean_R2=0.7473 | pred/sig=0.921 | null/sig=0.0853
+    [Plasmid mamba run_b universal] mean_clean_R2=0.4637
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:00<00:31,  9.11it/s]
+Loading weights:  28%|██▊       | 82/291 [00:00<00:00, 457.19it/s]
+Loading weights:  48%|████▊     | 139/291 [00:00<00:00, 499.62it/s]
+Loading weights:  69%|██████▊   | 200/291 [00:00<00:00, 539.42it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:00<00:00, 540.75it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 511.99it/s]
+[MCQ LoRA L4-31] step 50/300 | loss=0.9907 | elapsed=18.0s
+[MCQ LoRA L4-31] step 100/300 | loss=0.7430 | elapsed=34.1s
+[MCQ LoRA L4-31] step 150/300 | loss=0.7251 | elapsed=50.2s
+[MCQ LoRA L4-31] step 200/300 | loss=0.6184 | elapsed=66.2s
+[MCQ LoRA L4-31] step 250/300 | loss=0.4683 | elapsed=82.4s
+[MCQ LoRA L4-31] step 300/300 | loss=0.6089 | elapsed=98.5s
+
+--- PHASE 3: Mistral-7B-v0.3 (Block A: 3-Seed 300-Step Sparse LoRA | Block B: B3 Controls | Block D: Rerun) ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 18194.24it/s]
+[Base Mistral-7B-v0.3] Dev=70.17% | ARC=54.52% | OBQA=44.80% | WG=74.43% | PIQA=82.21% | TestPPL=6.197
+  ==> [Block A Mistral b4_6matched s=42 step=5] (2.8s) | ARC=57.08% (+2.56pp) | OBQA=44.00% (-0.80pp) | WG=-0.48 | PIQA=+0.33 | TestPPL=+0.08%
+[MCQ LoRA L12-31] step 50/300 | loss=0.9527 | elapsed=43.4s
+[MCQ LoRA L12-31] step 100/300 | loss=0.8197 | elapsed=57.4s
+[MCQ LoRA L12-31] step 150/300 | loss=0.7360 | elapsed=71.3s
+[MCQ LoRA L12-31] step 200/300 | loss=0.6389 | elapsed=85.1s
+[MCQ LoRA L12-31] step 250/300 | loss=0.4974 | elapsed=99.1s
+[MCQ LoRA L12-31] step 300/300 | loss=0.6073 | elapsed=113.2s
+  ==> [Block A Mistral b4_6matched s=42 step=300] (113.2s) | ARC=70.14% (+15.62pp) | OBQA=57.80% (+13.00pp) | WG=+1.34 | PIQA=+2.99 | TestPPL=+6.54%
+  ==> [Block A Mistral b4_6matched s=123 step=5] (2.9s) | ARC=59.39% (+4.87pp) | OBQA=45.60% (+0.80pp) | WG=+0.08 | PIQA=+0.49 | TestPPL=+0.15%
+[MCQ LoRA L12-31] step 50/300 | loss=0.9824 | elapsed=43.6s
+[MCQ LoRA L12-31] step 100/300 | loss=0.8516 | elapsed=57.7s
+[MCQ LoRA L12-31] step 150/300 | loss=0.7677 | elapsed=71.7s
+[MCQ LoRA L12-31] step 200/300 | loss=0.6743 | elapsed=85.6s
+[MCQ LoRA L12-31] step 250/300 | loss=0.6240 | elapsed=99.3s
+[MCQ LoRA L12-31] step 300/300 | loss=0.5631 | elapsed=113.0s
+  ==> [Block A Mistral b4_6matched s=123 step=300] (113.0s) | ARC=72.27% (+17.75pp) | OBQA=56.80% (+12.00pp) | WG=+2.37 | PIQA=+2.77 | TestPPL=+7.08%
+  ==> [Block A Mistral b4_6matched s=777 step=5] (2.9s) | ARC=58.02% (+3.50pp) | OBQA=44.60% (-0.20pp) | WG=-0.48 | PIQA=+0.43 | TestPPL=+0.17%
+[MCQ LoRA L12-31] step 50/300 | loss=0.8798 | elapsed=43.6s
+[MCQ LoRA L12-31] step 100/300 | loss=0.8405 | elapsed=57.6s
+[MCQ LoRA L12-31] step 150/300 | loss=0.7834 | elapsed=71.7s
+[MCQ LoRA L12-31] step 200/300 | loss=0.7655 | elapsed=85.4s
+[MCQ LoRA L12-31] step 250/300 | loss=0.7180 | elapsed=99.2s
+[MCQ LoRA L12-31] step 300/300 | loss=0.6400 | elapsed=112.8s
+  ==> [Block A Mistral b4_6matched s=777 step=300] (112.8s) | ARC=71.59% (+17.07pp) | OBQA=57.60% (+12.80pp) | WG=+1.66 | PIQA=+2.50 | TestPPL=+12.80%
+  ==> [Block A Mistral b4_full32 s=42 step=5] (3.7s) | ARC=60.32% (+5.80pp) | OBQA=48.40% (+3.60pp) | WG=+0.39 | PIQA=+0.60 | TestPPL=+0.17%
+[MCQ LoRA L0-31] step 50/300 | loss=0.9131 | elapsed=61.7s
+[MCQ LoRA L0-31] step 100/300 | loss=0.8156 | elapsed=84.1s
+[MCQ LoRA L0-31] step 150/300 | loss=0.7257 | elapsed=106.6s
+[MCQ LoRA L0-31] step 200/300 | loss=0.6452 | elapsed=129.0s
+[MCQ LoRA L0-31] step 250/300 | loss=0.5489 | elapsed=150.4s
+[MCQ LoRA L0-31] step 300/300 | loss=0.5962 | elapsed=172.5s
+  ==> [Block A Mistral b4_full32 s=42 step=300] (172.5s) | ARC=66.98% (+12.46pp) | OBQA=58.20% (+13.40pp) | WG=+2.52 | PIQA=+1.47 | TestPPL=+5.77%
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:  14%|█▍        | 41/291 [00:00<00:00, 392.77it/s]
+Loading weights:  36%|███▌      | 104/291 [00:00<00:00, 511.03it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:00<00:00, 545.49it/s]
+Loading weights:  76%|███████▋  | 222/291 [00:00<00:00, 538.93it/s]
+Loading weights:  98%|█████████▊| 284/291 [00:00<00:00, 559.61it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 552.08it/s]
+  [Mistral B3_raw a=0.15] Dev=70.50% (+0.33) | DevPPL=8.506 (+0.02%) | rel_d=0.0440
+  [Mistral B3_raw a=0.25] Dev=70.67% (+0.50) | DevPPL=8.510 (+0.06%) | rel_d=0.0733
+  [Mistral B3_raw a=0.40] Dev=71.33% (+1.16) | DevPPL=8.523 (+0.22%) | rel_d=0.1172
+  [Mistral B3_raw a=0.55] Dev=71.67% (+1.50) | DevPPL=8.540 (+0.42%) | rel_d=0.1611
+  [Mistral B3_raw a=0.75] Dev=72.67% (+2.50) | DevPPL=8.563 (+0.69%) | rel_d=0.2195
+  [Mistral B3_raw a=1.00] Dev=72.83% (+2.66) | DevPPL=8.608 (+1.21%) | rel_d=0.2923
+  [Mistral B3_raw a=1.25] Dev=73.67% (+3.50) | DevPPL=8.665 (+1.88%) | rel_d=0.3651
+  [Mistral B3_raw a=1.50] Dev=73.33% (+3.16) | DevPPL=8.727 (+2.61%) | rel_d=0.4377
+  ==> [TEST Mistral B3_raw a=1.25 feas=True] ARC=60.32% (+5.80pp) | OBQA=50.20% (+5.40pp) | TestPPL=+1.92% | rel_d=0.3638
+  [Mistral B3_wiener a=0.15] Dev=70.67% (+0.50) | DevPPL=8.505 (+0.00%) | rel_d=0.0511
+  [Mistral B3_wiener a=0.25] Dev=70.67% (+0.50) | DevPPL=8.515 (+0.13%) | rel_d=0.0851
+  [Mistral B3_wiener a=0.40] Dev=71.17% (+1.00) | DevPPL=8.526 (+0.25%) | rel_d=0.1360
+  [Mistral B3_wiener a=0.55] Dev=72.50% (+2.33) | DevPPL=8.542 (+0.44%) | rel_d=0.1868
+  [Mistral B3_wiener a=0.75] Dev=73.83% (+3.66) | DevPPL=8.572 (+0.79%) | rel_d=0.2543
+  [Mistral B3_wiener a=1.00] Dev=74.50% (+4.33) | DevPPL=8.621 (+1.37%) | rel_d=0.3385
+  [Mistral B3_wiener a=1.25] Dev=74.00% (+3.83) | DevPPL=8.682 (+2.08%) | rel_d=0.4224
+  [Mistral B3_wiener a=1.50] Dev=74.00% (+3.83) | DevPPL=8.751 (+2.90%) | rel_d=0.5059
+  [Mistral B3_wiener a=2.00] Dev=74.33% (+4.16) | DevPPL=8.925 (+4.94%) | rel_d=0.6722
+  ==> [TEST Mistral B3_wiener a=1.00 feas=True] ARC=60.41% (+5.89pp) | OBQA=49.20% (+4.40pp) | TestPPL=+1.40% | rel_d=0.3412
+  [Mistral B3_wiener_topk a=0.15] Dev=70.33% (+0.16) | DevPPL=8.505 (+0.00%) | rel_d=0.0298
+  [Mistral B3_wiener_topk a=0.25] Dev=70.67% (+0.50) | DevPPL=8.504 (-0.00%) | rel_d=0.0497
+  [Mistral B3_wiener_topk a=0.40] Dev=70.83% (+0.66) | DevPPL=8.507 (+0.03%) | rel_d=0.0794
+  [Mistral B3_wiener_topk a=0.55] Dev=70.50% (+0.33) | DevPPL=8.515 (+0.13%) | rel_d=0.1091
+  [Mistral B3_wiener_topk a=0.75] Dev=71.33% (+1.16) | DevPPL=8.523 (+0.21%) | rel_d=0.1486
+  [Mistral B3_wiener_topk a=1.00] Dev=71.83% (+1.66) | DevPPL=8.536 (+0.37%) | rel_d=0.1978
+  [Mistral B3_wiener_topk a=1.25] Dev=72.50% (+2.33) | DevPPL=8.554 (+0.59%) | rel_d=0.2469
+  [Mistral B3_wiener_topk a=1.50] Dev=72.50% (+2.33) | DevPPL=8.568 (+0.75%) | rel_d=0.2958
+  [Mistral B3_wiener_topk a=2.00] Dev=73.00% (+2.83) | DevPPL=8.615 (+1.30%) | rel_d=0.3933
+  ==> [TEST Mistral B3_wiener_topk a=2.00 feas=True] ARC=58.96% (+4.44pp) | OBQA=47.60% (+2.80pp) | TestPPL=+1.39% | rel_d=0.3972
+  [Mistral Plasmid run_a oof_residual a=1.25] Dev=74.67% (+4.50) | DevPPL=8.520 (+0.18%) | rel_d=0.2526
+  [Mistral Plasmid run_a oof_residual a=1.50] Dev=75.33% (+5.16) | DevPPL=8.532 (+0.32%) | rel_d=0.3071
+  [Mistral Plasmid run_a oof_residual a=1.75] Dev=75.67% (+5.50) | DevPPL=8.542 (+0.43%) | rel_d=0.3634
+  [Mistral Plasmid run_a oof_residual a=2.00] Dev=76.17% (+6.00) | DevPPL=8.551 (+0.54%) | rel_d=0.4214
+  [Mistral Plasmid run_a oof_residual a=2.50] Dev=75.67% (+5.50) | DevPPL=8.571 (+0.78%) | rel_d=0.5441
+  [Mistral Plasmid run_a universal a=1.25] Dev=75.17% (+5.00) | DevPPL=8.523 (+0.22%) | rel_d=0.2555
+  [Mistral Plasmid run_a universal a=1.50] Dev=75.67% (+5.50) | DevPPL=8.529 (+0.29%) | rel_d=0.3104
+  [Mistral Plasmid run_a universal a=1.75] Dev=75.33% (+5.16) | DevPPL=8.539 (+0.40%) | rel_d=0.3670
+  [Mistral Plasmid run_a universal a=2.00] Dev=75.50% (+5.33) | DevPPL=8.544 (+0.46%) | rel_d=0.4254
+  [Mistral Plasmid run_a universal a=2.50] Dev=76.33% (+6.16) | DevPPL=8.576 (+0.84%) | rel_d=0.5481
+  ==> [TEST Mistral Plasmid run_a sel=universal@2.50] ARC=63.82% (+9.30pp) | OBQA=50.80% (+6.00pp) | TestPPL=+0.88%
+  [Mistral Plasmid run_b oof_residual a=1.25] Dev=75.00% (+4.83) | DevPPL=8.528 (+0.27%) | rel_d=0.2575
+  [Mistral Plasmid run_b oof_residual a=1.50] Dev=75.67% (+5.50) | DevPPL=8.530 (+0.30%) | rel_d=0.3129
+  [Mistral Plasmid run_b oof_residual a=1.75] Dev=76.33% (+6.16) | DevPPL=8.540 (+0.42%) | rel_d=0.3700
+  [Mistral Plasmid run_b oof_residual a=2.00] Dev=76.00% (+5.83) | DevPPL=8.553 (+0.56%) | rel_d=0.4289
+  [Mistral Plasmid run_b oof_residual a=2.50] Dev=75.83% (+5.66) | DevPPL=8.576 (+0.84%) | rel_d=0.5529
+  [Mistral Plasmid run_b universal a=1.25] Dev=75.83% (+5.66) | DevPPL=8.520 (+0.18%) | rel_d=0.2590
+  [Mistral Plasmid run_b universal a=1.50] Dev=75.83% (+5.66) | DevPPL=8.525 (+0.24%) | rel_d=0.3147
+  [Mistral Plasmid run_b universal a=1.75] Dev=76.17% (+6.00) | DevPPL=8.534 (+0.35%) | rel_d=0.3720
+  [Mistral Plasmid run_b universal a=2.00] Dev=76.17% (+6.00) | DevPPL=8.543 (+0.45%) | rel_d=0.4311
+  [Mistral Plasmid run_b universal a=2.50] Dev=76.33% (+6.16) | DevPPL=8.565 (+0.71%) | rel_d=0.5550
+  ==> [TEST Mistral Plasmid run_b sel=oof_residual@1.75] ARC=63.48% (+8.96pp) | OBQA=49.40% (+4.60pp) | TestPPL=+0.40%
+
+--- PHASE 4: Falcon-Mamba-7B (Block B: B3 Controls | Block D: Rerun | Block C: 300-Step Residual Ceiling) ---
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 18303.56it/s]
+[Base Falcon-Mamba-7B] Dev=69.83% | ARC=59.13% | OBQA=47.80% | WG=73.95% | PIQA=82.64% | TestPPL=5.867
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:  20%|██        | 131/643 [00:00<00:00, 1309.81it/s]
+Loading weights:  41%|████      | 262/643 [00:00<00:00, 1275.83it/s]
+Loading weights:  61%|██████    | 392/643 [00:00<00:00, 1284.60it/s]
+Loading weights:  81%|████████  | 521/643 [00:00<00:00, 1285.40it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1243.68it/s]
+  [Mamba s6 B3_raw a=0.15] Dev=70.67% (+0.84) | DevPPL=5.822 (+0.37%) | rel_d=0.0451
+  [Mamba s6 B3_raw a=0.25] Dev=70.17% (+0.34) | DevPPL=5.818 (+0.31%) | rel_d=0.0752
+  [Mamba s6 B3_raw a=0.40] Dev=69.83% (+0.00) | DevPPL=5.825 (+0.44%) | rel_d=0.1204
+  [Mamba s6 B3_raw a=0.55] Dev=72.33% (+2.50) | DevPPL=5.833 (+0.57%) | rel_d=0.1657
+  [Mamba s6 B3_raw a=0.75] Dev=70.33% (+0.50) | DevPPL=5.864 (+1.10%) | rel_d=0.2260
+  [Mamba s6 B3_raw a=1.00] Dev=70.00% (+0.17) | DevPPL=5.919 (+2.05%) | rel_d=0.3013
+  [Mamba s6 B3_raw a=1.25] Dev=72.33% (+2.50) | DevPPL=5.979 (+3.09%) | rel_d=0.3766
+  [Mamba s6 B3_raw a=1.50] Dev=71.33% (+1.50) | DevPPL=6.054 (+4.38%) | rel_d=0.4516
+  ==> [TEST Mamba s6 B3_raw a=0.55 feas=True] ARC=59.73% (+0.60pp) | OBQA=48.80% (+1.00pp) | TestPPL=+0.27% | rel_d=0.1619
+  [Mamba s6 B3_wiener a=0.15] Dev=70.83% (+1.00) | DevPPL=5.815 (+0.26%) | rel_d=0.0563
+  [Mamba s6 B3_wiener a=0.25] Dev=70.83% (+1.00) | DevPPL=5.841 (+0.71%) | rel_d=0.0938
+  [Mamba s6 B3_wiener a=0.40] Dev=71.00% (+1.17) | DevPPL=5.832 (+0.55%) | rel_d=0.1502
+  [Mamba s6 B3_wiener a=0.55] Dev=71.33% (+1.50) | DevPPL=5.853 (+0.92%) | rel_d=0.2065
+  [Mamba s6 B3_wiener a=0.75] Dev=70.50% (+0.67) | DevPPL=5.891 (+1.57%) | rel_d=0.2814
+  [Mamba s6 B3_wiener a=1.00] Dev=72.17% (+2.34) | DevPPL=5.937 (+2.37%) | rel_d=0.3750
+  [Mamba s6 B3_wiener a=1.25] Dev=72.50% (+2.67) | DevPPL=6.034 (+4.04%) | rel_d=0.4683
+  [Mamba s6 B3_wiener a=1.50] Dev=72.67% (+2.84) | DevPPL=6.120 (+5.52%) | rel_d=0.5610
+  [Mamba s6 B3_wiener a=2.00] Dev=73.83% (+4.00) | DevPPL=6.333 (+9.19%) | rel_d=0.7445
+  ==> [TEST Mamba s6 B3_wiener a=1.00 feas=True] ARC=60.92% (+1.79pp) | OBQA=50.80% (+3.00pp) | TestPPL=+1.25% | rel_d=0.3720
+  [Mamba s6 B3_wiener_topk a=0.15] Dev=70.50% (+0.67) | DevPPL=5.814 (+0.25%) | rel_d=0.0333
+  [Mamba s6 B3_wiener_topk a=0.25] Dev=70.33% (+0.50) | DevPPL=5.830 (+0.51%) | rel_d=0.0555
+  [Mamba s6 B3_wiener_topk a=0.40] Dev=69.83% (+0.00) | DevPPL=5.825 (+0.43%) | rel_d=0.0886
+  [Mamba s6 B3_wiener_topk a=0.55] Dev=70.50% (+0.67) | DevPPL=5.830 (+0.53%) | rel_d=0.1218
+  [Mamba s6 B3_wiener_topk a=0.75] Dev=71.50% (+1.67) | DevPPL=5.823 (+0.40%) | rel_d=0.1658
+  [Mamba s6 B3_wiener_topk a=1.00] Dev=71.50% (+1.67) | DevPPL=5.853 (+0.92%) | rel_d=0.2206
+  [Mamba s6 B3_wiener_topk a=1.25] Dev=71.17% (+1.34) | DevPPL=5.896 (+1.65%) | rel_d=0.2752
+  [Mamba s6 B3_wiener_topk a=1.50] Dev=71.67% (+1.84) | DevPPL=5.919 (+2.05%) | rel_d=0.3295
+  [Mamba s6 B3_wiener_topk a=2.00] Dev=71.33% (+1.50) | DevPPL=5.992 (+3.31%) | rel_d=0.4372
+  ==> [TEST Mamba s6 B3_wiener_topk a=1.50 feas=True] ARC=60.41% (+1.28pp) | OBQA=49.00% (+1.20pp) | TestPPL=+0.67% | rel_d=0.3277
+  [Mamba Plasmid run_a oof_residual a=1.50] Dev=72.67% (+2.84) | DevPPL=5.868 (+1.18%) | rel_d=0.2671
+  [Mamba Plasmid run_a oof_residual a=2.00] Dev=73.00% (+3.17) | DevPPL=5.887 (+1.50%) | rel_d=0.3668
+  [Mamba Plasmid run_a oof_residual a=2.50] Dev=73.17% (+3.34) | DevPPL=5.937 (+2.36%) | rel_d=0.4732
+  [Mamba Plasmid run_a oof_residual a=3.00] Dev=74.50% (+4.67) | DevPPL=6.003 (+3.49%) | rel_d=0.5867
+  [Mamba Plasmid run_a oof_residual a=3.50] Dev=74.67% (+4.84) | DevPPL=6.079 (+4.80%) | rel_d=0.7087
+  [Mamba Plasmid run_a universal a=1.50] Dev=72.50% (+2.67) | DevPPL=5.861 (+1.04%) | rel_d=0.2865
+  [Mamba Plasmid run_a universal a=2.00] Dev=72.67% (+2.84) | DevPPL=5.915 (+1.98%) | rel_d=0.3936
+  [Mamba Plasmid run_a universal a=2.50] Dev=73.00% (+3.17) | DevPPL=5.985 (+3.19%) | rel_d=0.5073
+  [Mamba Plasmid run_a universal a=3.00] Dev=73.17% (+3.34) | DevPPL=6.066 (+4.58%) | rel_d=0.6278
+  [Mamba Plasmid run_a universal a=3.50] Dev=74.67% (+4.84) | DevPPL=6.146 (+5.96%) | rel_d=0.7554
+  ==> [TEST Mamba Plasmid run_a sel=oof_residual@2.50] ARC=62.03% (+2.90pp) | OBQA=51.60% (+3.80pp) | TestPPL=+0.77%
+  [Mamba Plasmid run_b oof_residual a=1.50] Dev=71.83% (+2.00) | DevPPL=5.862 (+1.07%) | rel_d=0.2686
+  [Mamba Plasmid run_b oof_residual a=2.00] Dev=73.50% (+3.67) | DevPPL=5.902 (+1.77%) | rel_d=0.3693
+  [Mamba Plasmid run_b oof_residual a=2.50] Dev=73.17% (+3.34) | DevPPL=5.962 (+2.79%) | rel_d=0.4770
+  [Mamba Plasmid run_b oof_residual a=3.00] Dev=74.83% (+5.00) | DevPPL=6.011 (+3.64%) | rel_d=0.5921
+  [Mamba Plasmid run_b oof_residual a=3.50] Dev=74.83% (+5.00) | DevPPL=6.091 (+5.01%) | rel_d=0.7160
+  [Mamba Plasmid run_b universal a=1.50] Dev=71.83% (+2.00) | DevPPL=5.858 (+1.00%) | rel_d=0.2858
+  [Mamba Plasmid run_b universal a=2.00] Dev=73.00% (+3.17) | DevPPL=5.887 (+1.50%) | rel_d=0.3929
+  [Mamba Plasmid run_b universal a=2.50] Dev=74.00% (+4.17) | DevPPL=5.952 (+2.62%) | rel_d=0.5066
+  [Mamba Plasmid run_b universal a=3.00] Dev=74.33% (+4.50) | DevPPL=6.007 (+3.57%) | rel_d=0.6279
+  [Mamba Plasmid run_b universal a=3.50] Dev=74.17% (+4.34) | DevPPL=6.096 (+5.11%) | rel_d=0.7562
+  ==> [TEST Mamba Plasmid run_b sel=universal@2.50] ARC=62.88% (+3.75pp) | OBQA=51.60% (+3.80pp) | TestPPL=+0.89%
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:  18%|█▊        | 118/643 [00:00<00:00, 1090.92it/s]
+Loading weights:  37%|███▋      | 239/643 [00:00<00:00, 1150.35it/s]
+Loading weights:  57%|█████▋    | 368/643 [00:00<00:00, 1190.08it/s]
+Loading weights:  76%|███████▌  | 489/643 [00:00<00:00, 1187.42it/s]
+Loading weights:  98%|█████████▊| 628/643 [00:00<00:00, 1257.28it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1175.87it/s]
+  [Mamba s8 B3_raw_lowalpha a=0.15] Dev=70.17% (+0.34) | DevPPL=5.810 (+0.18%) | rel_d=0.0401
+  [Mamba s8 B3_raw_lowalpha a=0.25] Dev=70.17% (+0.34) | DevPPL=5.818 (+0.32%) | rel_d=0.0670
+  [Mamba s8 B3_raw_lowalpha a=0.40] Dev=71.17% (+1.34) | DevPPL=5.824 (+0.42%) | rel_d=0.1076
+  [Mamba s8 B3_raw_lowalpha a=0.55] Dev=71.17% (+1.34) | DevPPL=5.853 (+0.91%) | rel_d=0.1486
+  [Mamba s8 B3_raw_lowalpha a=0.75] Dev=70.67% (+0.84) | DevPPL=5.890 (+1.54%) | rel_d=0.2037
+  [Mamba s8 B3_raw_lowalpha a=1.00] Dev=71.00% (+1.17) | DevPPL=5.970 (+2.94%) | rel_d=0.2732
+  [Mamba s8 B3_raw_lowalpha a=1.25] Dev=71.50% (+1.67) | DevPPL=6.051 (+4.33%) | rel_d=0.3436
+  ==> [TEST Mamba s8 B3_raw_lowalpha a=0.40 feas=True] ARC=59.30% (+0.17pp) | OBQA=47.60% (-0.20pp) | TestPPL=+0.31% | rel_d=0.1062
+
+--- BLOCK C: 300-Step Supervised Residual-Stream-Only Ceiling on Falcon-Mamba-7B (Mixers Frozen) ---
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:  17%|█▋        | 108/643 [00:00<00:00, 1004.02it/s]
+Loading weights:  38%|███▊      | 245/643 [00:00<00:00, 1212.57it/s]
+Loading weights:  59%|█████▉    | 378/643 [00:00<00:00, 1233.53it/s]
+Loading weights:  81%|████████  | 518/643 [00:00<00:00, 1288.41it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1222.23it/s]
+  ==> [Block C SupResidPlasmid M34-M54 step=5] (17.1s) | ARC=62.97% (+3.84pp) | OBQA=52.80% (+5.00pp) | WG=+0.32 | PIQA=-0.10 | TestPPL=+1.09%
+[SupResidPlasmid M34-M54] step 50/300 | loss=0.9821 | elapsed=372.4s
+[SupResidPlasmid M34-M54] step 100/300 | loss=0.7718 | elapsed=530.2s
+[SupResidPlasmid M34-M54] step 150/300 | loss=0.7406 | elapsed=695.8s
+[SupResidPlasmid M34-M54] step 200/300 | loss=0.6091 | elapsed=852.1s
+[SupResidPlasmid M34-M54] step 250/300 | loss=0.4722 | elapsed=1026.2s
+[SupResidPlasmid M34-M54] step 300/300 | loss=0.5770 | elapsed=1200.5s
+  ==> [Block C SupResidPlasmid M34-M54 step=300] (1200.5s) | ARC=73.81% (+14.68pp) | OBQA=61.60% (+13.80pp) | WG=+4.66 | PIQA=+1.58 | TestPPL=+24.55%
+
+--- PHASE 5: Paired Bootstrap Contrasts & Audit Summary ---
+[Mistral-7B-v0.3 Contrasts]
+  ARC plasmid_run_a_minus_base                :  +9.30 pp  95% CI [ +7.00, +11.60] | p=3.725e-15
+  ARC plasmid_run_a_minus_b3_raw              :  +3.50 pp  95% CI [ +1.79,  +5.20] | p=1.440e-04
+  ARC plasmid_run_a_minus_b3_wiener           :  +3.41 pp  95% CI [ +1.62,  +5.20] | p=3.304e-04
+  ARC plasmid_run_a_minus_b3_wiener_topk      :  +4.86 pp  95% CI [ +2.90,  +6.91] | p=2.939e-06
+  ARC b3_wiener_minus_b3_raw                  :  +0.09 pp  95% CI [ -0.85,  +1.02] | p=1.000e+00
+  ARC b3_wiener_topk_minus_b3_raw             :  -1.37 pp  95% CI [ -2.73,  +0.00] | p=5.994e-02
+  ARC plasmid_run_a_minus_b4_6matched_300step :  -6.31 pp  95% CI [ -8.70,  -3.92] | p=2.391e-07
+  ARC plasmid_run_a_minus_b4_full32_300step   :  -3.16 pp  95% CI [ -5.89,  -0.43] | p=2.567e-02
+  ARC plasmid_run_a_minus_plasmid_run_b       :  +0.34 pp  95% CI [ -1.02,  +1.62] | p=6.989e-01
+[Falcon-Mamba-7B Contrasts]
+  ARC plasmid_run_a_minus_base                :  +2.90 pp  95% CI [ +1.28,  +4.61] | p=1.109e-03
+  ARC plasmid_run_a_minus_b3_raw              :  +2.30 pp  95% CI [ +0.77,  +3.84] | p=5.014e-03
+  ARC plasmid_run_a_minus_b3_wiener           :  +1.11 pp  95% CI [ -0.26,  +2.56] | p=1.597e-01
+  ARC plasmid_run_a_minus_b3_wiener_topk      :  +1.62 pp  95% CI [ +0.00,  +3.24] | p=6.139e-02
+  ARC b3_wiener_minus_b3_raw                  :  +1.19 pp  95% CI [ +0.00,  +2.39] | p=7.591e-02
+  ARC b3_wiener_topk_minus_b3_raw             :  +0.68 pp  95% CI [ -0.60,  +1.96] | p=3.497e-01
+  ARC sup_resid_300step_minus_base            : +14.68 pp  95% CI [+12.12, +17.32] | p=4.886e-27
+  ARC plasmid_run_a_minus_sup_resid_300step   : -11.77 pp  95% CI [-14.33,  -9.22] | p=1.733e-19
+  ARC plasmid_run_a_minus_plasmid_run_b       :  -0.85 pp  95% CI [ -1.96,  +0.26] | p=1.839e-01
+
+[DONE] Controls & Ceilings Audit saved to results/controls_ceilings_audit_7b/controls_ceilings_audit_7b_20261213T223103Z.json in 7900.9s
+{
+  "block_a_mistral_3seed_b4_6matched_300step": {
+    "arc_gain_pp": {
+      "mean": 16.8133,
+      "std": 1.0879,
+      "min": 15.62,
+      "max": 17.75
+    },
+    "obqa_gain_pp": {
+      "mean": 12.6,
+      "std": 0.5292,
+      "min": 12.0,
+      "max": 13.0
+    },
+    "test_ppl_rel_delta_pct": {
+      "mean": 8.8067,
+      "std": 3.4689,
+      "min": 6.54,
+      "max": 12.8
+    },
+    "full32_s42_arc_gain_pp": 12.46,
+    "full32_s42_obqa_gain_pp": 13.4,
+    "full32_s42_test_ppl_pct": 5.77,
+    "plasmid_3seed_8_47_recovery_pct_of_b4_6m_arc": 50.38,
+    "plasmid_3seed_5_40_recovery_pct_of_b4_6m_obqa": 42.86,
+    "plasmid_s42_live_recovery_pct_of_b4_6m_arc": 59.54,
+    "plasmid_s42_live_recovery_pct_of_b4_f32_arc": 74.64
+  },
+  "block_b_denoising_controls_mistral": {
+    "b3_raw": {
+      "alpha": 1.25,
+      "arc_gain_pp": 5.8,
+      "obqa_gain_pp": 5.4,
+      "test_ppl_pct": 1.92
+    },
+    "b3_wiener": {
+      "alpha": 1.0,
+      "arc_gain_pp": 5.89,
+      "obqa_gain_pp": 4.4,
+      "test_ppl_pct": 1.4
+    },
+    "b3_wiener_topk": {
+      "alpha": 2.0,
+      "arc_gain_pp": 4.44,
+      "obqa_gain_pp": 2.8,
+      "test_ppl_pct": 1.39
+    },
+    "plasmid_run_a": {
+      "mode": "universal",
+      "alpha": 2.5,
+      "arc_gain_pp": 9.3,
+      "obqa_gain_pp": 6.0,
+      "test_ppl_pct": 0.88
+    }
+  },
+  "block_b_denoising_controls_mamba": {
+    "b3_raw": {
+      "alpha": 0.55,
+      "arc_gain_pp": 0.6,
+      "obqa_gain_pp": 1.0,
+      "test_ppl_pct": 0.27
+    },
+    "b3_wiener": {
+      "alpha": 1.0,
+      "arc_gain_pp": 1.79,
+      "obqa_gain_pp": 3.0,
+      "test_ppl_pct": 1.25
+    },
+    "b3_wiener_topk": {
+      "alpha": 1.5,
+      "arc_gain_pp": 1.28,
+      "obqa_gain_pp": 1.2,
+      "test_ppl_pct": 0.67
+    },
+    "plasmid_run_a": {
+      "mode": "oof_residual",
+      "alpha": 2.5,
+      "arc_gain_pp": 2.9,
+      "obqa_gain_pp": 3.8,
+      "test_ppl_pct": 0.77
+    },
+    "s8_b3_raw_lowalpha": {
+      "alpha": 0.4,
+      "arc_gain_pp": 0.17,
+      "obqa_gain_pp": -0.2,
+      "test_ppl_pct": 0.31
+    }
+  },
+  "block_c_mamba_sup_resid_ceiling": {
+    "trainable_params": 50362368,
+    "step_5_arc_gain_pp": 3.84,
+    "step_300_arc_gain_pp": 14.68,
+    "step_300_obqa_gain_pp": 13.8,
+    "step_300_wg_delta_pp": 4.66,
+    "step_300_piqa_delta_pp": 1.58,
+    "step_300_test_ppl_pct": 24.55,
+    "plasmid_recovery_pct_of_sup_resid_arc": 19.75
+  },
+  "block_d_rerun_variance": {
+    "donor_s6_seed42": {
+      "run_a": {
+        "final_loss": 0.57853,
+        "elapsed_sec": 86.22,
+        "arc_acc_norm": 0.7235,
+        "arc_gain_pp": 17.66,
+        "obqa_acc_norm": 0.584,
+        "obqa_gain_pp": 12.6
+      },
+      "run_b": {
+        "final_loss": 0.5786,
+        "elapsed_sec": 85.36,
+        "arc_acc_norm": 0.7235,
+        "arc_gain_pp": 17.66,
+        "obqa_acc_norm": 0.59,
+        "obqa_gain_pp": 13.2
+      },
+      "arc_abs_diff_pp": 0.0,
+      "obqa_abs_diff_pp": 0.6
+    },
+    "mistral_selected": {
+      "arc_run_a_pp": 9.3,
+      "arc_run_b_pp": 8.96,
+      "arc_abs_diff_pp": 0.34,
+      "arc_mean_pp": 9.13,
+      "obqa_run_a_pp": 6.0,
+      "obqa_run_b_pp": 4.6,
+      "obqa_abs_diff_pp": 1.4,
+      "obqa_mean_pp": 5.3,
+      "test_ppl_abs_diff_pct": 0.48,
+      "bank_flipped": true,
+      "alpha_flipped": true
+    },
+    "mistral_fixed_oof_a2_0": {
+      "arc_run_a_pp": 9.64,
+      "arc_run_b_pp": 9.9,
+      "arc_abs_diff_pp": 0.26,
+      "arc_mean_pp": 9.77,
+      "obqa_run_a_pp": 6.6,
+      "obqa_run_b_pp": 5.0,
+      "obqa_abs_diff_pp": 1.6,
+      "obqa_mean_pp": 5.8,
+      "test_ppl_abs_diff_pct": 0.03,
+      "bank_flipped": false,
+      "alpha_flipped": false
+    },
+    "mamba_selected": {
+      "arc_run_a_pp": 2.9,
+      "arc_run_b_pp": 3.75,
+      "arc_abs_diff_pp": 0.85,
+      "arc_mean_pp": 3.33,
+      "obqa_run_a_pp": 3.8,
+      "obqa_run_b_pp": 3.8,
+      "obqa_abs_diff_pp": 0.0,
+      "obqa_mean_pp": 3.8,
+      "test_ppl_abs_diff_pct": 0.12,
+      "bank_flipped": true,
+      "alpha_flipped": false
+    },
+    "mamba_fixed_oof_a2_5": {
+      "arc_run_a_pp": 2.9,
+      "arc_run_b_pp": 3.67,
+      "arc_abs_diff_pp": 0.77,
+      "arc_mean_pp": 3.29,
+      "obqa_run_a_pp": 3.8,
+      "obqa_run_b_pp": 4.0,
+      "obqa_abs_diff_pp": 0.2,
+      "obqa_mean_pp": 3.9,
+      "test_ppl_abs_diff_pct": 0.0,
+      "bank_flipped": false,
+      "alpha_flipped": false
+    }
+  }
+}

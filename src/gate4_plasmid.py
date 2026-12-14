@@ -317,16 +317,22 @@ class ZeroShotPlasmidGraft:
             du_A = pl(u_A)                                    # Execute plasmid in Platonic frame
             dy_B = pm_out.forward_delta_A_to_B(du_A)          # Project delta back -> Host B
 
-            base_norm = out.float().norm(dim=-1, keepdim=True).clamp(min=1e-6)
+            raw_base_norm = out.float().norm(dim=-1, keepdim=True)
+            base_norm = raw_base_norm.clamp(min=1e-6)
             if self.clamp_ratio is not None:
                 delta_norm = dy_B.norm(dim=-1, keepdim=True).clamp(min=1e-6)
                 scale = torch.clamp((self.clamp_ratio * base_norm) / delta_norm, max=1.0)
                 dy_B = dy_B * scale
 
             scaled_dy = self.alpha * dy_B
-            rel = (scaled_dy.norm(dim=-1, keepdim=True) / base_norm).mean().item()
-            self._rel_delta_sum += float(rel)
-            self._rel_delta_count += 1
+            active_mask = raw_base_norm.squeeze(-1) > 1e-4
+            if active_mask.any():
+                rel = (
+                    scaled_dy.norm(dim=-1)[active_mask]
+                    / raw_base_norm.squeeze(-1)[active_mask]
+                ).mean().item()
+                self._rel_delta_sum += float(rel)
+                self._rel_delta_count += 1
             return out + scaled_dy.to(out.dtype)
 
         for la, plasmid in self.plasmids.items():

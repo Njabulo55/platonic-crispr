@@ -2376,9 +2376,312 @@ class TestRealBenchmarksKillGate(unittest.TestCase):
         self.assertAlmostEqual(cka[0][0], 1.0, places=3)
         self.assertLess(cka[0][1], 0.5)
 
+    def test_mamba_3seed_clustered_bootstrap_and_mean_std(self):
+        from scripts.run_mamba_cross_arch_7b import _mean_std, paired_bootstrap_clustered_seeds
+
+        ms = _mean_std([2.0, 4.0, 6.0])
+        self.assertAlmostEqual(ms["mean"], 4.0, places=4)
+        self.assertAlmostEqual(ms["std"], 2.0, places=4)
+        self.assertEqual(ms["min"], 2.0)
+        self.assertEqual(ms["max"], 6.0)
+        self.assertEqual(_mean_std([])["mean"], 0.0)
+
+        # Deterministic 3-seed item matrix where method A beats B consistently on 20/100 items
+        n = 100
+        b_items = [1 if i < 40 else 0 for i in range(n)]
+        a_s1 = [1 if i < 60 else 0 for i in range(n)]
+        a_s2 = [1 if i < 58 else 0 for i in range(n)]
+        a_s3 = [1 if i < 62 else 0 for i in range(n)]
+        res = paired_bootstrap_clustered_seeds([a_s1, a_s2, a_s3], [b_items, b_items, b_items], n_resamples=2000, seed=42)
+        self.assertEqual(res["n_seeds"], 3)
+        self.assertEqual(res["n_items"], 100)
+        self.assertAlmostEqual(res["mean_diff_pp"], 20.0, places=2)
+        self.assertTrue(res["ci95_excludes_zero"])
+        self.assertGreater(res["ci95_low_pp"], 10.0)
+        self.assertLess(res["bootstrap_p_two_sided"], 0.01)
+
+        # Identical methods -> 0.0 diff and CI does not exclude zero
+        res_null = paired_bootstrap_clustered_seeds([b_items, b_items, b_items], [b_items, b_items, b_items], n_resamples=500, seed=42)
+        self.assertEqual(res_null["mean_diff_pp"], 0.0)
+        self.assertFalse(res_null["ci95_excludes_zero"])
+
+    def test_mamba_3seed_lockin_kaggle_notebook_generation(self):
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        nb = generate_kaggle_notebook("DUMMYB64", tier="mamba_3seed_lockin_7b_gga", run_theta=False)
+        src = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("HF_HUB_OFFLINE", src)
+        self.assertIn("scripts.run_mamba_cross_arch_7b", src)
+        self.assertIn("--local_files_only", src)
+        self.assertIn("'--seeds', '42', '123', '777'", src)
+        self.assertIn("'--b3_alphas', '0.75', '1.00', '1.25', '1.50', '2.00'", src)
+        self.assertIn("'--plasmid_alphas', '1.25', '1.50', '2.00', '2.50', '3.00', '3.50'", src)
+        self.assertIn("/tmp/falcon-mamba-7b", src)
+        self.assertIn("mamba_3seed_plasmids", src)
+
+    @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+    def test_pad_masked_rel_delta_ignores_zero_norm_pad_tokens(self):
+        from types import SimpleNamespace
+        import torch
+        import torch.nn as nn
+        from src.gate3_procrustes import ProcrustesMap
+        from src.gate4_plasmid import RobustTopKPlasmid, ZeroShotPlasmidGraft
+        from src.real_benchmarks import UncompressedDonorMLPDiffGraft
+
+        class _PadZeroMixer(nn.Module):
+            def __init__(self, d):
+                super().__init__()
+                self.proj = nn.Linear(d, d, bias=False)
+
+            def forward(self, hidden_states, attention_mask=None):
+                out = self.proj(hidden_states)
+                if attention_mask is not None:
+                    out = out * attention_mask.unsqueeze(-1).to(out.dtype)
+                return out
+
+        class _PadZeroBlock(nn.Module):
+            def __init__(self, d):
+                super().__init__()
+                self.mixer = _PadZeroMixer(d)
+
+            def forward(self, hidden_states, attention_mask=None):
+                return hidden_states + self.mixer(hidden_states, attention_mask=attention_mask)
+
+        class _PadZeroMamba(nn.Module):
+            def __init__(self, d=16):
+                super().__init__()
+                self.config = SimpleNamespace(model_type="falcon_mamba", hidden_size=d, num_hidden_layers=1)
+                self.backbone = nn.Module()
+                self.backbone.layers = nn.ModuleList([_PadZeroBlock(d)])
+
+            def forward(self, x, attention_mask=None):
+                return self.backbone.layers[0](x, attention_mask=attention_mask)
+
+        torch.manual_seed(123)
+        d = 16
+        m = _PadZeroMamba(d=d).eval()
+        # Batch with 4 active tokens and 4 zero-norm right-padded tokens (simulating FalconMambaMixer)
+        x = torch.randn(2, 8, d)
+        mask = torch.tensor([[1, 1, 1, 1, 0, 0, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0]], dtype=torch.float32)
+
+        pm_id = ProcrustesMap(R=torch.eye(d), s=1.0, mu_A=torch.randn(d) * 0.5, mu_B=torch.randn(d) * 0.5)
+        pl = RobustTopKPlasmid(d, d_latent=24, k=6, mu_A=torch.randn(d) * 0.5)
+        nn.init.normal_(pl.W_dec.weight, std=0.05)
+        nn.init.normal_(pl.W_dec.bias, std=0.1)
+
+        with torch.no_grad():
+            with ZeroShotPlasmidGraft(m, {0: pl}, {0: 0}, {0: pm_id}, alpha=1.0) as g_pl:
+                _ = m(x, attention_mask=mask)
+                rd_pl = g_pl.mean_rel_delta()
+        self.assertGreater(rd_pl, 0.0)
+        self.assertLess(rd_pl, 10.0)
+
+        base_w = {
+            "gate_proj": torch.randn(32, d) * 0.1,
+            "up_proj": torch.randn(32, d) * 0.1,
+            "down_proj": torch.randn(d, 32) * 0.1,
+        }
+        dw = {k: torch.randn_like(v) * 0.03 for k, v in base_w.items()}
+        with torch.no_grad():
+            with UncompressedDonorMLPDiffGraft(
+                canon_host_b=m,
+                donor_base_mlps={0: base_w},
+                donor_lora_deltas={0: dw},
+                mu_a={0: torch.randn(d) * 0.5},
+                mu_b_canon={0: torch.randn(d) * 0.5},
+                s_in={0: 1.0},
+                rho_out={0: 1.0},
+                alpha=1.0,
+                layer_map={0: 0},
+            ) as g_b3:
+                _ = m(x, attention_mask=mask)
+                rd_b3 = g_b3.mean_rel_delta()
+        self.assertGreater(rd_b3, 0.0)
+        self.assertLess(rd_b3, 10.0)
+
+    def test_mamba_stage1a_four_zone_bounds_recovery_and_notebook(self):
+        from scripts.run_mamba_stage1a_diag_7b import (
+            build_four_zone_bounds_for_host_b,
+            compute_recovery_pct,
+        )
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        mp = {4: 16, 8: 23, 12: 33, 16: 40, 20: 46, 24: 50, 28: 52, 31: 54}
+        z4 = build_four_zone_bounds_for_host_b(mp, n_layers_b=64)
+        self.assertEqual(len(z4), 4)
+        self.assertEqual(z4[0], (16, 33, [4, 5, 6, 7, 8, 9, 10, 11]))
+        self.assertEqual(z4[1], (33, 40, [12, 13, 14, 15]))
+        self.assertEqual(z4[2], (40, 50, [16, 17, 18, 19, 20, 21, 22, 23]))
+        self.assertEqual(z4[3], (50, 64, [24, 25, 26, 27, 28, 29, 30, 31]))
+
+        self.assertAlmostEqual(compute_recovery_pct(2.05, 17.0), 12.06, places=2)
+        self.assertIsNone(compute_recovery_pct(2.0, 0.0))
+
+        nb = generate_kaggle_notebook("DUMMYB64", tier="mamba_stage1a_diag_7b_gga", run_theta=False)
+        src = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("HF_HUB_OFFLINE", src)
+        self.assertIn("scripts.run_mamba_stage1a_diag_7b", src)
+        self.assertIn("--local_files_only", src)
+        self.assertIn("'--b4_max_steps', '300'", src)
+        self.assertIn("'--b3_alphas', '0.75', '1.00', '1.25', '1.50', '2.00'", src)
+        self.assertIn("'--plasmid_alphas', '1.25', '1.50', '2.00', '2.50', '3.00', '3.50'", src)
+        self.assertIn("mamba_stage1a_plasmids", src)
+
+    def test_controls_audit_rerun_variance_mistral_zones_and_kaggle_notebook(self):
+        from scripts.run_controls_ceilings_audit_7b import (
+            MISTRAL_SPARSE6_MAP,
+            summarize_rerun_variance,
+        )
+        from scripts.run_mamba_cross_arch_7b import build_three_zone_bounds_for_host_b
+        from scripts.submit_kaggle import generate_kaggle_notebook
+
+        z_mis = build_three_zone_bounds_for_host_b(MISTRAL_SPARSE6_MAP, n_layers_b=32)
+        self.assertEqual(z_mis, [(12, 16, [12, 13, 14, 15]), (16, 24, list(range(16, 24))), (24, 32, list(range(24, 32)))])
+
+        rv = summarize_rerun_variance(
+            {"arc_gain_pp": 2.99, "obqa_gain_pp": 4.20, "test_ppl_rel_delta_pct": 0.52, "noise_mode": "oof_residual", "alpha": 2.5},
+            {"arc_gain_pp": 2.47, "obqa_gain_pp": 4.00, "test_ppl_rel_delta_pct": 0.61, "noise_mode": "universal", "alpha": 2.5},
+        )
+        self.assertAlmostEqual(rv["arc_abs_diff_pp"], 0.52, places=2)
+        self.assertAlmostEqual(rv["obqa_abs_diff_pp"], 0.20, places=2)
+        self.assertTrue(rv["bank_flipped"])
+        self.assertFalse(rv["alpha_flipped"])
+
+        nb = generate_kaggle_notebook("DUMMYB64", tier="controls_ceilings_audit_7b_gga", run_theta=False)
+        src = "\n".join("".join(c["source"]) for c in nb["cells"])
+        self.assertIn("HF_HUB_OFFLINE", src)
+        self.assertIn("expandable_segments:True", src)
+        self.assertIn("scripts.run_controls_ceilings_audit_7b", src)
+        self.assertIn("--model_mistral", src)
+        self.assertIn("--model_mamba", src)
+        self.assertIn("/tmp/falcon-mamba-7b", src)
+        self.assertIn("--local_files_only", src)
+
+    @unittest.skipUnless(HAS_TORCH, "PyTorch not installed in this environment")
+    def test_controls_audit_b3_wiener_topk_and_supervised_residual_ceiling(self):
+        from types import SimpleNamespace
+        import torch
+        import torch.nn as nn
+        from src.real_benchmarks import (
+            UncompressedDonorMLPDiffGraft,
+            train_supervised_residual_plasmid_ceiling,
+        )
+
+        class _TinyMixerBlock(nn.Module):
+            def __init__(self, d):
+                super().__init__()
+                self.mixer = nn.Linear(d, d, bias=False)
+
+            def forward(self, x):
+                return x + self.mixer(x)
+
+        class _TinyMambaLM(nn.Module):
+            def __init__(self, vocab=32, d=16, n_layers=3):
+                super().__init__()
+                self.config = SimpleNamespace(model_type="falcon_mamba", hidden_size=d, num_hidden_layers=n_layers)
+                self.backbone = nn.Module()
+                self.backbone.embeddings = nn.Embedding(vocab, d)
+                self.backbone.layers = nn.ModuleList([_TinyMixerBlock(d) for _ in range(n_layers)])
+                self.lm_head = nn.Linear(d, vocab, bias=False)
+
+            def forward(self, input_ids, attention_mask=None, use_cache=False):
+                x = self.backbone.embeddings(input_ids)
+                for blk in self.backbone.layers:
+                    x = blk(x)
+                return SimpleNamespace(logits=self.lm_head(x))
+
+        class _TinyTok:
+            pad_token_id = 0
+            eos_token_id = 1
+
+            def encode(self, text, add_special_tokens=False):
+                return [2 + (ord(ch) % 28) for ch in text]
+
+        torch.manual_seed(17)
+        d = 16
+        m = _TinyMambaLM(vocab=32, d=d, n_layers=3).eval()
+        ids = torch.randint(2, 30, (2, 6))
+
+        base_w = {
+            "gate_proj": torch.randn(32, d) * 0.15,
+            "up_proj": torch.randn(32, d) * 0.15,
+            "down_proj": torch.randn(d, 32) * 0.15,
+        }
+        dw = {k: torch.randn_like(v) * 0.08 for k, v in base_w.items()}
+        V_eye = torch.eye(d)
+
+        # 1) B3_wiener with w=1.0 must match B3_raw identically
+        with torch.no_grad():
+            with UncompressedDonorMLPDiffGraft(
+                m, {0: base_w}, {0: dw}, {0: torch.zeros(d)}, {0: torch.zeros(d)}, {0: 1.0}, {0: 1.0},
+                alpha=1.0, layer_map={0: 1}, wiener_filters=None, output_topk_frac=None,
+            ):
+                logits_raw = m(ids).logits.clone()
+            with UncompressedDonorMLPDiffGraft(
+                m, {0: base_w}, {0: dw}, {0: torch.zeros(d)}, {0: torch.zeros(d)}, {0: 1.0}, {0: 1.0},
+                alpha=1.0, layer_map={0: 1}, wiener_filters={0: (V_eye, torch.ones(d))}, output_topk_frac=None,
+            ):
+                logits_w1 = m(ids).logits.clone()
+            self.assertLess((logits_raw - logits_w1).abs().max().item(), 1e-5)
+
+            # 2) B3_wiener with tail attenuation differs from B3_raw; output_topk_frac=0.25 enforces exact sparsity
+            w_att = torch.cat([torch.ones(d // 2), torch.full((d // 2,), 0.1)])
+            with UncompressedDonorMLPDiffGraft(
+                m, {0: base_w}, {0: dw}, {0: torch.zeros(d)}, {0: torch.zeros(d)}, {0: 1.0}, {0: 1.0},
+                alpha=1.0, layer_map={0: 1}, wiener_filters={0: (V_eye, w_att)}, output_topk_frac=None,
+            ):
+                logits_watt = m(ids).logits.clone()
+            self.assertGreater((logits_raw - logits_watt).abs().max().item(), 1e-4)
+
+            # Verify exact TopK coordinate gating on layer 1 mixer output delta (4 active coords out of 16 for frac=0.25)
+            h_probe = torch.randn(2, 6, d)
+            base_mix_out = m.backbone.layers[1].mixer(h_probe).clone()
+            with UncompressedDonorMLPDiffGraft(
+                m, {0: base_w}, {0: dw}, {0: torch.zeros(d)}, {0: torch.zeros(d)}, {0: 1.0}, {0: 1.0},
+                alpha=1.0, layer_map={0: 1}, wiener_filters={0: (V_eye, w_att)}, output_topk_frac=0.25,
+            ):
+                gated_mix_out = m.backbone.layers[1].mixer(h_probe).clone()
+            delta_coords = (gated_mix_out - base_mix_out).abs() > 1e-7
+            self.assertTrue((delta_coords.sum(dim=-1) <= 4).all().item())
+            self.assertTrue((delta_coords.sum(dim=-1) >= 1).all().item())
+            self.assertEqual(len(m.backbone.layers[1].mixer._forward_hooks), 0)
+
+        # 3) train_supervised_residual_plasmid_ceiling freezes host weights bitwise & updates plasmids via frozen downstream layer
+        host_before = {n: p.detach().clone() for n, p in m.named_parameters()}
+        items = [
+            {"prompt": "Question: abcd\nAnswer:", "choices": [" xy", " zw", " pq"], "gold_idx": 0},
+            {"prompt": "Question: efgh\nAnswer:", "choices": [" uv", " st", " mn"], "gold_idx": 1},
+        ]
+        cb_steps_seen = []
+        pls, meta = train_supervised_residual_plasmid_ceiling(
+            base_model=m,
+            tokenizer=_TinyTok(),
+            train_items=items,
+            target_host_layers=[1],
+            d_model=d,
+            d_latent=24,
+            k=6,
+            mu_by_host_layer={1: torch.zeros(d)},
+            lr=1e-2,
+            max_steps=4,
+            grad_accum_items=2,
+            sft_weight=0.25,
+            seed=42,
+            step_callback=lambda step_i, _mod, _el: cb_steps_seen.append(step_i),
+            callback_steps=[2, 4],
+        )
+        self.assertEqual(cb_steps_seen, [2, 4])
+        self.assertIn(1, pls)
+        self.assertGreater(meta["trainable_params"], 0)
+        self.assertGreater(pls[1].W_dec.weight.abs().max().item(), 0.0)
+        self.assertEqual(len(m.backbone.layers[1].mixer._forward_hooks), 0)
+        for n, p in m.named_parameters():
+            self.assertTrue(torch.equal(p, host_before[n]), f"Frozen host weight {n} mutated!")
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 

@@ -232,6 +232,9 @@ async function startServer() {
     'fulldepth_sparse_7b_gga',
     'sparse6_3seed_7b_gga',
     'mamba_cross_arch_7b_gga',
+    'mamba_3seed_lockin_7b_gga',
+    'mamba_stage1a_diag_7b_gga',
+    'controls_ceilings_audit_7b_gga',
     'tier2',
   ]);
 
@@ -259,7 +262,10 @@ async function startServer() {
           tier !== 'aligned_kill_gate_7b_gga' &&
           tier !== 'fulldepth_sparse_7b_gga' &&
           tier !== 'sparse6_3seed_7b_gga' &&
-          tier !== 'mamba_cross_arch_7b_gga';
+          tier !== 'mamba_cross_arch_7b_gga' &&
+          tier !== 'mamba_3seed_lockin_7b_gga' &&
+          tier !== 'mamba_stage1a_diag_7b_gga' &&
+          tier !== 'controls_ceilings_audit_7b_gga';
     const machineShapeRaw = typeof req.body?.machineShape === 'string' ? req.body.machineShape.trim() : '';
     const machineShape = /^[a-zA-Z0-9_-]+$/.test(machineShapeRaw) ? machineShapeRaw : '';
     const kernelSources = sanitizeSlugList(req.body?.kernelSources, /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/);
@@ -439,7 +445,10 @@ async function startServer() {
           tier !== 'aligned_kill_gate_7b_gga' &&
           tier !== 'fulldepth_sparse_7b_gga' &&
           tier !== 'sparse6_3seed_7b_gga' &&
-          tier !== 'mamba_cross_arch_7b_gga';
+          tier !== 'mamba_cross_arch_7b_gga' &&
+          tier !== 'mamba_3seed_lockin_7b_gga' &&
+          tier !== 'mamba_stage1a_diag_7b_gga' &&
+          tier !== 'controls_ceilings_audit_7b_gga';
     const machineShapeRaw = typeof req.body?.machineShape === 'string' ? req.body.machineShape.trim() : '';
     const machineShape = /^[a-zA-Z0-9_-]+$/.test(machineShapeRaw) ? machineShapeRaw : '';
 

@@ -1,0 +1,905 @@
+
+================ STAGE 1A: FALCON-MAMBA DEPTH + 300-STEP B4 + EXTENDED-ALPHA DIAGNOSTIC ================
+run_id=20261213T083442Z | seed=42 | Donor A=/kaggle/input/models/alexchilton/llama-3-1-8b-base/transformers/default/1 -> Host B=/tmp/falcon-mamba-7b
+schedules: sparse_6_midlate=[12, 16, 20, 24, 28, 31] vs sparse_8_fulldepth=[4, 8, 12, 16, 20, 24, 28, 31]
+b3_alphas=[0.75, 1.0, 1.25, 1.5, 2.0] | plasmid_alphas=[1.25, 1.5, 2.0, 2.5, 3.0, 3.5]
+b4_steps: ref=5 & ceiling=300 | eval_bs=128 | icl_bs=64
+
+--- PHASE 1: 32x64 Atlas, sparse_6 vs sparse_8 Alignment & FP32 Invariance ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:10<50:19, 10.41s/it]
+Loading weights:   1%|          | 2/291 [00:11<22:58,  4.77s/it]
+Loading weights:  11%|█         | 31/291 [00:11<00:54,  4.78it/s]
+Loading weights:  12%|█▏        | 36/291 [00:12<00:45,  5.63it/s]
+Loading weights:  13%|█▎        | 39/291 [00:12<00:41,  6.06it/s]
+Loading weights:  14%|█▍        | 41/291 [00:13<00:53,  4.71it/s]
+Loading weights:  16%|█▌        | 46/291 [00:13<00:40,  6.12it/s]
+Loading weights:  17%|█▋        | 49/291 [00:14<00:50,  4.76it/s]
+Loading weights:  19%|█▉        | 55/291 [00:15<00:33,  7.07it/s]
+Loading weights:  20%|█▉        | 58/291 [00:16<00:44,  5.21it/s]
+Loading weights:  22%|██▏       | 64/291 [00:16<00:31,  7.28it/s]
+Loading weights:  23%|██▎       | 67/291 [00:17<00:40,  5.51it/s]
+Loading weights:  24%|██▎       | 69/291 [00:17<00:35,  6.20it/s]
+Loading weights:  25%|██▌       | 74/291 [00:17<00:24,  8.98it/s]
+Loading weights:  26%|██▋       | 77/291 [00:18<00:38,  5.49it/s]
+Loading weights:  29%|██▉       | 85/291 [00:20<00:34,  5.93it/s]
+Loading weights:  31%|███▏      | 91/291 [00:20<00:23,  8.38it/s]
+Loading weights:  32%|███▏      | 94/291 [00:21<00:33,  5.90it/s]
+Loading weights:  33%|███▎      | 96/291 [00:21<00:29,  6.60it/s]
+Loading weights:  35%|███▌      | 103/291 [00:22<00:31,  5.97it/s]
+Loading weights:  38%|███▊      | 112/291 [00:24<00:28,  6.31it/s]
+Loading weights:  41%|████      | 118/291 [00:24<00:20,  8.60it/s]
+Loading weights:  42%|████▏     | 121/291 [00:25<00:28,  5.99it/s]
+Loading weights:  44%|████▎     | 127/291 [00:25<00:19,  8.33it/s]
+Loading weights:  45%|████▍     | 130/291 [00:27<00:29,  5.43it/s]
+Loading weights:  47%|████▋     | 136/291 [00:27<00:21,  7.18it/s]
+Loading weights:  48%|████▊     | 139/291 [00:28<00:27,  5.51it/s]
+Loading weights:  50%|████▉     | 145/291 [00:28<00:20,  7.01it/s]
+Loading weights:  51%|█████     | 148/291 [00:30<00:28,  5.09it/s]
+Loading weights:  52%|█████▏    | 150/291 [00:30<00:27,  5.19it/s]
+Loading weights:  53%|█████▎    | 154/291 [00:30<00:19,  7.03it/s]
+Loading weights:  54%|█████▍    | 157/291 [00:31<00:27,  4.84it/s]
+Loading weights:  55%|█████▍    | 159/291 [00:31<00:23,  5.60it/s]
+Loading weights:  57%|█████▋    | 166/291 [00:33<00:22,  5.64it/s]
+Loading weights:  59%|█████▉    | 172/291 [00:33<00:14,  8.13it/s]
+Loading weights:  60%|██████    | 175/291 [00:34<00:19,  5.86it/s]
+Loading weights:  62%|██████▏   | 181/291 [00:34<00:13,  8.19it/s]
+Loading weights:  63%|██████▎   | 184/291 [00:35<00:18,  5.68it/s]
+Loading weights:  64%|██████▍   | 186/291 [00:35<00:17,  6.10it/s]
+Loading weights:  65%|██████▌   | 190/291 [00:36<00:12,  8.16it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:37<00:18,  5.19it/s]
+Loading weights:  67%|██████▋   | 195/291 [00:37<00:17,  5.47it/s]
+Loading weights:  69%|██████▉   | 202/291 [00:38<00:16,  5.41it/s]
+Loading weights:  73%|███████▎  | 211/291 [00:40<00:13,  5.81it/s]
+Loading weights:  76%|███████▌  | 220/291 [00:41<00:11,  6.17it/s]
+Loading weights:  79%|███████▊  | 229/291 [00:43<00:09,  6.31it/s]
+Loading weights:  81%|████████  | 236/291 [00:43<00:06,  8.15it/s]
+Loading weights:  82%|████████▏ | 238/291 [00:44<00:09,  5.72it/s]
+Loading weights:  82%|████████▏ | 240/291 [00:44<00:08,  6.21it/s]
+Loading weights:  84%|████████▍ | 244/291 [00:44<00:06,  7.60it/s]
+Loading weights:  85%|████████▍ | 247/291 [00:46<00:08,  5.19it/s]
+Loading weights:  87%|████████▋ | 253/291 [00:46<00:04,  8.04it/s]
+Loading weights:  88%|████████▊ | 256/291 [00:47<00:06,  5.26it/s]
+Loading weights:  89%|████████▊ | 258/291 [00:47<00:05,  5.63it/s]
+Loading weights:  91%|█████████ | 265/291 [00:49<00:05,  4.87it/s]
+Loading weights:  94%|█████████▍| 274/291 [00:50<00:03,  5.51it/s]
+Loading weights:  97%|█████████▋| 281/291 [00:50<00:01,  7.68it/s]
+Loading weights:  97%|█████████▋| 283/291 [00:52<00:01,  5.56it/s]
+Loading weights:  99%|█████████▉| 289/291 [00:52<00:00,  8.01it/s]
+Loading weights: 100%|██████████| 291/291 [00:52<00:00,  5.58it/s]
+[Base Donor A] Dev=72.17% | ARC-C=54.69% | OBQA=45.80%
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:  15%|█▌        | 98/643 [00:00<00:00, 966.99it/s]
+Loading weights:  35%|███▌      | 228/643 [00:00<00:00, 1127.80it/s]
+Loading weights:  56%|█████▌    | 358/643 [00:00<00:00, 1203.36it/s]
+Loading weights:  76%|███████▌  | 488/643 [00:00<00:00, 1235.13it/s]
+Loading weights:  95%|█████████▌| 612/643 [00:00<00:00, 1225.43it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1170.01it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `selective_scan_fn` is falling back to its reference PyTorch implementation because `mamba_ssm` is not installed. This is correct but much slower; install `mamba_ssm` for the optimized kernel.
+[Empirical Map sparse_6_midlate]   {12: 34, 16: 40, 20: 46, 24: 50, 28: 52, 31: 54}
+[Empirical Map sparse_8_fulldepth] {4: 17, 8: 22, 12: 34, 16: 40, 20: 46, 24: 50, 28: 52, 31: 54}
+[Fitting Diag Geometry for sparse_8_fulldepth (covers all 8 layers)]
+  [Diag L04->M17] CKA=0.6730 | in_cos=0.4584 (oof=0.4401) | s_in=0.932 | rho_out=0.626
+  [Diag L08->M22] CKA=0.6909 | in_cos=0.4715 (oof=0.4518) | s_in=0.913 | rho_out=0.580
+  [Diag L12->M34] CKA=0.6932 | in_cos=0.4753 (oof=0.4521) | s_in=0.920 | rho_out=1.010
+  [Diag L16->M40] CKA=0.6980 | in_cos=0.5196 (oof=0.4929) | s_in=0.917 | rho_out=1.491
+  [Diag L20->M46] CKA=0.6529 | in_cos=0.5101 (oof=0.4800) | s_in=0.933 | rho_out=2.135
+  [Diag L24->M50] CKA=0.6015 | in_cos=0.4991 (oof=0.4679) | s_in=0.944 | rho_out=2.229
+  [Diag L28->M52] CKA=0.5668 | in_cos=0.4669 (oof=0.4372) | s_in=1.012 | rho_out=1.866
+  [Diag L31->M54] CKA=0.5329 | in_cos=0.4432 (oof=0.4162) | s_in=1.037 | rho_out=0.392
+[4-Zone Pure-ID Geometry] {
+  "L04->M17": {
+    "zone_idx": 0,
+    "zone_in_val_cos": 0.3979,
+    "zone_in_err_sig": 1.1182,
+    "wiener_mean_w": 0.4556,
+    "wiener_k_eff": 1024.0
+  },
+  "L08->M22": {
+    "zone_idx": 0,
+    "zone_in_val_cos": 0.4626,
+    "zone_in_err_sig": 1.0524,
+    "wiener_mean_w": 0.5389,
+    "wiener_k_eff": 1024.0
+  },
+  "L12->M34": {
+    "zone_idx": 1,
+    "zone_in_val_cos": 0.4568,
+    "zone_in_err_sig": 1.0538,
+    "wiener_mean_w": 0.5226,
+    "wiener_k_eff": 1024.0
+  },
+  "L16->M40": {
+    "zone_idx": 2,
+    "zone_in_val_cos": 0.4847,
+    "zone_in_err_sig": 1.0289,
+    "wiener_mean_w": 0.5596,
+    "wiener_k_eff": 1024.0
+  },
+  "L20->M46": {
+    "zone_idx": 2,
+    "zone_in_val_cos": 0.5044,
+    "zone_in_err_sig": 1.009,
+    "wiener_mean_w": 0.6016,
+    "wiener_k_eff": 1024.0
+  },
+  "L24->M50": {
+    "zone_idx": 3,
+    "zone_in_val_cos": 0.4707,
+    "zone_in_err_sig": 1.0403,
+    "wiener_mean_w": 0.5616,
+    "wiener_k_eff": 1024.0
+  },
+  "L28->M52": {
+    "zone_idx": 3,
+    "zone_in_val_cos": 0.4691,
+    "zone_in_err_sig": 1.037,
+    "wiener_mean_w": 0.5436,
+    "wiener_k_eff": 1024.0
+  },
+  "L31->M54": {
+    "zone_idx": 3,
+    "zone_in_val_cos": 0.4148,
+    "zone_in_err_sig": 1.0991,
+    "wiener_mean_w": 0.464,
+    "wiener_k_eff": 1024.0
+  }
+}
+[4-Zone FalconMamba FP32 Invariance] top1_agree=0.997868 | mean_logit_diff=6.456e-05 | abs_ppl_diff=0.000018
+
+--- PHASE 2: Seed=42 Donor LoRA + Plasmids (sparse_6_midlate vs sparse_8_fulldepth) ---
+
+  [Phase 2 | Schedule=sparse_6_midlate | Layers=[12, 16, 20, 24, 28, 31]]
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:00<00:29,  9.78it/s]
+Loading weights:  26%|██▌       | 76/291 [00:00<00:00, 430.17it/s]
+Loading weights:  45%|████▌     | 132/291 [00:00<00:00, 484.22it/s]
+Loading weights:  66%|██████▋   | 193/291 [00:00<00:00, 527.00it/s]
+Loading weights:  86%|████████▌ | 250/291 [00:00<00:00, 536.59it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 511.81it/s]
+[MCQ LoRA L12-31] step 50/300 | loss=1.0296 | elapsed=15.7s
+[MCQ LoRA L12-31] step 100/300 | loss=0.7895 | elapsed=29.4s
+[MCQ LoRA L12-31] step 150/300 | loss=0.7925 | elapsed=43.1s
+[MCQ LoRA L12-31] step 200/300 | loss=0.6630 | elapsed=56.8s
+[MCQ LoRA L12-31] step 250/300 | loss=0.5062 | elapsed=70.6s
+[MCQ LoRA L12-31] step 300/300 | loss=0.5618 | elapsed=84.4s
+  [Donor sparse_6_midlate] Dev=80.67% | ARC=72.35% (+17.66 pp) | OBQA=58.80% (+13.00 pp)
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=16494 | N_null_tokens=2500
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5153 | pred/sig=0.940 | null/sig=0.0875
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4257 | pred/sig=0.771 | null/sig=0.1078
+[RealSkillPlasmid oof_residual L20] clean_R2=0.2626 | pred/sig=0.704 | null/sig=0.1268
+[RealSkillPlasmid oof_residual L24] clean_R2=0.3328 | pred/sig=0.682 | null/sig=0.1409
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4760 | pred/sig=0.817 | null/sig=0.1058
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7169 | pred/sig=0.933 | null/sig=0.0857
+    [Trained sparse_6_midlate | three_zone | oof_residual] mean_clean_R2=0.4549
+[RealSkillPlasmid universal L12] clean_R2=0.5384 | pred/sig=0.927 | null/sig=0.0747
+[RealSkillPlasmid universal L16] clean_R2=0.4438 | pred/sig=0.770 | null/sig=0.1115
+[RealSkillPlasmid universal L20] clean_R2=0.2679 | pred/sig=0.700 | null/sig=0.1171
+[RealSkillPlasmid universal L24] clean_R2=0.2658 | pred/sig=0.637 | null/sig=0.1506
+[RealSkillPlasmid universal L28] clean_R2=0.4803 | pred/sig=0.809 | null/sig=0.1232
+[RealSkillPlasmid universal L31] clean_R2=0.7410 | pred/sig=0.921 | null/sig=0.0813
+    [Trained sparse_6_midlate | three_zone | universal] mean_clean_R2=0.4562
+
+  [Phase 2 | Schedule=sparse_8_fulldepth | Layers=[4, 8, 12, 16, 20, 24, 28, 31]]
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   1%|          | 2/291 [00:00<00:15, 18.85it/s]
+Loading weights:  29%|██▉       | 85/291 [00:00<00:00, 453.52it/s]
+Loading weights:  50%|████▉     | 145/291 [00:00<00:00, 515.76it/s]
+Loading weights:  70%|███████   | 204/291 [00:00<00:00, 536.48it/s]
+Loading weights:  91%|█████████ | 265/291 [00:00<00:00, 558.66it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 521.08it/s]
+[MCQ LoRA L4-31] step 50/300 | loss=0.9907 | elapsed=17.8s
+[MCQ LoRA L4-31] step 100/300 | loss=0.7430 | elapsed=33.8s
+[MCQ LoRA L4-31] step 150/300 | loss=0.7251 | elapsed=49.9s
+[MCQ LoRA L4-31] step 200/300 | loss=0.6183 | elapsed=65.8s
+[MCQ LoRA L4-31] step 250/300 | loss=0.4664 | elapsed=81.9s
+[MCQ LoRA L4-31] step 300/300 | loss=0.6099 | elapsed=98.0s
+  [Donor sparse_8_fulldepth] Dev=83.17% | ARC=72.78% (+18.09 pp) | OBQA=61.00% (+15.20 pp)
+[Harvest MCQ on-policy] Layers 4-31 | N_task_tokens=16494 | N_null_tokens=2500
+[RealSkillPlasmid oof_residual L04] clean_R2=0.9093 | pred/sig=0.920 | null/sig=0.0455
+[RealSkillPlasmid oof_residual L08] clean_R2=0.5953 | pred/sig=0.894 | null/sig=0.0942
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5231 | pred/sig=0.939 | null/sig=0.0820
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4633 | pred/sig=0.816 | null/sig=0.1174
+[RealSkillPlasmid oof_residual L20] clean_R2=0.3701 | pred/sig=0.764 | null/sig=0.1144
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2674 | pred/sig=0.608 | null/sig=0.1410
+[RealSkillPlasmid oof_residual L28] clean_R2=0.5248 | pred/sig=0.822 | null/sig=0.1357
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7936 | pred/sig=0.971 | null/sig=0.0801
+    [Trained sparse_8_fulldepth | four_zone | oof_residual] mean_clean_R2=0.5559
+[RealSkillPlasmid universal L04] clean_R2=0.9199 | pred/sig=0.889 | null/sig=0.0463
+[RealSkillPlasmid universal L08] clean_R2=0.6046 | pred/sig=0.879 | null/sig=0.0988
+[RealSkillPlasmid universal L12] clean_R2=0.5083 | pred/sig=0.919 | null/sig=0.0882
+[RealSkillPlasmid universal L16] clean_R2=0.4255 | pred/sig=0.786 | null/sig=0.1094
+[RealSkillPlasmid universal L20] clean_R2=0.3744 | pred/sig=0.758 | null/sig=0.1193
+[RealSkillPlasmid universal L24] clean_R2=0.2840 | pred/sig=0.615 | null/sig=0.1392
+[RealSkillPlasmid universal L28] clean_R2=0.4930 | pred/sig=0.793 | null/sig=0.1412
+[RealSkillPlasmid universal L31] clean_R2=0.7037 | pred/sig=0.924 | null/sig=0.0755
+    [Trained sparse_8_fulldepth | four_zone | universal] mean_clean_R2=0.5392
+[RealSkillPlasmid oof_residual L04] clean_R2=0.9043 | pred/sig=0.932 | null/sig=0.0444
+[RealSkillPlasmid oof_residual L08] clean_R2=0.5937 | pred/sig=0.908 | null/sig=0.0973
+[RealSkillPlasmid oof_residual L12] clean_R2=0.4723 | pred/sig=0.943 | null/sig=0.0640
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4078 | pred/sig=0.797 | null/sig=0.0987
+[RealSkillPlasmid oof_residual L20] clean_R2=0.3188 | pred/sig=0.753 | null/sig=0.1007
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2464 | pred/sig=0.600 | null/sig=0.1419
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4631 | pred/sig=0.805 | null/sig=0.1293
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7730 | pred/sig=0.970 | null/sig=0.0868
+    [Trained sparse_8_fulldepth | diag | oof_residual] mean_clean_R2=0.5224
+[RealSkillPlasmid universal L04] clean_R2=0.9199 | pred/sig=0.891 | null/sig=0.0514
+[RealSkillPlasmid universal L08] clean_R2=0.6738 | pred/sig=0.907 | null/sig=0.0898
+[RealSkillPlasmid universal L12] clean_R2=0.5033 | pred/sig=0.917 | null/sig=0.0723
+[RealSkillPlasmid universal L16] clean_R2=0.4625 | pred/sig=0.797 | null/sig=0.1035
+[RealSkillPlasmid universal L20] clean_R2=0.4093 | pred/sig=0.768 | null/sig=0.1429
+[RealSkillPlasmid universal L24] clean_R2=0.2793 | pred/sig=0.609 | null/sig=0.1482
+[RealSkillPlasmid universal L28] clean_R2=0.5020 | pred/sig=0.796 | null/sig=0.1483
+[RealSkillPlasmid universal L31] clean_R2=0.8054 | pred/sig=0.956 | null/sig=0.0762
+    [Trained sparse_8_fulldepth | diag | universal] mean_clean_R2=0.5694
+
+--- PHASE 3A: Base Host B, 5-Shot ICL, 5-Step & 300-Step B4 SSM LoRA Ceilings ---
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 18324.57it/s]
+[Base Host B (Falcon-Mamba-7B)] Dev=69.83% | ARC-C=59.13% | OBQA=47.80% | WG=73.95% | PIQA=82.64% | TestPPL=5.867
+[5-Shot ICL] ARC=62.46% (+3.33 pp, 95% CI [+1.45, +5.20]) | OBQA=52.20% (+4.40 pp)
+
+--- PHASE 3B: Pure-ID sparse_6_midlate (3-Zone) vs sparse_8_fulldepth (4-Zone & Diag) ---
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:  17%|█▋        | 108/643 [00:00<00:00, 1042.81it/s]
+Loading weights:  39%|███▊      | 249/643 [00:00<00:00, 1243.73it/s]
+Loading weights:  59%|█████▉    | 378/643 [00:00<00:00, 1250.67it/s]
+Loading weights:  81%|████████  | 518/643 [00:00<00:00, 1288.18it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1223.70it/s]
+  [B3 s6_3zone a=0.75] Dev=71.50% (+1.67) | DevPPL=5.867 (+1.16%) | rel_d=0.2268
+  [B3 s6_3zone a=1.00] Dev=71.67% (+1.84) | DevPPL=5.919 (+2.06%) | rel_d=0.3025
+  [B3 s6_3zone a=1.25] Dev=70.67% (+0.84) | DevPPL=5.987 (+3.22%) | rel_d=0.3781
+  [B3 s6_3zone a=1.50] Dev=71.33% (+1.50) | DevPPL=6.051 (+4.32%) | rel_d=0.4535
+  [B3 s6_3zone a=2.00] Dev=72.17% (+2.34) | DevPPL=6.239 (+7.57%) | rel_d=0.6031
+  ==> [TEST B3 s6_3zone a=1.00 feas=True] ARC=60.58% (+1.45) | OBQA=49.60% (+1.80) | TestPPL=+1.07% | rel_d=0.2959
+  [Plasmid s6_3zone oof_residual a=1.25] Dev=71.83% (+2.00) | DevPPL=5.839 (+0.67%) | rel_d=0.2242
+  [Plasmid s6_3zone oof_residual a=1.50] Dev=71.83% (+2.00) | DevPPL=5.855 (+0.95%) | rel_d=0.2728
+  [Plasmid s6_3zone oof_residual a=2.00] Dev=72.50% (+2.67) | DevPPL=5.891 (+1.56%) | rel_d=0.3743
+  [Plasmid s6_3zone oof_residual a=2.50] Dev=73.50% (+3.67) | DevPPL=5.944 (+2.48%) | rel_d=0.4825
+  [Plasmid s6_3zone oof_residual a=3.00] Dev=74.83% (+5.00) | DevPPL=5.995 (+3.36%) | rel_d=0.5976
+  [Plasmid s6_3zone oof_residual a=3.50] Dev=74.50% (+4.67) | DevPPL=6.070 (+4.65%) | rel_d=0.7209
+  [Plasmid s6_3zone universal a=1.25] Dev=72.17% (+2.34) | DevPPL=5.840 (+0.69%) | rel_d=0.2382
+  [Plasmid s6_3zone universal a=1.50] Dev=72.50% (+2.67) | DevPPL=5.849 (+0.85%) | rel_d=0.2901
+  [Plasmid s6_3zone universal a=2.00] Dev=72.50% (+2.67) | DevPPL=5.910 (+1.90%) | rel_d=0.3992
+  [Plasmid s6_3zone universal a=2.50] Dev=73.67% (+3.84) | DevPPL=5.948 (+2.55%) | rel_d=0.5155
+  [Plasmid s6_3zone universal a=3.00] Dev=73.50% (+3.67) | DevPPL=5.995 (+3.37%) | rel_d=0.6400
+  [Plasmid s6_3zone universal a=3.50] Dev=74.67% (+4.84) | DevPPL=6.072 (+4.68%) | rel_d=0.7723
+  ==> [TEST Plasmid s6_3zone universal a=2.50 feas=True] ARC=61.60% (+2.47) | OBQA=51.80% (+4.00) | WG=+0.24 | PIQA=+0.22 | TestPPL=+1.04% | rel_d=0.4681
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:  18%|█▊        | 118/643 [00:00<00:00, 1128.80it/s]
+Loading weights:  39%|███▊      | 249/643 [00:00<00:00, 1223.56it/s]
+Loading weights:  60%|██████    | 388/643 [00:00<00:00, 1282.45it/s]
+Loading weights:  81%|████████  | 519/643 [00:00<00:00, 1289.29it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1247.37it/s]
+  [B3 s8_4zone a=0.75] Dev=71.00% (+1.17) | DevPPL=5.890 (+1.56%) | rel_d=0.2016
+  [B3 s8_4zone a=1.00] Dev=70.50% (+0.67) | DevPPL=5.971 (+2.95%) | rel_d=0.2705
+  [B3 s8_4zone a=1.25] Dev=71.33% (+1.50) | DevPPL=6.074 (+4.72%) | rel_d=0.3401
+  [B3 s8_4zone a=1.50] Dev=73.00% (+3.17) | DevPPL=6.194 (+6.80%) | rel_d=0.4105
+  [B3 s8_4zone a=2.00] Dev=72.33% (+2.50) | DevPPL=6.502 (+12.09%) | rel_d=0.5532
+  ==> [TEST B3 s8_4zone a=0.75 feas=True] ARC=59.90% (+0.77) | OBQA=48.20% (+0.40) | TestPPL=+0.55% | rel_d=0.1991
+  [Plasmid s8_4zone oof_residual a=1.25] Dev=72.83% (+3.00) | DevPPL=5.852 (+0.90%) | rel_d=0.1852
+  [Plasmid s8_4zone oof_residual a=1.50] Dev=71.67% (+1.84) | DevPPL=5.865 (+1.12%) | rel_d=0.2256
+  [Plasmid s8_4zone oof_residual a=2.00] Dev=73.33% (+3.50) | DevPPL=5.895 (+1.63%) | rel_d=0.3105
+  [Plasmid s8_4zone oof_residual a=2.50] Dev=74.33% (+4.50) | DevPPL=5.956 (+2.70%) | rel_d=0.4020
+  [Plasmid s8_4zone oof_residual a=3.00] Dev=74.67% (+4.84) | DevPPL=6.021 (+3.81%) | rel_d=0.5016
+  [Plasmid s8_4zone oof_residual a=3.50] Dev=73.83% (+4.00) | DevPPL=6.083 (+4.88%) | rel_d=0.6108
+  [Plasmid s8_4zone universal a=1.25] Dev=71.33% (+1.50) | DevPPL=5.858 (+1.00%) | rel_d=0.1953
+  [Plasmid s8_4zone universal a=1.50] Dev=72.50% (+2.67) | DevPPL=5.866 (+1.14%) | rel_d=0.2380
+  [Plasmid s8_4zone universal a=2.00] Dev=72.83% (+3.00) | DevPPL=5.923 (+2.12%) | rel_d=0.3280
+  [Plasmid s8_4zone universal a=2.50] Dev=74.00% (+4.17) | DevPPL=5.966 (+2.86%) | rel_d=0.4247
+  [Plasmid s8_4zone universal a=3.00] Dev=74.50% (+4.67) | DevPPL=6.046 (+4.23%) | rel_d=0.5301
+  [Plasmid s8_4zone universal a=3.50] Dev=74.33% (+4.50) | DevPPL=6.137 (+5.80%) | rel_d=0.6451
+  ==> [TEST Plasmid s8_4zone oof_residual a=2.50 feas=True] ARC=62.03% (+2.90) | OBQA=52.40% (+4.60) | WG=+0.64 | PIQA=+0.06 | TestPPL=+0.74% | rel_d=0.3673
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:  15%|█▌        | 98/643 [00:00<00:00, 926.00it/s]
+Loading weights:  37%|███▋      | 238/643 [00:00<00:00, 1165.12it/s]
+Loading weights:  57%|█████▋    | 368/643 [00:00<00:00, 1203.33it/s]
+Loading weights:  77%|███████▋  | 498/643 [00:00<00:00, 1221.88it/s]
+Loading weights:  98%|█████████▊| 628/643 [00:00<00:00, 1240.01it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 1180.70it/s]
+  [B3 s8_diag a=0.75] Dev=70.50% (+0.67) | DevPPL=5.881 (+1.40%) | rel_d=0.2132
+  [B3 s8_diag a=1.00] Dev=71.67% (+1.84) | DevPPL=5.957 (+2.70%) | rel_d=0.2844
+  [B3 s8_diag a=1.25] Dev=71.50% (+1.67) | DevPPL=6.051 (+4.32%) | rel_d=0.3557
+  [B3 s8_diag a=1.50] Dev=71.67% (+1.84) | DevPPL=6.155 (+6.12%) | rel_d=0.4269
+  [B3 s8_diag a=2.00] Dev=70.83% (+1.00) | DevPPL=6.429 (+10.85%) | rel_d=0.5691
+  ==> [TEST B3 s8_diag a=1.00 feas=True] ARC=60.32% (+1.19) | OBQA=49.80% (+2.00) | TestPPL=+1.00% | rel_d=0.2832
+  [Plasmid s8_diag oof_residual a=1.25] Dev=71.17% (+1.34) | DevPPL=5.829 (+0.50%) | rel_d=0.1842
+  [Plasmid s8_diag oof_residual a=1.50] Dev=70.67% (+0.84) | DevPPL=5.840 (+0.70%) | rel_d=0.2235
+  [Plasmid s8_diag oof_residual a=2.00] Dev=71.33% (+1.50) | DevPPL=5.864 (+1.10%) | rel_d=0.3049
+  [Plasmid s8_diag oof_residual a=2.50] Dev=71.83% (+2.00) | DevPPL=5.905 (+1.81%) | rel_d=0.3903
+  [Plasmid s8_diag oof_residual a=3.00] Dev=72.67% (+2.84) | DevPPL=5.951 (+2.61%) | rel_d=0.4808
+  [Plasmid s8_diag oof_residual a=3.50] Dev=71.83% (+2.00) | DevPPL=6.016 (+3.73%) | rel_d=0.5760
+  [Plasmid s8_diag universal a=1.25] Dev=70.67% (+0.84) | DevPPL=5.848 (+0.82%) | rel_d=0.1960
+  [Plasmid s8_diag universal a=1.50] Dev=72.17% (+2.34) | DevPPL=5.850 (+0.85%) | rel_d=0.2376
+  [Plasmid s8_diag universal a=2.00] Dev=71.50% (+1.67) | DevPPL=5.893 (+1.60%) | rel_d=0.3236
+  [Plasmid s8_diag universal a=2.50] Dev=71.67% (+1.84) | DevPPL=5.937 (+2.37%) | rel_d=0.4131
+  [Plasmid s8_diag universal a=3.00] Dev=73.00% (+3.17) | DevPPL=6.000 (+3.45%) | rel_d=0.5065
+  [Plasmid s8_diag universal a=3.50] Dev=73.33% (+3.50) | DevPPL=6.092 (+5.03%) | rel_d=0.6051
+  ==> [TEST Plasmid s8_diag oof_residual a=3.00 feas=True] ARC=62.29% (+3.16) | OBQA=52.00% (+4.20) | WG=+0.79 | PIQA=+0.00 | TestPPL=+0.97% | rel_d=0.4478
+
+--- PHASE 3C: Fair Matched B4 Host-B SSM LoRA Ceilings (5-step & 300-step) ---
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 643/643 [00:00<00:00, 14689.28it/s]
+[transformers] `mamba_inner_fn` is falling back to its reference PyTorch implementation because `mamba_ssm` is not installed. This is correct but much slower; install `mamba_ssm` for the optimized kernel.
+  ==> [TEST b4_ssm_6matched_5step] (17.5s) | ARC=59.56% (+0.43) | OBQA=48.40% (+0.60) | WG=+0.16 | PIQA=-0.43 | TestPPL=-0.28%
+[MCQ LoRA L34-54] step 50/300 | loss=1.0306 | elapsed=377.3s
+[MCQ LoRA L34-54] step 100/300 | loss=0.8499 | elapsed=541.1s
+[MCQ LoRA L34-54] step 150/300 | loss=0.8737 | elapsed=712.3s
+[MCQ LoRA L34-54] step 200/300 | loss=0.7086 | elapsed=873.4s
+[MCQ LoRA L34-54] step 250/300 | loss=0.5908 | elapsed=1051.2s
+[MCQ LoRA L34-54] step 300/300 | loss=0.7084 | elapsed=1228.9s
+  ==> [TEST b4_ssm_6matched_300step] (1228.9s) | ARC=70.22% (+11.09) | OBQA=57.20% (+9.40) | WG=+1.50 | PIQA=+0.22 | TestPPL=+0.75%
+  ==> [TEST b4_ssm_8matched_5step] (23.9s) | ARC=59.22% (+0.09) | OBQA=49.00% (+1.20) | WG=+0.40 | PIQA=+0.17 | TestPPL=-0.03%
+[MCQ LoRA L17-54] step 50/300 | loss=0.9874 | elapsed=454.7s
+[MCQ LoRA L17-54] step 100/300 | loss=0.8246 | elapsed=693.2s
+[MCQ LoRA L17-54] step 150/300 | loss=0.8219 | elapsed=945.3s
+[MCQ LoRA L17-54] step 200/300 | loss=0.6317 | elapsed=1180.8s
+[MCQ LoRA L17-54] step 250/300 | loss=0.5396 | elapsed=1442.6s
+[MCQ LoRA L17-54] step 300/300 | loss=0.6272 | elapsed=1705.3s
+  ==> [TEST b4_ssm_8matched_300step] (1705.3s) | ARC=72.70% (+13.57) | OBQA=63.20% (+15.40) | WG=+0.79 | PIQA=+0.93 | TestPPL=+0.57%
+  ==> [TEST b4_ssm_full64_5step] (38.9s) | ARC=60.75% (+1.62) | OBQA=48.80% (+1.00) | WG=+0.32 | PIQA=-0.05 | TestPPL=-0.06%
+[MCQ LoRA L0-63] step 50/300 | loss=0.9500 | elapsed=621.4s
+[MCQ LoRA L0-63] step 100/300 | loss=0.7256 | elapsed=1016.0s
+[MCQ LoRA L0-63] step 150/300 | loss=0.7041 | elapsed=1426.2s
+[MCQ LoRA L0-63] step 200/300 | loss=0.5429 | elapsed=1813.5s
+[MCQ LoRA L0-63] step 250/300 | loss=0.4191 | elapsed=2240.8s
+[MCQ LoRA L0-63] step 300/300 | loss=0.4863 | elapsed=2670.4s
+  ==> [TEST b4_ssm_full64_300step] (2670.4s) | ARC=76.02% (+16.89) | OBQA=66.00% (+18.20) | WG=+3.16 | PIQA=+1.75 | TestPPL=+5.35%
+
+--- PHASE 4: Paired Bootstrap (10,000 resamples) + Exact McNemar ---
+  ARC plasmid_s6_3zone_minus_base                 :  +2.47 pp  95% CI [ +0.85,  +4.18] | McNemar p=5.077e-03
+  ARC plasmid_s6_3zone_minus_b3_s6_3zone          :  +1.02 pp  95% CI [ -0.34,  +2.47] | McNemar p=1.945e-01
+  ARC plasmid_s8_4zone_minus_base                 :  +2.90 pp  95% CI [ +1.28,  +4.52] | McNemar p=5.879e-04
+  ARC plasmid_s8_4zone_minus_b3_s8_4zone          :  +2.13 pp  95% CI [ +0.60,  +3.67] | McNemar p=8.836e-03
+  ARC plasmid_s8_diag_minus_base                  :  +3.16 pp  95% CI [ +1.45,  +4.95] | McNemar p=5.701e-04
+  ARC plasmid_s8_diag_minus_b3_s8_diag            :  +1.96 pp  95% CI [ +0.43,  +3.50] | McNemar p=1.919e-02
+  ARC plasmid_s8_4zone_minus_plasmid_s6_3zone     :  +0.43 pp  95% CI [ -1.19,  +1.96] | McNemar p=6.683e-01
+  ARC plasmid_s8_4zone_minus_plasmid_s8_diag      :  -0.26 pp  95% CI [ -1.79,  +1.28] | McNemar p=8.284e-01
+  ARC plasmid_s8_4zone_minus_icl_5shot            :  -0.43 pp  95% CI [ -2.56,  +1.62] | McNemar p=7.449e-01
+  ARC plasmid_s6_3zone_minus_icl_5shot            :  -0.85 pp  95% CI [ -2.90,  +1.11] | McNemar p=4.565e-01
+  ARC plasmid_s8_4zone_minus_b4_8matched_5step    :  +2.82 pp  95% CI [ +1.19,  +4.44] | McNemar p=8.100e-04
+  ARC plasmid_s8_4zone_minus_b4_8matched_300step  : -10.67 pp  95% CI [-13.05,  -8.45] | McNemar p=1.969e-19
+  ARC plasmid_s8_4zone_minus_b4_full64_300step    : -13.99 pp  95% CI [-16.47, -11.52] | McNemar p=6.250e-28
+  ARC plasmid_s6_3zone_minus_b4_6matched_300step  :  -8.62 pp  95% CI [-10.84,  -6.31] | McNemar p=1.202e-13
+  ARC icl_5shot_minus_base                        :  +3.33 pp  95% CI [ +1.45,  +5.20] | McNemar p=7.559e-04
+
+[DONE] Saved Stage 1A Falcon-Mamba Diagnostic artifact to results/mamba_stage1a_diag_7b_20261213T083442Z.json (11719.57s)
+HEADLINE SUMMARY:
+{
+  "seed": 42,
+  "b3_alphas": [
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    2.0
+  ],
+  "plasmid_alphas": [
+    1.25,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5
+  ],
+  "matched_map_sparse_6_midlate": {
+    "12": 34,
+    "16": 40,
+    "20": 46,
+    "24": 50,
+    "28": 52,
+    "31": 54
+  },
+  "matched_map_sparse_8_fulldepth": {
+    "4": 17,
+    "8": 22,
+    "12": 34,
+    "16": 40,
+    "20": 46,
+    "24": 50,
+    "28": 52,
+    "31": 54
+  },
+  "four_zone_fp32_invariance": {
+    "max_logit_diff": 0.0005455,
+    "mean_logit_diff": 6.456e-05,
+    "top1_agree": 0.997868,
+    "passed": true,
+    "ppl_before_fp32": 6.553816,
+    "ppl_after_fp32": 6.553798,
+    "abs_ppl_diff": 1.8e-05
+  },
+  "base_host_b": {
+    "arc_acc_norm": 0.5913,
+    "obqa_acc_norm": 0.478,
+    "wg_acc": 0.7395,
+    "piqa_acc_norm": 0.8264,
+    "test_ppl": 5.867
+  },
+  "icl_5shot": {
+    "arc_gain_pp": 3.33,
+    "arc_ci95": [
+      1.45,
+      5.2
+    ],
+    "obqa_gain_pp": 4.4
+  },
+  "b4_ssm_ceilings": {
+    "b4_ssm_6matched_5step": {
+      "trainable_params": 3591168,
+      "elapsed_sec": 17.54,
+      "arc_gain_pp": 0.43,
+      "obqa_gain_pp": 0.6,
+      "wg_delta_pp": 0.16,
+      "piqa_delta_pp": -0.43,
+      "test_ppl_rel_delta_pct": -0.28
+    },
+    "b4_ssm_6matched_300step": {
+      "trainable_params": 3591168,
+      "elapsed_sec": 1228.86,
+      "arc_gain_pp": 11.09,
+      "obqa_gain_pp": 9.4,
+      "wg_delta_pp": 1.5,
+      "piqa_delta_pp": 0.22,
+      "test_ppl_rel_delta_pct": 0.75
+    },
+    "b4_ssm_8matched_5step": {
+      "trainable_params": 4788224,
+      "elapsed_sec": 23.93,
+      "arc_gain_pp": 0.09,
+      "obqa_gain_pp": 1.2,
+      "wg_delta_pp": 0.4,
+      "piqa_delta_pp": 0.17,
+      "test_ppl_rel_delta_pct": -0.03
+    },
+    "b4_ssm_8matched_300step": {
+      "trainable_params": 4788224,
+      "elapsed_sec": 1705.31,
+      "arc_gain_pp": 13.57,
+      "obqa_gain_pp": 15.4,
+      "wg_delta_pp": 0.79,
+      "piqa_delta_pp": 0.93,
+      "test_ppl_rel_delta_pct": 0.57
+    },
+    "b4_ssm_full64_5step": {
+      "trainable_params": 38305792,
+      "elapsed_sec": 38.87,
+      "arc_gain_pp": 1.62,
+      "obqa_gain_pp": 1.0,
+      "wg_delta_pp": 0.32,
+      "piqa_delta_pp": -0.05,
+      "test_ppl_rel_delta_pct": -0.06
+    },
+    "b4_ssm_full64_300step": {
+      "trainable_params": 38305792,
+      "elapsed_sec": 2670.37,
+      "arc_gain_pp": 16.89,
+      "obqa_gain_pp": 18.2,
+      "wg_delta_pp": 3.16,
+      "piqa_delta_pp": 1.75,
+      "test_ppl_rel_delta_pct": 5.35
+    }
+  },
+  "sparse_6_midlate_3zone": {
+    "donor_arc_gain_pp": 17.66,
+    "b3_selected_alpha": 1.0,
+    "b3_arc_gain_pp": 1.45,
+    "b3_test_ppl_pct": 1.07,
+    "b3_mean_rel_delta": 0.2959,
+    "plasmid_selected": {
+      "noise_mode": "universal",
+      "alpha": 2.5
+    },
+    "plasmid_arc_gain_pp": 2.47,
+    "plasmid_obqa_gain_pp": 4.0,
+    "plasmid_test_ppl_pct": 1.04,
+    "plasmid_mean_rel_delta": 0.4681,
+    "recovery_pct_of_donor_lora": 13.99,
+    "recovery_pct_of_b4_6matched_300step": 22.27,
+    "recovery_pct_of_b4_full64_300step": 14.62
+  },
+  "sparse_8_fulldepth_4zone": {
+    "donor_arc_gain_pp": 18.09,
+    "b3_selected_alpha": 0.75,
+    "b3_arc_gain_pp": 0.77,
+    "b3_test_ppl_pct": 0.55,
+    "b3_mean_rel_delta": 0.1991,
+    "plasmid_selected": {
+      "noise_mode": "oof_residual",
+      "alpha": 2.5
+    },
+    "plasmid_arc_gain_pp": 2.9,
+    "plasmid_obqa_gain_pp": 4.6,
+    "plasmid_test_ppl_pct": 0.74,
+    "plasmid_mean_rel_delta": 0.3673,
+    "recovery_pct_of_donor_lora": 16.03,
+    "recovery_pct_of_b4_8matched_300step": 21.37,
+    "recovery_pct_of_b4_full64_300step": 17.17
+  },
+  "sparse_8_fulldepth_diag": {
+    "b3_selected_alpha": 1.0,
+    "b3_arc_gain_pp": 1.19,
+    "plasmid_selected": {
+      "noise_mode": "oof_residual",
+      "alpha": 3.0
+    },
+    "plasmid_arc_gain_pp": 3.16,
+    "plasmid_obqa_gain_pp": 4.2,
+    "plasmid_test_ppl_pct": 0.97,
+    "plasmid_mean_rel_delta": 0.4478
+  },
+  "paired_bootstrap_arc": {
+    "plasmid_s6_3zone_minus_base": {
+      "n_items": 1172,
+      "acc_a": 0.616,
+      "acc_b": 0.5913,
+      "diff_pp": 2.47,
+      "ci95_low_pp": 0.85,
+      "ci95_high_pp": 4.18,
+      "n_a_only": 65,
+      "n_b_only": 36,
+      "mcnemar_exact_p": 0.0050774,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s6_3zone_minus_b3_s6_3zone": {
+      "n_items": 1172,
+      "acc_a": 0.616,
+      "acc_b": 0.6058,
+      "diff_pp": 1.02,
+      "ci95_low_pp": -0.34,
+      "ci95_high_pp": 2.47,
+      "n_a_only": 42,
+      "n_b_only": 30,
+      "mcnemar_exact_p": 0.19451,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_s8_4zone_minus_base": {
+      "n_items": 1172,
+      "acc_a": 0.6203,
+      "acc_b": 0.5913,
+      "diff_pp": 2.9,
+      "ci95_low_pp": 1.28,
+      "ci95_high_pp": 4.52,
+      "n_a_only": 64,
+      "n_b_only": 30,
+      "mcnemar_exact_p": 0.0005879,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s8_4zone_minus_b3_s8_4zone": {
+      "n_items": 1172,
+      "acc_a": 0.6203,
+      "acc_b": 0.599,
+      "diff_pp": 2.13,
+      "ci95_low_pp": 0.6,
+      "ci95_high_pp": 3.67,
+      "n_a_only": 55,
+      "n_b_only": 30,
+      "mcnemar_exact_p": 0.0088362,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s8_diag_minus_base": {
+      "n_items": 1172,
+      "acc_a": 0.6229,
+      "acc_b": 0.5913,
+      "diff_pp": 3.16,
+      "ci95_low_pp": 1.45,
+      "ci95_high_pp": 4.95,
+      "n_a_only": 74,
+      "n_b_only": 37,
+      "mcnemar_exact_p": 0.00057012,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s8_diag_minus_b3_s8_diag": {
+      "n_items": 1172,
+      "acc_a": 0.6229,
+      "acc_b": 0.6032,
+      "diff_pp": 1.96,
+      "ci95_low_pp": 0.43,
+      "ci95_high_pp": 3.5,
+      "n_a_only": 56,
+      "n_b_only": 33,
+      "mcnemar_exact_p": 0.019187,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s8_4zone_minus_plasmid_s6_3zone": {
+      "n_items": 1172,
+      "acc_a": 0.6203,
+      "acc_b": 0.616,
+      "diff_pp": 0.43,
+      "ci95_low_pp": -1.19,
+      "ci95_high_pp": 1.96,
+      "n_a_only": 46,
+      "n_b_only": 41,
+      "mcnemar_exact_p": 0.66828,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_s8_4zone_minus_plasmid_s8_diag": {
+      "n_items": 1172,
+      "acc_a": 0.6203,
+      "acc_b": 0.6229,
+      "diff_pp": -0.26,
+      "ci95_low_pp": -1.79,
+      "ci95_high_pp": 1.28,
+      "n_a_only": 41,
+      "n_b_only": 44,
+      "mcnemar_exact_p": 0.82842,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_s8_4zone_minus_icl_5shot": {
+      "n_items": 1172,
+      "acc_a": 0.6203,
+      "acc_b": 0.6246,
+      "diff_pp": -0.43,
+      "ci95_low_pp": -2.56,
+      "ci95_high_pp": 1.62,
+      "n_a_only": 73,
+      "n_b_only": 78,
+      "mcnemar_exact_p": 0.74491,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_s6_3zone_minus_icl_5shot": {
+      "n_items": 1172,
+      "acc_a": 0.616,
+      "acc_b": 0.6246,
+      "diff_pp": -0.85,
+      "ci95_low_pp": -2.9,
+      "ci95_high_pp": 1.11,
+      "n_a_only": 68,
+      "n_b_only": 78,
+      "mcnemar_exact_p": 0.45648,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_s8_4zone_minus_b4_8matched_5step": {
+      "n_items": 1172,
+      "acc_a": 0.6203,
+      "acc_b": 0.5922,
+      "diff_pp": 2.82,
+      "ci95_low_pp": 1.19,
+      "ci95_high_pp": 4.44,
+      "n_a_only": 63,
+      "n_b_only": 30,
+      "mcnemar_exact_p": 0.00081001,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s8_4zone_minus_b4_8matched_300step": {
+      "n_items": 1172,
+      "acc_a": 0.6203,
+      "acc_b": 0.727,
+      "diff_pp": -10.67,
+      "ci95_low_pp": -13.05,
+      "ci95_high_pp": -8.45,
+      "n_a_only": 39,
+      "n_b_only": 164,
+      "mcnemar_exact_p": 1.9692e-19,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s8_4zone_minus_b4_full64_300step": {
+      "n_items": 1172,
+      "acc_a": 0.6203,
+      "acc_b": 0.7602,
+      "diff_pp": -13.99,
+      "ci95_low_pp": -16.47,
+      "ci95_high_pp": -11.52,
+      "n_a_only": 39,
+      "n_b_only": 203,
+      "mcnemar_exact_p": 6.25e-28,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s6_3zone_minus_b4_6matched_300step": {
+      "n_items": 1172,
+      "acc_a": 0.616,
+      "acc_b": 0.7022,
+      "diff_pp": -8.62,
+      "ci95_low_pp": -10.84,
+      "ci95_high_pp": -6.31,
+      "n_a_only": 45,
+      "n_b_only": 146,
+      "mcnemar_exact_p": 1.2016e-13,
+      "ci95_excludes_zero": true
+    },
+    "icl_5shot_minus_base": {
+      "n_items": 1172,
+      "acc_a": 0.6246,
+      "acc_b": 0.5913,
+      "diff_pp": 3.33,
+      "ci95_low_pp": 1.45,
+      "ci95_high_pp": 5.2,
+      "n_a_only": 84,
+      "n_b_only": 45,
+      "mcnemar_exact_p": 0.00075589,
+      "ci95_excludes_zero": true
+    }
+  },
+  "paired_bootstrap_obqa": {
+    "plasmid_s6_3zone_minus_base": {
+      "n_items": 500,
+      "acc_a": 0.518,
+      "acc_b": 0.478,
+      "diff_pp": 4.0,
+      "ci95_low_pp": 1.6,
+      "ci95_high_pp": 6.6,
+      "n_a_only": 30,
+      "n_b_only": 10,
+      "mcnemar_exact_p": 0.0022214,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s6_3zone_minus_b3_s6_3zone": {
+      "n_items": 500,
+      "acc_a": 0.518,
+      "acc_b": 0.496,
+      "diff_pp": 2.2,
+      "ci95_low_pp": 0.0,
+      "ci95_high_pp": 4.4,
+      "n_a_only": 21,
+      "n_b_only": 10,
+      "mcnemar_exact_p": 0.070756,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_s8_4zone_minus_base": {
+      "n_items": 500,
+      "acc_a": 0.524,
+      "acc_b": 0.478,
+      "diff_pp": 4.6,
+      "ci95_low_pp": 2.6,
+      "ci95_high_pp": 6.8,
+      "n_a_only": 27,
+      "n_b_only": 4,
+      "mcnemar_exact_p": 3.3953e-05,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s8_4zone_minus_b3_s8_4zone": {
+      "n_items": 500,
+      "acc_a": 0.524,
+      "acc_b": 0.482,
+      "diff_pp": 4.2,
+      "ci95_low_pp": 2.0,
+      "ci95_high_pp": 6.6,
+      "n_a_only": 27,
+      "n_b_only": 6,
+      "mcnemar_exact_p": 0.00032406,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s8_diag_minus_base": {
+      "n_items": 500,
+      "acc_a": 0.52,
+      "acc_b": 0.478,
+      "diff_pp": 4.2,
+      "ci95_low_pp": 1.8,
+      "ci95_high_pp": 6.8,
+      "n_a_only": 30,
+      "n_b_only": 9,
+      "mcnemar_exact_p": 0.001065,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s8_diag_minus_b3_s8_diag": {
+      "n_items": 500,
+      "acc_a": 0.52,
+      "acc_b": 0.498,
+      "diff_pp": 2.2,
+      "ci95_low_pp": -0.2,
+      "ci95_high_pp": 4.6,
+      "n_a_only": 23,
+      "n_b_only": 12,
+      "mcnemar_exact_p": 0.089531,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_s8_4zone_minus_plasmid_s6_3zone": {
+      "n_items": 500,
+      "acc_a": 0.524,
+      "acc_b": 0.518,
+      "diff_pp": 0.6,
+      "ci95_low_pp": -1.4,
+      "ci95_high_pp": 2.6,
+      "n_a_only": 16,
+      "n_b_only": 13,
+      "mcnemar_exact_p": 0.71107,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_s8_4zone_minus_plasmid_s8_diag": {
+      "n_items": 500,
+      "acc_a": 0.524,
+      "acc_b": 0.52,
+      "diff_pp": 0.4,
+      "ci95_low_pp": -1.8,
+      "ci95_high_pp": 2.6,
+      "n_a_only": 16,
+      "n_b_only": 14,
+      "mcnemar_exact_p": 0.85554,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_s8_4zone_minus_icl_5shot": {
+      "n_items": 500,
+      "acc_a": 0.524,
+      "acc_b": 0.522,
+      "diff_pp": 0.2,
+      "ci95_low_pp": -2.8,
+      "ci95_high_pp": 3.4,
+      "n_a_only": 31,
+      "n_b_only": 30,
+      "mcnemar_exact_p": 1.0,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_s6_3zone_minus_icl_5shot": {
+      "n_items": 500,
+      "acc_a": 0.518,
+      "acc_b": 0.522,
+      "diff_pp": -0.4,
+      "ci95_low_pp": -3.6,
+      "ci95_high_pp": 2.8,
+      "n_a_only": 34,
+      "n_b_only": 36,
+      "mcnemar_exact_p": 0.90497,
+      "ci95_excludes_zero": false
+    },
+    "plasmid_s8_4zone_minus_b4_8matched_5step": {
+      "n_items": 500,
+      "acc_a": 0.524,
+      "acc_b": 0.49,
+      "diff_pp": 3.4,
+      "ci95_low_pp": 1.2,
+      "ci95_high_pp": 5.6,
+      "n_a_only": 24,
+      "n_b_only": 7,
+      "mcnemar_exact_p": 0.0033269,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s8_4zone_minus_b4_8matched_300step": {
+      "n_items": 500,
+      "acc_a": 0.524,
+      "acc_b": 0.632,
+      "diff_pp": -10.8,
+      "ci95_low_pp": -14.4,
+      "ci95_high_pp": -7.2,
+      "n_a_only": 17,
+      "n_b_only": 71,
+      "mcnemar_exact_p": 5.154e-09,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s8_4zone_minus_b4_full64_300step": {
+      "n_items": 500,
+      "acc_a": 0.524,
+      "acc_b": 0.66,
+      "diff_pp": -13.6,
+      "ci95_low_pp": -17.6,
+      "ci95_high_pp": -9.6,
+      "n_a_only": 21,
+      "n_b_only": 89,
+      "mcnemar_exact_p": 3.7652e-11,
+      "ci95_excludes_zero": true
+    },
+    "plasmid_s6_3zone_minus_b4_6matched_300step": {
+      "n_items": 500,
+      "acc_a": 0.518,
+      "acc_b": 0.572,
+      "diff_pp": -5.4,
+      "ci95_low_pp": -8.6,
+      "ci95_high_pp": -2.2,
+      "n_a_only": 23,
+      "n_b_only": 50,
+      "mcnemar_exact_p": 0.0021182,
+      "ci95_excludes_zero": true
+    },
+    "icl_5shot_minus_base": {
+      "n_items": 500,
+      "acc_a": 0.522,
+      "acc_b": 0.478,
+      "diff_pp": 4.4,
+      "ci95_low_pp": 1.2,
+      "ci95_high_pp": 7.6,
+      "n_a_only": 44,
+      "n_b_only": 22,
+      "mcnemar_exact_p": 0.0092105,
+      "ci95_excludes_zero": true
+    }
+  }
+}

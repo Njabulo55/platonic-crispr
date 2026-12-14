@@ -1361,12 +1361,18 @@ def apply_and_eval_aligned_task_vector_baseline(
 
 class UncompressedDonorMLPDiffGraft:
     """
-    Baseline B3: Pure residual-space alignment with ZERO plasmid compression/denoising.
+    Baseline B3: Pure residual-space alignment with optional online Wiener/TopK denoising controls.
     Directly injects `alpha * rho_out[la] * (MLP_A_lora_la(u_A) - MLP_A_base_la(u_A)) @ R_out[la].T`
     into frozen Host B at layer `lb = layer_map[la]` (defaults to `la`), where
     `u_A = ((h_B - mu_B[la]) / s_in[la]) @ R_in[la] + mu_A[la]` matches the plasmid's exact
     affine input/output frame. When `r_in_by_layer=None` and `r_out_by_layer=None`, operates
     in pure identity mode (`R_in=I, R_out=I`) on canonicalized `CanonHostB`.
+
+    Optional denoising controls (NO student plasmid fit):
+      - `wiener_filters`: `{la: (V_basis, weights_r)}` applies the exact same spectral Wiener
+        filter `V diag(w) V^T` (preserving centered RMS scale) to `h_scaled` before `MLP_A`.
+      - `output_topk_frac`: float in `(0, 1]` keeps only the top `round(d_model * frac)` largest
+        magnitude coordinates of `dy_a` per token (matching the plasmid's `k / d_latent` sparsity).
     """
 
     def __init__(
@@ -1382,6 +1388,8 @@ class UncompressedDonorMLPDiffGraft:
         layer_map: Optional[Dict[int, int]] = None,
         r_in_by_layer: Optional[Dict[int, Any]] = None,
         r_out_by_layer: Optional[Dict[int, Any]] = None,
+        wiener_filters: Optional[Dict[int, Tuple[Any, Any]]] = None,
+        output_topk_frac: Optional[float] = None,
     ):
         self.host = canon_host_b
         self.donor_base_mlps = donor_base_mlps
@@ -1394,6 +1402,8 @@ class UncompressedDonorMLPDiffGraft:
         self.layer_map = layer_map
         self.r_in_by_layer = r_in_by_layer
         self.r_out_by_layer = r_out_by_layer
+        self.wiener_filters = wiener_filters
+        self.output_topk_frac = float(output_topk_frac) if output_topk_frac is not None else None
         self._handles: List[Any] = []
         self._gpu_weights: Dict[int, Dict[str, Any]] = {}
         self._rel_delta_sum = 0.0
@@ -1431,6 +1441,12 @@ class UncompressedDonorMLPDiffGraft:
                 if (self.r_out_by_layer is not None and la in self.r_out_by_layer)
                 else None
             )
+            wf_V, wf_w = (None, None)
+            if self.wiener_filters is not None and la in self.wiener_filters:
+                v_raw, w_raw = self.wiener_filters[la]
+                wf_V = v_raw.to(device=dev, dtype=torch.float32)
+                wf_w = torch.clamp(w_raw.to(device=dev, dtype=torch.float32), min=0.0, max=1.0)
+
             self._gpu_weights[la] = {
                 "w_g_b": w_g_b,
                 "w_u_b": w_u_b,
@@ -1444,6 +1460,8 @@ class UncompressedDonorMLPDiffGraft:
                 "rho_out": float(self.rho_out[la]),
                 "r_in": r_in,
                 "r_out": r_out,
+                "wf_V": wf_V,
+                "wf_w": wf_w,
             }
 
             def _make_hook(layer_id: int):
@@ -1454,17 +1472,31 @@ class UncompressedDonorMLPDiffGraft:
                     h_scaled = (h_b.float() - st["mu_b"]) / st["s_in"]
                     if st["r_in"] is not None:
                         h_scaled = h_scaled @ st["r_in"]
+                    if st["wf_V"] is not None and st["wf_w"] is not None:
+                        in_rms = torch.sqrt(h_scaled.pow(2).mean(dim=-1, keepdim=True) + 1e-6)
+                        coeffs = (h_scaled @ st["wf_V"]) * st["wf_w"]
+                        h_filt = coeffs @ st["wf_V"].T
+                        filt_rms = torch.sqrt(h_filt.pow(2).mean(dim=-1, keepdim=True) + 1e-6)
+                        h_scaled = h_filt * (in_rms / filt_rms)
                     u_a = (h_scaled + st["mu_a"]).to(dtype=dtype)
                     y_base = F.linear(F.silu(F.linear(u_a, st["w_g_b"])) * F.linear(u_a, st["w_u_b"]), st["w_d_b"])
                     y_lora = F.linear(F.silu(F.linear(u_a, st["w_g_l"])) * F.linear(u_a, st["w_u_l"]), st["w_d_l"])
                     dy_a = y_lora.float() - y_base.float()
+                    if self.output_topk_frac is not None and 0.0 < self.output_topk_frac < 1.0:
+                        d_dim = int(dy_a.shape[-1])
+                        k_keep = max(1, min(d_dim, int(round(d_dim * self.output_topk_frac))))
+                        _, top_idx = torch.topk(dy_a.abs(), k=k_keep, dim=-1)
+                        gated = torch.zeros_like(dy_a)
+                        gated.scatter_(-1, top_idx, dy_a.gather(-1, top_idx))
+                        dy_a = gated
                     if st["r_out"] is not None:
                         dy_a = dy_a @ st["r_out"].T
                     dy = dy_a * (self.alpha * st["rho_out"])
-                    out_rms = out_t.float().norm(dim=-1).mean().item()
-                    dy_rms = dy.norm(dim=-1).mean().item()
-                    if out_rms > 1e-6:
-                        self._rel_delta_sum += dy_rms / out_rms
+                    raw_out_norm = out_t.float().norm(dim=-1)
+                    active_mask = raw_out_norm > 1e-4
+                    if active_mask.any():
+                        rel = (dy.norm(dim=-1)[active_mask] / raw_out_norm[active_mask]).mean().item()
+                        self._rel_delta_sum += float(rel)
                         self._rel_delta_count += 1
                     updated = out_t + dy.to(dtype=out_t.dtype)
                     if isinstance(out, tuple):
@@ -1487,3 +1519,206 @@ class UncompressedDonorMLPDiffGraft:
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
         return False
+
+
+class _SupervisedResidualPlasmidHooks:
+    """Differentiable post-forward hook wrapper injecting trainable residual plasmids on a frozen host."""
+
+    def __init__(self, base_model: Any, plasmids_by_host_layer: Dict[int, Any]):
+        self.base_model = base_model
+        self.plasmids = plasmids_by_host_layer
+        self._handles: List[Any] = []
+
+    def __enter__(self):
+        from src.canonicalize import get_transformer_blocks
+
+        blocks = get_transformer_blocks(self.base_model)
+        for lb in sorted(self.plasmids.keys()):
+            pl = self.plasmids[lb]
+            blk = blocks[lb]
+            target_sublayer = blk.mlp if hasattr(blk, "mlp") else blk.mixer
+
+            def _make_hook(mod_pl: Any):
+                def _hook(_mod, inp, kwargs, out):
+                    h_in = inp[0] if (len(inp) > 0 and inp[0] is not None) else kwargs.get("hidden_states", kwargs.get("x"))
+                    out_t = out[0] if isinstance(out, tuple) else out
+                    dy = mod_pl(h_in.float()).to(dtype=out_t.dtype)
+                    updated = out_t + dy
+                    if isinstance(out, tuple):
+                        return (updated,) + out[1:]
+                    return updated
+
+                return _hook
+
+            self._handles.append(target_sublayer.register_forward_hook(_make_hook(pl), with_kwargs=True))
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        for h in self._handles:
+            h.remove()
+        self._handles.clear()
+        return False
+
+
+def train_supervised_residual_plasmid_ceiling(
+    base_model: Any,
+    tokenizer: Any,
+    train_items: Sequence[Dict[str, Any]],
+    target_host_layers: List[int],
+    d_model: int,
+    d_latent: int = 1024,
+    k: int = 128,
+    mu_by_host_layer: Optional[Dict[int, Any]] = None,
+    lr: float = 2e-4,
+    max_steps: int = 300,
+    grad_accum_items: int = 8,
+    sft_weight: float = 0.25,
+    seed: int = 42,
+    step_callback: Optional[Callable[[int, Any, float], None]] = None,
+    callback_steps: Optional[Sequence[int]] = None,
+) -> Tuple[Dict[int, Any], Dict[str, Any]]:
+    """
+    Causal SSM / Residual-Stream Ceiling Control:
+    Freezes ALL parameters of `base_model` (including all 64 Mamba mixers / attention / MLP blocks),
+    attaches trainable `RobustTopKPlasmid(d_model, d_latent, k)` modules directly in parallel on
+    the residual stream at `target_host_layers`, and trains ONLY those residual modules for
+    `max_steps` using the exact same MCQ contrastive + SFT objective as `train_mcq_contrastive_lora`.
+
+    If supervised residual-stream-only modules on frozen Falcon-Mamba match 6-layer SSM mixer LoRA,
+    residual-stream placement is not the bottleneck; if they stall far lower, residual-stream edits
+    inherently cannot replicate recurrent `B/C/dt` state adaptation.
+    """
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    from src.gate4_plasmid import RobustTopKPlasmid
+    from src.multitoken_skill import align_prompt_and_target_ids
+
+    t0 = time.time()
+    torch.manual_seed(seed)
+    rng = random.Random(seed)
+    device = next(base_model.parameters()).device
+    pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
+    if pad_id is None:
+        pad_id = 0
+
+    # Freeze all host weights strictly
+    prev_req_grad = {n: p.requires_grad for n, p in base_model.named_parameters()}
+    for p in base_model.parameters():
+        p.requires_grad_(False)
+    base_model.eval()
+
+    plasmids: Dict[int, Any] = {}
+    mod_dict = nn.ModuleDict()
+    for lb in target_host_layers:
+        mu_init = mu_by_host_layer[lb] if (mu_by_host_layer is not None and lb in mu_by_host_layer) else None
+        pl = RobustTopKPlasmid(d_model=d_model, d_latent=d_latent, k=k, mu_A=mu_init).to(device=device, dtype=torch.float32)
+        plasmids[int(lb)] = pl
+        mod_dict[str(lb)] = pl
+    mod_dict.train()
+
+    trainable_params = sum(p.numel() for p in mod_dict.parameters() if p.requires_grad)
+    total_params = sum(p.numel() for p in base_model.parameters()) + trainable_params
+
+    tokenized_items: List[Tuple[List[List[int]], List[int], List[float], int]] = []
+    for it in train_items:
+        prompt = str(it["prompt"])
+        choices = [str(c) for c in it["choices"]]
+        gold_idx = int(it["gold_idx"])
+        seqs: List[List[int]] = []
+        p_lens: List[int] = []
+        byte_lens: List[float] = []
+        valid = True
+        for c in choices:
+            full_ids, p_len, t_ids = align_prompt_and_target_ids(tokenizer, prompt, c)
+            if len(t_ids) == 0 or len(full_ids) > 384:
+                valid = False
+                break
+            seqs.append(full_ids)
+            p_lens.append(p_len)
+            byte_lens.append(float(max(len(c.encode("utf-8")), 1)))
+        if valid:
+            tokenized_items.append((seqs, p_lens, byte_lens, gold_idx))
+
+    assert len(tokenized_items) > 0, "No valid tokenized MCQ training items!"
+    n_pool = len(tokenized_items)
+    opt = torch.optim.AdamW(mod_dict.parameters(), lr=lr, weight_decay=0.01)
+    cb_set = set(int(s) for s in (callback_steps or []))
+    loss_log: List[float] = []
+
+    opt.zero_grad(set_to_none=True)
+    try:
+        with _SupervisedResidualPlasmidHooks(base_model, plasmids):
+            for step in range(1, int(max_steps) + 1):
+                step_loss_val = 0.0
+                for _ in range(grad_accum_items):
+                    seqs, p_lens, byte_lens, gold_idx = tokenized_items[rng.randrange(n_pool)]
+                    k_choices = len(seqs)
+                    max_l = max(len(s) for s in seqs)
+                    input_ids = torch.full((k_choices, max_l), pad_id, dtype=torch.long, device=device)
+                    attn_mask = torch.zeros((k_choices, max_l), dtype=torch.long, device=device)
+                    for row_i, s in enumerate(seqs):
+                        input_ids[row_i, : len(s)] = torch.tensor(s, dtype=torch.long, device=device)
+                        attn_mask[row_i, : len(s)] = 1
+
+                    logits = base_model(input_ids=input_ids, attention_mask=attn_mask, use_cache=False).logits
+                    log_probs = F.log_softmax(logits[:, :-1, :].float(), dim=-1)
+                    targets = input_ids[:, 1:]
+                    tok_lps = log_probs.gather(-1, targets.unsqueeze(-1)).squeeze(-1)
+
+                    choice_scores: List[torch.Tensor] = []
+                    gold_mean_nll: Optional[torch.Tensor] = None
+                    for row_i, s in enumerate(seqs):
+                        s_pos = max(0, p_lens[row_i] - 1)
+                        e_pos = len(s) - 1
+                        sum_lp = tok_lps[row_i, s_pos:e_pos].sum()
+                        choice_scores.append(sum_lp / byte_lens[row_i])
+                        if row_i == gold_idx:
+                            gold_mean_nll = -sum_lp / max(e_pos - s_pos, 1)
+
+                    score_vec = torch.stack(choice_scores).unsqueeze(0)
+                    ce_loss = F.cross_entropy(score_vec * 4.0, torch.tensor([gold_idx], device=device))
+                    assert gold_mean_nll is not None
+                    loss = (ce_loss + float(sft_weight) * gold_mean_nll) / float(grad_accum_items)
+                    loss.backward()
+                    step_loss_val += float(loss.item())
+                    del logits, log_probs, targets, tok_lps, choice_scores, gold_mean_nll, score_vec, ce_loss, loss
+
+                torch.nn.utils.clip_grad_norm_(mod_dict.parameters(), max_norm=1.0)
+                opt.step()
+                opt.zero_grad(set_to_none=True)
+                loss_log.append(step_loss_val)
+
+                if step % 50 == 0 or step == max_steps:
+                    recent = sum(loss_log[-25:]) / max(len(loss_log[-25:]), 1)
+                    print(
+                        f"[SupResidPlasmid M{target_host_layers[0]}-M{target_host_layers[-1]}] "
+                        f"step {step}/{max_steps} | loss={recent:.4f} | elapsed={time.time() - t0:.1f}s",
+                        flush=True,
+                    )
+
+                if step_callback is not None and step in cb_set:
+                    mod_dict.eval()
+                    step_callback(step, base_model, time.time() - t0)
+                    mod_dict.train()
+    finally:
+        for n, p in base_model.named_parameters():
+            if n in prev_req_grad:
+                p.requires_grad_(prev_req_grad[n])
+
+    mod_dict.eval()
+    meta = {
+        "target_host_layers": list(target_host_layers),
+        "d_model": int(d_model),
+        "d_latent": int(d_latent),
+        "k": int(k),
+        "trainable_params": int(trainable_params),
+        "total_params": int(total_params),
+        "lr": float(lr),
+        "max_steps": int(max_steps),
+        "grad_accum_items": int(grad_accum_items),
+        "final_loss": round(sum(loss_log[-20:]) / max(len(loss_log[-20:]), 1), 5),
+        "elapsed_sec": round(time.time() - t0, 2),
+    }
+    return {lb: pl.cpu().eval() for lb, pl in plasmids.items()}, meta
+
