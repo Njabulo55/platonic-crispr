@@ -22,23 +22,26 @@ from src.research_manifest import cluster_bootstrap_ci, exact_mcnemar_test, pair
 
 RULE_LABELS: Tuple[str, ...] = ("Alpha", "Bravo", "Delta", "Gamma")
 RULE_CONTINUATIONS: Tuple[str, ...] = (" Alpha", " Bravo", " Delta", " Gamma")
+RULE_MULTITOKEN_CONTINUATIONS: Tuple[str, ...] = (" Alpha Code", " Bravo Code", " Delta Code", " Gamma Code")
 
-# Verify exact equal UTF-8 byte length (6 bytes each) so byte-length normalization cannot bias any class.
+# Verify exact equal UTF-8 byte lengths (6 bytes single-token, 11 bytes multi-token)
+# so byte-length normalization cannot bias any class.
 assert all(len(c.encode("utf-8")) == 6 for c in RULE_CONTINUATIONS)
+assert all(len(c.encode("utf-8")) == 11 for c in RULE_MULTITOKEN_CONTINUATIONS)
 
-# 32 unambiguous concrete nouns per semantic category (128 total, strictly disjoint).
+# 32 unambiguous natural English nouns per semantic category (128 total, strictly disjoint).
 CATEGORY_NOUNS: Dict[str, Tuple[str, ...]] = {
     "Alpha": (  # Animals
         "falcon", "tiger", "otter", "eagle", "zebra", "panda", "shark", "whale",
         "raven", "bison", "cobra", "gecko", "koala", "lemur", "moose", "camel",
-        "hyena", "llama", "otter2", "robin", "stork", "trout", "viper", "walrus",
+        "hyena", "llama", "alpaca", "robin", "stork", "trout", "viper", "walrus",
         "badger", "beaver", "cougar", "donkey", "ferret", "gopher", "iguana", "jaguar",
     ),
     "Bravo": (  # Fruits
         "apple", "mango", "peach", "grape", "lemon", "guava", "olive", "melon",
-        "plum", "pear", "lime", "kiwi", "fig", "date", "cherry", "banana",
-        "orange", "papaya", "apricot", "avocado", "lychee", "quince", "pomelo", "raisin",
-        "coconut", "durian", "figtree", "kumquat", "loquat", "nectarine", "persimmon", "tangerine",
+        "plum", "pear", "lime", "kiwi", "berry", "cherry", "banana", "orange",
+        "papaya", "apricot", "avocado", "lychee", "quince", "pomelo", "raisin", "coconut",
+        "durian", "kumquat", "loquat", "nectarine", "persimmon", "tangerine", "cantaloupe", "mulberry",
     ),
     "Delta": (  # Tools
         "hammer", "wrench", "chisel", "pliers", "shovel", "trowel", "mallet", "hatchet",
@@ -52,24 +55,6 @@ CATEGORY_NOUNS: Dict[str, Tuple[str, ...]] = {
         "biplane", "airship", "gondola", "rickshaw", "sailboat", "steamship", "tanker", "tramcar",
         "cruiser", "freighter", "hovercraft", "minivan", "monorail", "roadster", "sled", "tank",
     ),
-}
-
-# Clean up any non-standard token in Alpha/Bravo so every noun is a single natural English word.
-CATEGORY_NOUNS = {
-    "Alpha": (
-        "falcon", "tiger", "otter", "eagle", "zebra", "panda", "shark", "whale",
-        "raven", "bison", "cobra", "gecko", "koala", "lemur", "moose", "camel",
-        "hyena", "llama", "alpaca", "robin", "stork", "trout", "viper", "walrus",
-        "badger", "beaver", "cougar", "donkey", "ferret", "gopher", "iguana", "jaguar",
-    ),
-    "Bravo": (
-        "apple", "mango", "peach", "grape", "lemon", "guava", "olive", "melon",
-        "plum", "pear", "lime", "kiwi", "berry", "cherry", "banana", "orange",
-        "papaya", "apricot", "avocado", "lychee", "quince", "pomelo", "raisin", "coconut",
-        "durian", "kumquat", "loquat", "nectarine", "persimmon", "tangerine", "cantaloupe", "mulberry",
-    ),
-    "Delta": CATEGORY_NOUNS["Delta"],
-    "Gamma": CATEGORY_NOUNS["Gamma"],
 }
 
 NUISANCE_WORDS: Tuple[str, ...] = (
@@ -123,6 +108,7 @@ def build_two_rule_conflict_benchmark(
     n_dev_agree: int = 48,
     n_test_conflict: int = 384,
     n_test_agree: int = 128,
+    multi_token: bool = False,
 ) -> Dict[str, Any]:
     """
     Build the balanced, symmetric two-rule benchmark where:
@@ -130,10 +116,13 @@ def build_two_rule_conflict_benchmark(
       - Conflict items have gold_idx_A != gold_idx_B, balanced across all 12 ordered label pairs.
       - Agreement items have gold_idx_A == gold_idx_B, balanced across all 4 labels.
       - Train, dev, and test use strictly disjoint noun sets.
+      - When `multi_token=True`, uses exact 11-byte 2-token answers (`" Alpha Code"`, etc.)
+        so continuation token 2 has choice-conditioned hidden states for non-degenerate 2x2 harvesting.
     """
     noun_splits = split_category_nouns(seed=seed)
     rng = random.Random(seed + 101)
     ordered_conflicts = [(i, j) for i in range(4) for j in range(4) if i != j]  # 12 ordered pairs
+    active_continuations = RULE_MULTITOKEN_CONTINUATIONS if multi_token else RULE_CONTINUATIONS
 
     def _make_split(split_name: str, n_conf: int, n_agr: int) -> List[Dict[str, Any]]:
         pool = noun_splits[split_name]
@@ -160,7 +149,7 @@ def build_two_rule_conflict_benchmark(
                     "nuisance": nuis,
                     "cluster_id": f"{left_noun}__{right_noun}",
                     "prompt": prompt,
-                    "choices": list(RULE_CONTINUATIONS),
+                    "choices": list(active_continuations),
                     "gold_idx_A": ca,
                     "gold_idx_B": cb,
                     "label_A": la,
@@ -189,7 +178,7 @@ def build_two_rule_conflict_benchmark(
                     "nuisance": nuis,
                     "cluster_id": f"{left_noun}__{right_noun}",
                     "prompt": prompt,
-                    "choices": list(RULE_CONTINUATIONS),
+                    "choices": list(active_continuations),
                     "gold_idx_A": c,
                     "gold_idx_B": c,
                     "label_A": lbl,
@@ -207,8 +196,9 @@ def build_two_rule_conflict_benchmark(
 
     return {
         "seed": seed,
+        "multi_token": bool(multi_token),
         "labels": list(RULE_LABELS),
-        "continuations": list(RULE_CONTINUATIONS),
+        "continuations": list(active_continuations),
         "noun_splits": noun_splits,
         "train": train_rows,
         "dev": dev_rows,

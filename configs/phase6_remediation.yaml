@@ -1,0 +1,40 @@
+phase: "Phase 1/5/6 Remediation"
+experiment_name: phase6_remediation_7b
+module: scripts.run_phase6_remediation_7b
+kaggle_slug: platonic-crispr-phase-6-remediation-7b
+hardware: "NVIDIA RTX PRO 6000 Blackwell (96 GB VRAM, offline GGA)"
+models:
+  donor: Meta-Llama-3.1-8B
+  host_transformer: Mistral-7B-v0.3
+  host_ssm: Falcon-Mamba-7B
+seed: 42
+remediations:
+  fair_warmstart:
+    lr_grid: [1.0e-5, 5.0e-5, 2.0e-4]
+    dev_pilot_steps: 10
+    dev_eval_items: 200
+    dev_ppl_guardrail_pct: 15.0
+    null_reg_weight: 0.25
+    checkpoints: [0, 1, 5, 10, 50]
+    methods:
+      - scratch
+      - correct_direct
+      - correct_frozen_prior_plus_zero_resid
+      - wrong_direct
+      - norm_matched_random_direct
+  cached_kv_prefix_icl:
+    k_shots: 5
+    shadow_equivalence_check: true
+  nonleaky_rms_reachability_probe:
+    probe_source: "disjoint sci_dev (2 sets x 24 items, zero arc_test leakage)"
+    rel_eta: 0.05
+    scale_stability_ratio: 0.5
+    matched_sites_llama_to_mamba:
+      12: 34
+      20: 46
+      24: 50
+      28: 52
+  multitoken_two_rule_2x2:
+    continuations: [" Alpha Code", " Bravo Code", " Delta Code", " Gamma Code"]
+    byte_length: 11
+    harvest_modes: ["blind", "A", "B"]

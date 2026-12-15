@@ -358,9 +358,132 @@ class TestPhase2Phase3Phase4(unittest.TestCase):
         )
         res = run_experiment4_composition_suite(seed=42, n_inputs_per_pair=20)
         self.assertTrue(res["reversibility"]["bit_exact_rollback"])
+        self.assertTrue(res["reversibility"]["reinstall_matches_first_install"])
         self.assertTrue(res["persistence_across_restart"]["sha256_verified"])
+        self.assertEqual(res["persistence_across_restart"]["cross_process_child_exec_acc"], 1.0)
+        self.assertEqual(res["distractor_interference_4_modules"]["p1_after_distractor_uninstall_acc"], 1.0)
         self.assertGreater(res["summary_by_method"]["typed_feedback_host2_unseen_d48"]["noncommuting_pairs_acc"], 0.95)
         self.assertLess(res["summary_by_method"]["direct_addition"]["noncommuting_pairs_acc"], 0.40)
+
+    def test_remediation_regression_checks(self):
+        import numpy as np
+        from scripts.run_phase0_audit import verify_historical_json_claims
+        from src.phase1_channel_attribution import RULE_MULTITOKEN_CONTINUATIONS, build_two_rule_conflict_benchmark
+        from src.phase3_causal_interface import compute_reachable_projector_and_loss
+
+        # 1. Phase 0 historical verification must resolve non-null keys from saved Kaggle reports
+        hv = verify_historical_json_claims()
+        if "mistral_3seed" in hv:
+            self.assertAlmostEqual(hv["mistral_3seed"]["base_arc"], 0.5435, places=4)
+            self.assertAlmostEqual(hv["mistral_3seed"]["base_obqa"], 0.444, places=4)
+        if "controls_audit_7b" in hv:
+            self.assertAlmostEqual(hv["controls_audit_7b"]["mamba_sup_resid_step5_arc_pp"], 3.84, places=2)
+
+        # 2. Multi-token two-rule benchmark equal byte length (11 bytes)
+        self.assertEqual(len(RULE_MULTITOKEN_CONTINUATIONS), 4)
+        for c in RULE_MULTITOKEN_CONTINUATIONS:
+            self.assertEqual(len(c.encode("utf-8")), 11)
+        bm_mt = build_two_rule_conflict_benchmark(seed=42, multi_token=True, n_test_conflict=24, n_test_agree=8)
+        self.assertTrue(bm_mt["multi_token"])
+        self.assertEqual(bm_mt["continuations"], list(RULE_MULTITOKEN_CONTINUATIONS))
+
+        # 3. Locality-constrained reachable projector must mark directions blocked by J_protected as unreachable
+        J_t = np.eye(4, dtype=np.float64)
+        J_p = np.array([[1.0, 0.0, 0.0, 0.0]], dtype=np.float64)  # locks coord 0 to 0!
+        r_blocked = compute_reachable_projector_and_loss(J_t, np.array([1.0, 0.0, 0.0, 0.0]), lam=1e-4, J_protected=J_p)
+        r_free = compute_reachable_projector_and_loss(J_t, np.array([0.0, 1.0, 0.0, 0.0]), lam=1e-4, J_protected=J_p)
+        self.assertGreater(r_blocked["unreg_loss_frac"], 0.999)
+        self.assertLess(r_free["unreg_loss_frac"], 1e-6)
+
+    @unittest.skipUnless(HAS_TORCH, "Requires PyTorch")
+    def test_phase6_remediation_cached_icl_probe_and_dual_hooks_end_to_end(self):
+        """End-to-end smoke & shadow-equivalence test of Phase 6 Remediation GPU functions on tiny MistralForCausalLM."""
+        from transformers import MistralConfig, MistralForCausalLM
+        from scripts.run_phase6_remediation_7b import (
+            _DualFrozenPriorPlusTrainableResidualHooks,
+            _clone_past_kv,
+            evaluate_cached_prefix_5shot_icl,
+            probe_real_7b_reachability_basis_invariant,
+        )
+        from src.gate4_plasmid import RobustTopKPlasmid
+        from src.real_benchmarks import evaluate_mcq_benchmark
+
+        class _TinyCharTok:
+            pad_token_id = 0
+            eos_token_id = 1
+            pad_token = "<pad>"
+            eos_token = "<eos>"
+            padding_side = "right"
+
+            def encode(self, text: str, add_special_tokens: bool = True, **kwargs):
+                ids = [2 + (ord(ch) % 60) for ch in text]
+                return ([1] + ids) if add_special_tokens else ids
+
+            def __call__(self, texts, return_tensors="pt", padding=True, truncation=True, max_length=128):
+                seqs = [self.encode(t, add_special_tokens=True)[:max_length] for t in texts]
+                ml = max(len(s) for s in seqs)
+                inp = torch.zeros((len(seqs), ml), dtype=torch.long)
+                mask = torch.zeros((len(seqs), ml), dtype=torch.long)
+                for i, s in enumerate(seqs):
+                    inp[i, : len(s)] = torch.tensor(s, dtype=torch.long)
+                    mask[i, : len(s)] = 1
+                return {"input_ids": inp, "attention_mask": mask}
+
+        torch.manual_seed(0)
+        cfg = MistralConfig(
+            vocab_size=64, hidden_size=32, intermediate_size=64,
+            num_hidden_layers=2, num_attention_heads=4, num_key_value_heads=2,
+        )
+        model = MistralForCausalLM(cfg).eval()
+        tok = _TinyCharTok()
+        items = [
+            {"question": "Q1?", "choices": ["cat", "dog", "fox"], "gold_idx": 0},
+            {"question": "Q2?", "choices": ["red", "blu", "grn"], "gold_idx": 1},
+            {"question": "Q3?", "choices": ["sun", "sky", "sea"], "gold_idx": 2},
+        ]
+        prefix = "Question: Ex?\nAnswer: yes\n\n"
+
+        # 1. Cached KV-prefix 5-shot ICL must match uncached 5-shot ICL 100%
+        unc = evaluate_mcq_benchmark(model, tok, items, fewshot_prefix=prefix, batch_size=4, max_length=128, return_item_correct=True)
+        cac = evaluate_cached_prefix_5shot_icl(model, tok, items, prefix, batch_size=4)
+        self.assertEqual(unc["item_correct_norm"], cac["item_correct_norm"])
+        self.assertGreater(cac["prefix_tokens"], 5)
+
+        # 2. Basis-invariant non-leaky FD reachability probe
+        V_basis = torch.linalg.qr(torch.randn(32, 4))[0]
+        prb = probe_real_7b_reachability_basis_invariant(
+            model, tok, items, host_layer=1, basis_V=V_basis, layer_median_rms=0.5, rel_eta=0.05, batch_size=4
+        )
+        self.assertGreaterEqual(prb["unreg_loss_frac"], 0.0)
+        self.assertLessEqual(prb["unreg_loss_frac"], 1.0)
+        self.assertGreater(prb["scale_stability_cos_half_vs_full"], 0.95)
+
+        # 3. Dual frozen prior + zero-init trainable residual hooks preserve exact step-0 output AND pass gradients to trainable only
+        frozen_pl = RobustTopKPlasmid(d_model=32, d_latent=16, k=4)
+        with torch.no_grad():
+            frozen_pl.W_dec.weight.normal_(0.0, 0.05)
+        for p in frozen_pl.parameters():
+            p.requires_grad_(False)
+        train_pl = RobustTopKPlasmid(d_model=32, d_latent=16, k=4)  # W_dec == 0 at init!
+
+        x_ids = torch.tensor([[1, 5, 10, 15]], dtype=torch.long)
+        with torch.no_grad():
+            with _DualFrozenPriorPlusTrainableResidualHooks(model, {1: frozen_pl}, {1: train_pl}):
+                out_dual = model(input_ids=x_ids, use_cache=False).logits
+            # Compare against frozen prior alone (zero residual)
+            zero_pl = RobustTopKPlasmid(d_model=32, d_latent=16, k=4)
+            with _DualFrozenPriorPlusTrainableResidualHooks(model, {1: frozen_pl}, {1: zero_pl}):
+                out_prior = model(input_ids=x_ids, use_cache=False).logits
+        self.assertLess(float((out_dual - out_prior).abs().max().item()), 1e-6)
+
+        for p in model.parameters():
+            p.requires_grad_(False)
+        with _DualFrozenPriorPlusTrainableResidualHooks(model, {1: frozen_pl}, {1: train_pl}):
+            loss = model(input_ids=x_ids, use_cache=False).logits.pow(2).mean()
+            loss.backward()
+        self.assertIsNotNone(train_pl.W_dec.weight.grad)
+        self.assertGreater(float(train_pl.W_dec.weight.grad.abs().max().item()), 0.0)
+        self.assertIsNone(frozen_pl.W_dec.weight.grad)
 
 
 if __name__ == "__main__":

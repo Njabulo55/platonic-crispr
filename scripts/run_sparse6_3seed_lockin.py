@@ -516,24 +516,27 @@ def main() -> None:
     if getattr(args, "zone_residual_mode", "oof_kfold") == "oof_kfold":
         from src.research_manifest import compute_oof_zone_residuals
 
-        zone_groups = [
-            [l for l in target_layers if l < 16],
-            [l for l in target_layers if 16 <= l < 24],
-            [l for l in target_layers if l >= 24],
+        zone_defs_oof = [
+            (list(range(12, 16)), [l for l in target_layers if 12 <= l < 16]),
+            (list(range(16, 24)), [l for l in target_layers if 16 <= l < 24]),
+            (list(range(24, min(32, n_layers_a))), [l for l in target_layers if l >= 24]),
         ]
-        for z_idx_g, z_layers in enumerate(zone_groups):
-            if not z_layers:
+        for z_idx_g, (all_z_layers, eval_z_layers) in enumerate(zone_defs_oof):
+            fit_z_layers = [l for l in all_z_layers if l in a_mlp_tr and l in b_mlp_tr]
+            if not eval_z_layers or not fit_z_layers:
                 continue
             z_oof, z_oof_stats = compute_oof_zone_residuals(
-                zone_layers_a=z_layers,
-                layer_map={l: l for l in z_layers},
+                zone_layers_a=fit_z_layers,
+                layer_map={l: l for l in fit_z_layers},
                 h_a_by_layer=a_mlp_tr,
                 h_b_by_layer=b_mlp_tr,
                 s_in_by_layer=s_in_by_layer,
                 n_folds=5,
                 seed=42 + z_idx_g,
+                eval_layers_a=eval_z_layers,
+                estimate_scale_in_fold=True,
             )
-            for l in z_layers:
+            for l in eval_z_layers:
                 oof_3z[l] = z_oof[l]
                 layer_geometry_summary[f"L{l:02d}"]["z3_oof_kfold_cos"] = z_oof_stats[l]["oof_zone_centered_cos"]
                 layer_geometry_summary[f"L{l:02d}"]["z3_oof_kfold_err_sig"] = z_oof_stats[l]["oof_zone_err_to_sig"]

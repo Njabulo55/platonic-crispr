@@ -4,7 +4,6 @@ import math
 from typing import Any, Dict, List, Optional
 
 import torch
-from datasets import load_dataset
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
 from src.gate3_procrustes import ProcrustesMap
@@ -105,6 +104,8 @@ def load_wikitext2_chunks(
 
         text = Path(local_text_path).read_text(encoding="utf-8")
     else:
+        from datasets import load_dataset
+
         ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="test")
         text = "\n\n".join(x for x in ds["text"] if len(x.strip()) > 0)
     ids = tokenizer.encode(text, add_special_tokens=False)

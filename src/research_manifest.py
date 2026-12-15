@@ -499,9 +499,11 @@ def compute_oof_zone_residuals(
     layer_map: Dict[int, int],
     h_a_by_layer: Dict[int, Any],
     h_b_by_layer: Dict[int, Any],
-    s_in_by_layer: Dict[int, float],
+    s_in_by_layer: Optional[Dict[int, float]] = None,
     n_folds: int = 5,
     seed: int = 42,
+    eval_layers_a: Optional[Sequence[int]] = None,
+    estimate_scale_in_fold: bool = True,
 ) -> Tuple[Dict[int, Any], Dict[int, Dict[str, float]]]:
     """
     Computes genuine K-fold out-of-fold residuals for pooled multi-layer zone Procrustes
@@ -509,24 +511,27 @@ def compute_oof_zone_residuals(
     were previously labeled `oof_residual`).
 
     For each fold k:
-      1. Fit pooled orthogonal rotation R_z^{(k)} on training anchors across all layers in the zone.
-      2. Compute zone means mu_a^{(k)}, mu_b^{(k)} strictly on the training fold.
-      3. Evaluate residuals E_l[val_idx] = (B_l[val_idx] @ R_z^{(k)} - mu_b_rot^{(k)}) / s_l - (A_l[val_idx] - mu_a^{(k)}).
+      1. Fit pooled orthogonal rotation R_z^{(k)} on training anchors across all layers in `zone_layers_a`.
+      2. Compute per-layer means mu_a^{(k)}, mu_b^{(k)} and (when `estimate_scale_in_fold=True`)
+         median-RMS scale s_l^{(k)} strictly on the training fold `tr_idx` (zero fold leakage).
+      3. Evaluate residuals E_l[val_idx] = (B_l[val_idx] - mu_b^{(k)}) @ R_z^{(k)} / s_l^{(k)} - (A_l[val_idx] - mu_a^{(k)})
+         for every layer in `eval_layers_a` (defaults to `zone_layers_a`).
     """
     import torch
     import torch.nn.functional as F
 
-    layers = [int(l) for l in zone_layers_a]
-    n_anchors = int(h_a_by_layer[layers[0]].shape[0])
-    d_model = int(h_a_by_layer[layers[0]].shape[1])
+    fit_layers = [int(l) for l in zone_layers_a]
+    out_layers = [int(l) for l in (eval_layers_a if eval_layers_a is not None else fit_layers)]
+    n_anchors = int(h_a_by_layer[fit_layers[0]].shape[0])
+    d_model = int(h_a_by_layer[fit_layers[0]].shape[1])
     k_folds = max(2, min(int(n_folds), n_anchors))
 
     gen = torch.Generator(device="cpu").manual_seed(int(seed))
     perm = torch.randperm(n_anchors, generator=gen)
     folds = torch.chunk(perm, k_folds)
 
-    oof_residuals: Dict[int, torch.Tensor] = {l: torch.zeros((n_anchors, d_model), dtype=torch.float32) for l in layers}
-    oof_uhat: Dict[int, torch.Tensor] = {l: torch.zeros((n_anchors, d_model), dtype=torch.float32) for l in layers}
+    oof_residuals: Dict[int, torch.Tensor] = {l: torch.zeros((n_anchors, d_model), dtype=torch.float32) for l in out_layers}
+    oof_uhat: Dict[int, torch.Tensor] = {l: torch.zeros((n_anchors, d_model), dtype=torch.float32) for l in out_layers}
 
     with torch.no_grad():
         for f_idx in range(k_folds):
@@ -538,7 +543,8 @@ def compute_oof_zone_residuals(
             cov = torch.zeros((d_model, d_model), dtype=torch.float32)
             mu_a_fold: Dict[int, torch.Tensor] = {}
             mu_b_fold: Dict[int, torch.Tensor] = {}
-            for la in layers:
+            s_fold: Dict[int, float] = {}
+            for la in fit_layers:
                 lb = int(layer_map[la])
                 a_tr = h_a_by_layer[la][tr_idx].detach().cpu().float()
                 b_tr = h_b_by_layer[lb][tr_idx].detach().cpu().float()
@@ -548,23 +554,39 @@ def compute_oof_zone_residuals(
                 mu_b_fold[la] = mb
                 ac = a_tr - ma
                 bc = b_tr - mb
+                if estimate_scale_in_fold or s_in_by_layer is None or la not in s_in_by_layer:
+                    rms_a = float(ac.pow(2).mean(dim=-1).sqrt().median().item())
+                    rms_b = float(bc.pow(2).mean(dim=-1).sqrt().median().item())
+                    s_fold[la] = max(rms_b / max(rms_a, 1e-8), 1e-8)
+                else:
+                    s_fold[la] = max(float(s_in_by_layer[la]), 1e-8)
                 cov += bc.T @ ac
 
             U, _, Vt = torch.linalg.svd(cov, full_matrices=False)
             R_z = (U @ Vt).contiguous()
 
-            for la in layers:
+            for la in out_layers:
                 lb = int(layer_map[la])
                 a_va = h_a_by_layer[la][val_idx].detach().cpu().float()
                 b_va = h_b_by_layer[lb][val_idx].detach().cpu().float()
-                s_l = max(float(s_in_by_layer[la]), 1e-8)
-                u_hat = ((b_va - mu_b_fold[la]) @ R_z) / s_l
+                if la not in mu_a_fold:
+                    a_tr = h_a_by_layer[la][tr_idx].detach().cpu().float()
+                    b_tr = h_b_by_layer[lb][tr_idx].detach().cpu().float()
+                    mu_a_fold[la] = a_tr.mean(dim=0, keepdim=True)
+                    mu_b_fold[la] = b_tr.mean(dim=0, keepdim=True)
+                    if estimate_scale_in_fold or s_in_by_layer is None or la not in s_in_by_layer:
+                        rms_a = float((a_tr - mu_a_fold[la]).pow(2).mean(dim=-1).sqrt().median().item())
+                        rms_b = float((b_tr - mu_b_fold[la]).pow(2).mean(dim=-1).sqrt().median().item())
+                        s_fold[la] = max(rms_b / max(rms_a, 1e-8), 1e-8)
+                    else:
+                        s_fold[la] = max(float(s_in_by_layer[la]), 1e-8)
+                u_hat = ((b_va - mu_b_fold[la]) @ R_z) / s_fold[la]
                 a_c = a_va - mu_a_fold[la]
                 oof_uhat[la][val_idx] = u_hat
                 oof_residuals[la][val_idx] = u_hat - a_c
 
     stats: Dict[int, Dict[str, float]] = {}
-    for la in layers:
+    for la in out_layers:
         a_all = h_a_by_layer[la].detach().cpu().float()
         a_c = a_all - a_all.mean(dim=0, keepdim=True)
         oof_cos = float(F.cosine_similarity(oof_uhat[la], a_c, dim=-1).mean().item())

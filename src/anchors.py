@@ -4,7 +4,6 @@ import re
 from typing import Dict, List, Tuple
 
 import torch
-from datasets import load_dataset
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
 from src.canonicalize import get_num_layers, get_transformer_blocks, is_falcon_mamba, is_hf_olmo
@@ -103,6 +102,8 @@ def load_anchor_prompts(
         raise ValueError(f"Unsupported anchor_style={anchor_style!r}")
 
     rng = random.Random(seed)
+    from datasets import load_dataset
+
     ds = load_dataset("rajpurkar/squad", split="train").shuffle(seed=seed)
     seen: set[str] = set()
     prompts: List[str] = []

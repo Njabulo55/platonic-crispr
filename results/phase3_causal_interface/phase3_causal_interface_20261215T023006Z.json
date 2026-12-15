@@ -1,0 +1,815 @@
+{
+  "manifest": {
+    "schema_version": "platonic_crispr_manifest_v1",
+    "timestamp_utc": "2026-12-15T02:30:21.783231+00:00",
+    "experiment_name": "phase3_causal_interface",
+    "phase": "Phase 3",
+    "run_id": "20261215T023006Z",
+    "git": {
+      "commit": "7cb9b52aefed1247167a79151dd7368c6a67ff5a",
+      "branch": "main",
+      "dirty": true
+    },
+    "config": {
+      "seeds": [
+        42,
+        123,
+        777
+      ],
+      "out_dir": "results/phase3_causal_interface"
+    },
+    "config_sha256": "b5a5896d05a1422477fa960a89f7196b197aadca148696a33eb67003893b7269",
+    "seeds": [
+      42,
+      123,
+      777
+    ],
+    "models": {},
+    "datasets": {},
+    "precision": {
+      "dtype": "float32",
+      "deterministic_flags": true
+    },
+    "budgets": {},
+    "calibration_provenance": {},
+    "selection_policy": {},
+    "preregistration": {
+      "primary_hypothesis": "Reachable-subspace loss_i(b) estimated strictly from task-independent finite-difference probes prospectively predicts unseen-task transfer success and host-by-task crossovers better than Procrustes cosine, CKA, and geometry regression; targeted observer and actuator rescues reverse predicted failures."
+    },
+    "environment": {
+      "versions": {
+        "python": "3.12.12",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "machine": "AMD64",
+        "cpu_count": "12",
+        "torch": "2.15.0+cpu",
+        "transformers": "5.27.1",
+        "peft": "0.22.0",
+        "datasets": null,
+        "accelerate": "1.16.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "sklearn": null
+      },
+      "hardware": {
+        "cuda_available": false,
+        "device_count": 0,
+        "devices": []
+      }
+    },
+    "resources": {
+      "wall_time_sec": 1.3,
+      "peak_memory_mb": null,
+      "compute_estimate": {}
+    }
+  },
+  "aggregate": {
+    "spearman_reachable_reg_loss": {
+      "mean": 0.9998,
+      "std": 0.0001,
+      "per_seed": [
+        0.9999,
+        0.9997,
+        0.9999
+      ]
+    },
+    "spearman_reachable_unreg_loss": {
+      "mean": 0.979,
+      "std": 0.0039,
+      "per_seed": [
+        0.9749,
+        0.9827,
+        0.9794
+      ]
+    },
+    "spearman_procrustes_cos": {
+      "mean": -0.1846,
+      "std": 0.0348,
+      "per_seed": [
+        -0.2102,
+        -0.145,
+        -0.1986
+      ]
+    },
+    "spearman_linear_cka": {
+      "mean": -0.1846,
+      "std": 0.0348,
+      "per_seed": [
+        -0.2102,
+        -0.145,
+        -0.1986
+      ]
+    },
+    "spearman_geometry_ols": {
+      "mean": 0.4081,
+      "std": 0.0843,
+      "per_seed": [
+        0.5046,
+        0.3485,
+        0.3713
+      ]
+    },
+    "r2_reachable_reg_loss": {
+      "mean": 1.0,
+      "std": 0.0001,
+      "per_seed": [
+        1.0,
+        0.9999,
+        1.0
+      ]
+    },
+    "r2_procrustes_cos": {
+      "mean": 0.0182,
+      "std": 0.0119,
+      "per_seed": [
+        0.0317,
+        0.009,
+        0.0139
+      ]
+    },
+    "hidden_bit_blind_acc": {
+      "mean": 0.5053,
+      "std": 0.0121,
+      "per_seed": [
+        0.494,
+        0.518,
+        0.504
+      ]
+    },
+    "hidden_bit_rescued_acc": {
+      "mean": 1.0,
+      "std": 0.0,
+      "per_seed": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "actuation_before_acc": {
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "actuation_rescued_acc": {
+      "mean": 0.9991,
+      "std": 0.0001,
+      "per_seed": [
+        0.9991,
+        0.999,
+        0.9991
+      ]
+    },
+    "max_protected_leak_norm": {
+      "mean": 0.0135,
+      "std": 0.0064,
+      "per_seed": [
+        0.0072,
+        0.02,
+        0.0131
+      ]
+    },
+    "all_seeds_crossover_verified": true
+  },
+  "per_seed": {
+    "42": {
+      "psr_and_toggle": {
+        "psr_rank_obstruction": {
+          "host1_true_rank": 1,
+          "host2_true_rank": 1,
+          "stack_true_rank": 2,
+          "host1_rank1_frob_residual": 0.0785,
+          "host2_rank1_frob_residual": 0.0791,
+          "stack_rank1_frob_residual": 1.6922,
+          "frob_estimation_bound_99pct": 0.7417,
+          "certified_true_rank1_residual_lower_bound": 0.9504,
+          "shared_rank1_decoder_rejected": true
+        },
+        "binary_toggle_control_obstruction": {
+          "best_additive_shift": 0.0,
+          "additive_control_mse": 1.0,
+          "affine_operator_mse": 0.0
+        }
+      },
+      "crossover_and_rescue": {
+        "hosts_summary": [
+          {
+            "name": "Host1_HighCos_FF_d32",
+            "arch": "feedforward",
+            "d_hidden": 32,
+            "procrustes_cos": 0.9763,
+            "cka": 0.9899,
+            "procrustes_rel_res": 0.199,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99999,
+              "eta=1.5": 0.99996
+            }
+          },
+          {
+            "name": "Host2_LowCos_SSM_d48",
+            "arch": "recurrent_ssm",
+            "d_hidden": 48,
+            "procrustes_cos": 0.283,
+            "cka": 0.2961,
+            "procrustes_rel_res": 1.0936,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99988,
+              "eta=1.5": 0.99931
+            }
+          },
+          {
+            "name": "Host3_Balanced_Wide_d64",
+            "arch": "feedforward",
+            "d_hidden": 64,
+            "procrustes_cos": 0.685,
+            "cka": 0.7356,
+            "procrustes_rel_res": 0.7076,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99999,
+              "eta=1.5": 0.99996
+            }
+          },
+          {
+            "name": "Host4_MissingActuatorX_d32",
+            "arch": "feedforward",
+            "d_hidden": 32,
+            "procrustes_cos": 0.9434,
+            "cka": 0.9734,
+            "procrustes_rel_res": 0.3118,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99998,
+              "eta=1.5": 0.99996
+            }
+          }
+        ],
+        "prospective_predictor_comparison": {
+          "reachable_reg_loss (theory)": {
+            "spearman_rho": 0.9999,
+            "p_value": 1.3951e-182,
+            "linear_r2": 1.0
+          },
+          "reachable_unreg_loss (theory)": {
+            "spearman_rho": 0.9749,
+            "p_value": 3.697e-63,
+            "linear_r2": 0.9607
+          },
+          "procrustes_cosine": {
+            "spearman_rho": -0.2102,
+            "p_value": 0.039828,
+            "linear_r2": 0.0317
+          },
+          "linear_cka": {
+            "spearman_rho": -0.2102,
+            "p_value": 0.039828,
+            "linear_r2": 0.0265
+          },
+          "alignment_residual": {
+            "spearman_rho": -0.2102,
+            "p_value": 0.039828,
+            "linear_r2": 0.0462
+          },
+          "base_competence": {
+            "spearman_rho": -0.4453,
+            "p_value": 5.452e-06,
+            "linear_r2": 0.1803
+          },
+          "intervention_norm": {
+            "spearman_rho": 0.2631,
+            "p_value": 0.0096094,
+            "linear_r2": 0.0444
+          },
+          "ordinary_geometry_regression_heldout": {
+            "spearman_rho": 0.5046,
+            "linear_r2": 0.2244
+          }
+        },
+        "host_by_task_crossover": {
+          "Host1_HighCos_d32": {
+            "procrustes_cos": 0.9763,
+            "cka": 0.9899,
+            "Family_X_pred_loss": 0.8775,
+            "Family_X_actual_success": 0.1225,
+            "Family_Y_pred_loss": 0.3407,
+            "Family_Y_actual_success": 0.6596
+          },
+          "Host2_LowCos_SSM_d48": {
+            "procrustes_cos": 0.283,
+            "cka": 0.2961,
+            "Family_X_pred_loss": 0.3573,
+            "Family_X_actual_success": 0.64,
+            "Family_Y_pred_loss": 0.8242,
+            "Family_Y_actual_success": 0.1758
+          },
+          "crossover_gap_X": 0.5175,
+          "crossover_gap_Y": 0.4838,
+          "crossover_verified": true
+        },
+        "hard_locality_max_protected_leak": 0.007185,
+        "shared_reachable_subspace": {
+          "n_hosts": 3,
+          "test_dim": 12,
+          "bottom_k_mean_unreachable_eigvals": [
+            0.33333,
+            0.33333,
+            0.33333,
+            0.33333
+          ],
+          "bottom_k_max_minority_host_loss": [
+            0.5,
+            0.5,
+            0.50001,
+            0.5
+          ],
+          "exact_intersection_dim": 0
+        },
+        "hidden_state_counterexample_rescue": {
+          "n_trials": 500,
+          "observer_blind_acc": 0.494,
+          "observer_rescued_acc": 1.0,
+          "representation_similarity_changed": false
+        },
+        "actuation_failure_targeted_rescue": {
+          "host4_family_X_before_acc": 0.0,
+          "host4_task0_pred_loss_after_1dir": 0.0023,
+          "host4_task0_actual_success_after_1dir": 0.9991
+        },
+        "teacher_forced_vs_autonomous_rollout": [
+          {
+            "horizon_H": 1,
+            "teacher_forced_step_err": 0.065,
+            "autonomous_trajectory_err": 0.065,
+            "theoretical_union_path_bound": 0.065,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 2,
+            "teacher_forced_step_err": 0.0475,
+            "autonomous_trajectory_err": 0.285,
+            "theoretical_union_path_bound": 0.095,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 4,
+            "teacher_forced_step_err": 0.0481,
+            "autonomous_trajectory_err": 0.725,
+            "theoretical_union_path_bound": 0.1925,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 6,
+            "teacher_forced_step_err": 0.0462,
+            "autonomous_trajectory_err": 0.89,
+            "theoretical_union_path_bound": 0.2775,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 8,
+            "teacher_forced_step_err": 0.0553,
+            "autonomous_trajectory_err": 0.9575,
+            "theoretical_union_path_bound": 0.4425,
+            "exposure_shift_exceeds_tf_step_err": true
+          }
+        ]
+      }
+    },
+    "123": {
+      "psr_and_toggle": {
+        "psr_rank_obstruction": {
+          "host1_true_rank": 1,
+          "host2_true_rank": 1,
+          "stack_true_rank": 2,
+          "host1_rank1_frob_residual": 0.0907,
+          "host2_rank1_frob_residual": 0.0823,
+          "stack_rank1_frob_residual": 1.6906,
+          "frob_estimation_bound_99pct": 0.7417,
+          "certified_true_rank1_residual_lower_bound": 0.9488,
+          "shared_rank1_decoder_rejected": true
+        },
+        "binary_toggle_control_obstruction": {
+          "best_additive_shift": 0.0,
+          "additive_control_mse": 1.0,
+          "affine_operator_mse": 0.0
+        }
+      },
+      "crossover_and_rescue": {
+        "hosts_summary": [
+          {
+            "name": "Host1_HighCos_FF_d32",
+            "arch": "feedforward",
+            "d_hidden": 32,
+            "procrustes_cos": 0.9771,
+            "cka": 0.9891,
+            "procrustes_rel_res": 0.2009,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99998,
+              "eta=1.5": 0.99995
+            }
+          },
+          {
+            "name": "Host2_LowCos_SSM_d48",
+            "arch": "recurrent_ssm",
+            "d_hidden": 48,
+            "procrustes_cos": 0.2943,
+            "cka": 0.3024,
+            "procrustes_rel_res": 1.0931,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99988,
+              "eta=1.5": 0.9993
+            }
+          },
+          {
+            "name": "Host3_Balanced_Wide_d64",
+            "arch": "feedforward",
+            "d_hidden": 64,
+            "procrustes_cos": 0.6864,
+            "cka": 0.7363,
+            "procrustes_rel_res": 0.7176,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99999,
+              "eta=1.5": 0.99996
+            }
+          },
+          {
+            "name": "Host4_MissingActuatorX_d32",
+            "arch": "feedforward",
+            "d_hidden": 32,
+            "procrustes_cos": 0.9435,
+            "cka": 0.9738,
+            "procrustes_rel_res": 0.3146,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99999,
+              "eta=1.5": 0.99996
+            }
+          }
+        ],
+        "prospective_predictor_comparison": {
+          "reachable_reg_loss (theory)": {
+            "spearman_rho": 0.9997,
+            "p_value": 1.5665e-154,
+            "linear_r2": 0.9999
+          },
+          "reachable_unreg_loss (theory)": {
+            "spearman_rho": 0.9827,
+            "p_value": 1.1218e-70,
+            "linear_r2": 0.967
+          },
+          "procrustes_cosine": {
+            "spearman_rho": -0.145,
+            "p_value": 0.15882,
+            "linear_r2": 0.009
+          },
+          "linear_cka": {
+            "spearman_rho": -0.145,
+            "p_value": 0.15882,
+            "linear_r2": 0.0057
+          },
+          "alignment_residual": {
+            "spearman_rho": -0.145,
+            "p_value": 0.15882,
+            "linear_r2": 0.0207
+          },
+          "base_competence": {
+            "spearman_rho": -0.3842,
+            "p_value": 0.00011136,
+            "linear_r2": 0.1689
+          },
+          "intervention_norm": {
+            "spearman_rho": 0.1728,
+            "p_value": 0.092263,
+            "linear_r2": 0.0164
+          },
+          "ordinary_geometry_regression_heldout": {
+            "spearman_rho": 0.3485,
+            "linear_r2": 0.1933
+          }
+        },
+        "host_by_task_crossover": {
+          "Host1_HighCos_d32": {
+            "procrustes_cos": 0.9771,
+            "cka": 0.9891,
+            "Family_X_pred_loss": 0.8618,
+            "Family_X_actual_success": 0.1382,
+            "Family_Y_pred_loss": 0.2498,
+            "Family_Y_actual_success": 0.7516
+          },
+          "Host2_LowCos_SSM_d48": {
+            "procrustes_cos": 0.2943,
+            "cka": 0.3024,
+            "Family_X_pred_loss": 0.2301,
+            "Family_X_actual_success": 0.7739,
+            "Family_Y_pred_loss": 0.8414,
+            "Family_Y_actual_success": 0.1586
+          },
+          "crossover_gap_X": 0.6357,
+          "crossover_gap_Y": 0.593,
+          "crossover_verified": true
+        },
+        "hard_locality_max_protected_leak": 0.020041,
+        "shared_reachable_subspace": {
+          "n_hosts": 3,
+          "test_dim": 12,
+          "bottom_k_mean_unreachable_eigvals": [
+            0.33333,
+            0.33333,
+            0.33333,
+            0.33333
+          ],
+          "bottom_k_max_minority_host_loss": [
+            0.5,
+            0.50002,
+            0.50002,
+            0.5
+          ],
+          "exact_intersection_dim": 0
+        },
+        "hidden_state_counterexample_rescue": {
+          "n_trials": 500,
+          "observer_blind_acc": 0.518,
+          "observer_rescued_acc": 1.0,
+          "representation_similarity_changed": false
+        },
+        "actuation_failure_targeted_rescue": {
+          "host4_family_X_before_acc": 0.0,
+          "host4_task0_pred_loss_after_1dir": 0.0023,
+          "host4_task0_actual_success_after_1dir": 0.999
+        },
+        "teacher_forced_vs_autonomous_rollout": [
+          {
+            "horizon_H": 1,
+            "teacher_forced_step_err": 0.0175,
+            "autonomous_trajectory_err": 0.0175,
+            "theoretical_union_path_bound": 0.0525,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 2,
+            "teacher_forced_step_err": 0.0512,
+            "autonomous_trajectory_err": 0.33,
+            "theoretical_union_path_bound": 0.105,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 4,
+            "teacher_forced_step_err": 0.0387,
+            "autonomous_trajectory_err": 0.7575,
+            "theoretical_union_path_bound": 0.21,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 6,
+            "teacher_forced_step_err": 0.0542,
+            "autonomous_trajectory_err": 0.8975,
+            "theoretical_union_path_bound": 0.325,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 8,
+            "teacher_forced_step_err": 0.0512,
+            "autonomous_trajectory_err": 0.97,
+            "theoretical_union_path_bound": 0.42,
+            "exposure_shift_exceeds_tf_step_err": true
+          }
+        ]
+      }
+    },
+    "777": {
+      "psr_and_toggle": {
+        "psr_rank_obstruction": {
+          "host1_true_rank": 1,
+          "host2_true_rank": 1,
+          "stack_true_rank": 2,
+          "host1_rank1_frob_residual": 0.0837,
+          "host2_rank1_frob_residual": 0.0916,
+          "stack_rank1_frob_residual": 1.6717,
+          "frob_estimation_bound_99pct": 0.7417,
+          "certified_true_rank1_residual_lower_bound": 0.9299,
+          "shared_rank1_decoder_rejected": true
+        },
+        "binary_toggle_control_obstruction": {
+          "best_additive_shift": 0.0,
+          "additive_control_mse": 1.0,
+          "affine_operator_mse": 0.0
+        }
+      },
+      "crossover_and_rescue": {
+        "hosts_summary": [
+          {
+            "name": "Host1_HighCos_FF_d32",
+            "arch": "feedforward",
+            "d_hidden": 32,
+            "procrustes_cos": 0.9768,
+            "cka": 0.9899,
+            "procrustes_rel_res": 0.1995,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99998,
+              "eta=1.5": 0.99996
+            }
+          },
+          {
+            "name": "Host2_LowCos_SSM_d48",
+            "arch": "recurrent_ssm",
+            "d_hidden": 48,
+            "procrustes_cos": 0.2812,
+            "cka": 0.2894,
+            "procrustes_rel_res": 1.1008,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99991,
+              "eta=1.5": 0.99927
+            }
+          },
+          {
+            "name": "Host3_Balanced_Wide_d64",
+            "arch": "feedforward",
+            "d_hidden": 64,
+            "procrustes_cos": 0.7003,
+            "cka": 0.7398,
+            "procrustes_rel_res": 0.7062,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99998,
+              "eta=1.5": 0.99995
+            }
+          },
+          {
+            "name": "Host4_MissingActuatorX_d32",
+            "arch": "feedforward",
+            "d_hidden": 32,
+            "procrustes_cos": 0.9479,
+            "cka": 0.9753,
+            "procrustes_rel_res": 0.3057,
+            "scale_stability_cos": {
+              "eta=0.001": 1.0,
+              "eta=0.01": 1.0,
+              "eta=0.1": 1.0,
+              "eta=0.5": 0.99999,
+              "eta=1.5": 0.99996
+            }
+          }
+        ],
+        "prospective_predictor_comparison": {
+          "reachable_reg_loss (theory)": {
+            "spearman_rho": 0.9999,
+            "p_value": 6.7848e-187,
+            "linear_r2": 1.0
+          },
+          "reachable_unreg_loss (theory)": {
+            "spearman_rho": 0.9794,
+            "p_value": 4.2728e-67,
+            "linear_r2": 0.9562
+          },
+          "procrustes_cosine": {
+            "spearman_rho": -0.1986,
+            "p_value": 0.052419,
+            "linear_r2": 0.0139
+          },
+          "linear_cka": {
+            "spearman_rho": -0.1986,
+            "p_value": 0.052419,
+            "linear_r2": 0.0111
+          },
+          "alignment_residual": {
+            "spearman_rho": -0.1986,
+            "p_value": 0.052419,
+            "linear_r2": 0.0287
+          },
+          "base_competence": {
+            "spearman_rho": -0.3847,
+            "p_value": 0.00010874,
+            "linear_r2": 0.1495
+          },
+          "intervention_norm": {
+            "spearman_rho": 0.1609,
+            "p_value": 0.11742,
+            "linear_r2": 0.0156
+          },
+          "ordinary_geometry_regression_heldout": {
+            "spearman_rho": 0.3713,
+            "linear_r2": 0.1792
+          }
+        },
+        "host_by_task_crossover": {
+          "Host1_HighCos_d32": {
+            "procrustes_cos": 0.9768,
+            "cka": 0.9899,
+            "Family_X_pred_loss": 0.8497,
+            "Family_X_actual_success": 0.1504,
+            "Family_Y_pred_loss": 0.4201,
+            "Family_Y_actual_success": 0.5798
+          },
+          "Host2_LowCos_SSM_d48": {
+            "procrustes_cos": 0.2812,
+            "cka": 0.2894,
+            "Family_X_pred_loss": 0.3846,
+            "Family_X_actual_success": 0.6172,
+            "Family_Y_pred_loss": 0.8159,
+            "Family_Y_actual_success": 0.1841
+          },
+          "crossover_gap_X": 0.4668,
+          "crossover_gap_Y": 0.3957,
+          "crossover_verified": true
+        },
+        "hard_locality_max_protected_leak": 0.013143,
+        "shared_reachable_subspace": {
+          "n_hosts": 3,
+          "test_dim": 12,
+          "bottom_k_mean_unreachable_eigvals": [
+            0.33333,
+            0.33333,
+            0.33333,
+            0.33333
+          ],
+          "bottom_k_max_minority_host_loss": [
+            0.5,
+            0.50002,
+            0.50003,
+            0.5
+          ],
+          "exact_intersection_dim": 0
+        },
+        "hidden_state_counterexample_rescue": {
+          "n_trials": 500,
+          "observer_blind_acc": 0.504,
+          "observer_rescued_acc": 1.0,
+          "representation_similarity_changed": false
+        },
+        "actuation_failure_targeted_rescue": {
+          "host4_family_X_before_acc": 0.0,
+          "host4_task0_pred_loss_after_1dir": 0.0023,
+          "host4_task0_actual_success_after_1dir": 0.9991
+        },
+        "teacher_forced_vs_autonomous_rollout": [
+          {
+            "horizon_H": 1,
+            "teacher_forced_step_err": 0.0525,
+            "autonomous_trajectory_err": 0.0525,
+            "theoretical_union_path_bound": 0.0525,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 2,
+            "teacher_forced_step_err": 0.0488,
+            "autonomous_trajectory_err": 0.315,
+            "theoretical_union_path_bound": 0.0975,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 4,
+            "teacher_forced_step_err": 0.0444,
+            "autonomous_trajectory_err": 0.7475,
+            "theoretical_union_path_bound": 0.1775,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 6,
+            "teacher_forced_step_err": 0.0533,
+            "autonomous_trajectory_err": 0.9025,
+            "theoretical_union_path_bound": 0.32,
+            "exposure_shift_exceeds_tf_step_err": true
+          },
+          {
+            "horizon_H": 8,
+            "teacher_forced_step_err": 0.05,
+            "autonomous_trajectory_err": 0.97,
+            "theoretical_union_path_bound": 0.4,
+            "exposure_shift_exceeds_tf_step_err": true
+          }
+        ]
+      }
+    }
+  }
+}

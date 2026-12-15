@@ -137,10 +137,11 @@ def verify_historical_json_claims() -> Dict[str, Any]:
         z3_arc = [float(per_seed[s]["three_zone_pure_id"]["plasmid_test_once"]["arc_gain_pp"]) for s in ("42", "123", "777")]
         z3_obqa = [float(per_seed[s]["three_zone_pure_id"]["plasmid_test_once"]["obqa_gain_pp"]) for s in ("42", "123", "777")]
         agg = d.get("aggregate_3seed_summary", {})
+        base_b = d.get("base_host_b", {})
         checks["mistral_3seed"] = {
             "run_id": d.get("run_id"),
-            "base_arc": d.get("base_host_b", {}).get("arc_acc_norm"),
-            "base_obqa": d.get("base_host_b", {}).get("obqa_acc_norm"),
+            "base_arc": base_b.get("arc_challenge_test", {}).get("acc_norm"),
+            "base_obqa": base_b.get("openbookqa_test", {}).get("acc_norm"),
             "per_seed_z3_arc_pp": z3_arc,
             "recomputed_mean_arc_pp": round(sum(z3_arc) / len(z3_arc), 4),
             "per_seed_z3_obqa_pp": z3_obqa,
@@ -174,7 +175,7 @@ def verify_historical_json_claims() -> Dict[str, Any]:
     aud_path = REPO_ROOT / "results" / "kaggle" / "platonic-crispr-audit-7b-gga" / "controls_ceilings_audit_7b_20261213T223103Z.json"
     if aud_path.is_file():
         d = json.loads(aud_path.read_text(encoding="utf-8"))
-        h = d.get("headline", {})
+        h = d.get("headline_summary") or d.get("headline") or {}
         checks["controls_audit_7b"] = {
             "run_id": d.get("run_id"),
             "mistral_b4_6m_300_arc": h.get("block_a_mistral_3seed_b4_6matched_300step", {}).get("arc_gain_pp"),

@@ -86,7 +86,8 @@ class TestRepoSyntaxAndImports(unittest.TestCase):
         self.assertGreaterEqual(len(nb["cells"]), 5)
 
         sh_path = REPO_ROOT / "scripts" / "run_pipeline.sh"
-        proc = subprocess.run(["bash", "-n", str(sh_path)], capture_output=True, text=True)
+        self.assertTrue(sh_path.is_file(), f"Missing {sh_path}")
+        proc = subprocess.run(["bash", "-n", "scripts/run_pipeline.sh"], cwd=str(REPO_ROOT), capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, msg=proc.stderr)
 
     def test_yaml_configs_exist_and_nonempty(self):

@@ -1350,7 +1350,11 @@ def main() -> None:
         ref_path = Path(args.reference_mistral_report)
         if ref_path.is_file():
             ref_data = json.loads(ref_path.read_text(encoding="utf-8"))
-            ref_z3 = ref_data.get("aggregate", {}).get("three_zone_plasmid", {})
+            ref_z3 = (
+                ref_data.get("aggregate_3seed_summary", {}).get("plasmid_3zone")
+                or ref_data.get("aggregate", {}).get("three_zone_plasmid")
+                or {}
+            )
             ref_arc = ref_z3.get("arc_gain_pp", {}).get("mean")
             ref_obqa = ref_z3.get("obqa_gain_pp", {}).get("mean")
             if ref_arc is not None and ref_obqa is not None:

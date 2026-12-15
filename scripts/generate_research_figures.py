@@ -113,11 +113,11 @@ def plot_phase2(out_dir: Path) -> Optional[Path]:
     if not p:
         return None
     d = json.loads(p.read_text(encoding="utf-8"))["aggregate"]
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.6), dpi=180)
+    fig, axes = plt.subplots(1, 2, figsize=(13.6, 4.8), dpi=180)
 
     # Panel A: Modular 2x2 + Competing Methods at k=5
     m5 = d["modular_k5_2x2"]
-    labels = ["Inferred +\nExact Interp", "Oracle +\nNeural (seen b)", "Oracle +\nNeural (unseen)", "TaskVec\n(Neural)", "Hypernet\n(Held-out)", "Nearest\nSeen", "Ridge\nRegr", "Shuffled\nControl"]
+    labels = ["Inferred\n+Exact", "Oracle\n+Neural\n(seen b)", "Oracle\n+Neural\n(unseen)", "TaskVec\n(Neural)", "Hypernet\n(Held-out)", "Nearest\nSeen", "Ridge\nRegr", "Shuffled\nControl"]
     keys = [
         "inferred_exact", "oracle_neural_seen_b", "oracle_neural_unseen_ab",
         "task_vector_frozen_neural", "amortized_hypernet_heldout_slope",
@@ -129,7 +129,7 @@ def plot_phase2(out_dir: Path) -> Optional[Path]:
     axes[0].bar(range(len(labels)), vals, yerr=stds, capsize=3, color=cols, alpha=0.88, edgecolor="black", linewidth=0.6)
     axes[0].axhline(100.0 / 11.0, color="gray", linestyle=":", label="Chance (9.1%)")
     axes[0].set_xticks(range(len(labels)))
-    axes[0].set_xticklabels(labels, fontsize=7.8)
+    axes[0].set_xticklabels(labels, fontsize=7.6)
     axes[0].set_ylabel("Held-Out Exact Accuracy (%)")
     axes[0].set_ylim(0, 112)
     axes[0].set_title("Exp 2A: Modular Arithmetic 2x2 (k=5, 3 Seeds)\nSeparating Inference vs Execution")
@@ -170,7 +170,13 @@ def plot_phase3(out_dir: Path) -> Optional[Path]:
         return None
     raw = json.loads(p.read_text(encoding="utf-8"))
     agg = raw["aggregate"]
-    co = raw["per_seed"]["42"]["crossover_and_rescue"]["host_by_task_crossover"]
+    per_seed_co = [v["crossover_and_rescue"]["host_by_task_crossover"] for v in raw["per_seed"].values()]
+    co_h1_x = float(np.mean([c["Host1_HighCos_d32"]["Family_X_actual_success"] for c in per_seed_co])) * 100.0
+    co_h1_y = float(np.mean([c["Host1_HighCos_d32"]["Family_Y_actual_success"] for c in per_seed_co])) * 100.0
+    co_h2_x = float(np.mean([c["Host2_LowCos_SSM_d48"]["Family_X_actual_success"] for c in per_seed_co])) * 100.0
+    co_h2_y = float(np.mean([c["Host2_LowCos_SSM_d48"]["Family_Y_actual_success"] for c in per_seed_co])) * 100.0
+    co_h1_cos = round(float(np.mean([c["Host1_HighCos_d32"]["procrustes_cos"] for c in per_seed_co])), 3)
+    co_h2_cos = round(float(np.mean([c["Host2_LowCos_SSM_d48"]["procrustes_cos"] for c in per_seed_co])), 3)
 
     fig, axes = plt.subplots(1, 3, figsize=(15.0, 4.4), dpi=180)
 
@@ -188,23 +194,23 @@ def plot_phase3(out_dir: Path) -> Optional[Path]:
     axes[0].axhline(0.0, color="black", linewidth=0.8)
     axes[0].set_xticks(range(len(p_labels)))
     axes[0].set_xticklabels(p_labels, fontsize=8)
-    axes[0].set_ylim(-0.4, 1.0)
+    axes[0].set_ylim(-0.4, 1.05)
     axes[0].set_ylabel("Prospective Spearman Rank Corr (rho)")
     axes[0].set_title("Exp 3A: Prospective Unseen-Task\nTransfer Predictors (3 Seeds)")
     _style_ax(axes[0])
 
-    # Panel B: Host-by-Task Crossover
+    # Panel B: Host-by-Task Crossover (3-Seed Mean!)
     x = np.arange(2)
     w = 0.35
-    h1_vals = [co["Host1_HighCos_d32"]["Family_X_actual_success"] * 100.0, co["Host1_HighCos_d32"]["Family_Y_actual_success"] * 100.0]
-    h2_vals = [co["Host2_LowCos_SSM_d48"]["Family_X_actual_success"] * 100.0, co["Host2_LowCos_SSM_d48"]["Family_Y_actual_success"] * 100.0]
-    axes[1].bar(x - w / 2, h1_vals, width=w, label=f"Host 1 FF d=32 (cos={co['Host1_HighCos_d32']['procrustes_cos']})", color="#ff7f0e", edgecolor="black", linewidth=0.6)
-    axes[1].bar(x + w / 2, h2_vals, width=w, label=f"Host 2 SSM d=48 (cos={co['Host2_LowCos_SSM_d48']['procrustes_cos']})", color="#1f77b4", edgecolor="black", linewidth=0.6)
+    h1_vals = [co_h1_x, co_h1_y]
+    h2_vals = [co_h2_x, co_h2_y]
+    axes[1].bar(x - w / 2, h1_vals, width=w, label=f"Host 1 FF d=32 (cos={co_h1_cos})", color="#ff7f0e", edgecolor="black", linewidth=0.6)
+    axes[1].bar(x + w / 2, h2_vals, width=w, label=f"Host 2 SSM d=48 (cos={co_h2_cos})", color="#1f77b4", edgecolor="black", linewidth=0.6)
     axes[1].set_xticks(x)
     axes[1].set_xticklabels(["Unseen Family X", "Unseen Family Y"])
     axes[1].set_ylim(0, 100)
     axes[1].set_ylabel("Actual Transfer Success (%)")
-    axes[1].set_title("Exp 3B: Predicted Host-by-Task\nCrossover (Cosine Ranking Reversed)")
+    axes[1].set_title("Exp 3B: Predicted Host-by-Task\nCrossover (3-Seed Mean, Cosine Reversed)")
     axes[1].legend(frameon=False, fontsize=7.8)
     _style_ax(axes[1])
 

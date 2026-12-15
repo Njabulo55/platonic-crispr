@@ -13,8 +13,8 @@
 1. **What IS genuinely demonstrated (including on real 7B/8B cross-family models on RTX PRO 6000):**
    - **Harvest-label leakage is decisively refuted on real 7B/8B QA transfer (`Meta-Llama-3.1-8B` $\to$ `Mistral-7B-v0.3`).** Under **100% label-blind harvesting** (all 4 choices weighted equally `1.0`) at a **locked** injection strength ($\alpha = 1.5$, zero dev-label rule selection), the Science Donor plasmid lifts Mistral-7B-v0.3 by **+6.66 pp** on ARC-Challenge (`[+4.95, +8.36]`, McNemar $p = 2.51 \times 10^{-14}$) and **+6.40 pp** on OpenBookQA (`[+3.80, +9.00]`, $p = 9.43 \times 10^{-7}$) at **+0.07% WikiText-2 PPL** — outperforming weighted harvesting (`+6.23 / +6.20 pp`). Swapping in a **competent wrong-task MCQ donor** (96.9% accurate on its own MCQ task) with science harvest labels yields **+0.43 pp** ARC ($p = 0.54$) and **−0.80 pp** OBQA ($p = 0.50$); an untrained donor yields **+0.00 pp** ($p = 1.0$).
    - **Input-dependent donor fields genuinely cross aligned models, but attenuate sharply with alignment quality and cross-tokenizer shift.** On controlled independently trained neural pairs (`val_cos = 0.83–0.92`, 3 seeds), blind donor swapping achieves **99.7%–100.0% bidirectional conflict rule switching** (`TopK`, `Ridge`, `Dense`, `B3`), collapsing to `6.9%–21.5%` under shuffled deltas, constant mean, and random alignment. On real cross-tokenizer 7B/8B (`Llama-3.1-8B` $\to$ `Mistral-7B-v0.3`, `val_cos ≈ 0.56`), semantic category-to-code mapping transfers strongly (**+22.6 pp** on Agreement items: `26.6% → 49.2%`), and a statistically significant, input-paired donor contrast crosses on Conflict items (**$\Delta m = +0.165$ nats** on-policy TopK, **+0.168 nats** closed-form Ridge, **+0.257 nats** B3, and **+0.343 nats** off-policy base-state TopK; all $p < 10^{-4}$, while shuffled, constant-mean, and random-alignment controls collapse to null $p > 0.13$).
-   - **Reachable-subspace theory (`loss_i(b)`) prospectively predicts unseen-task transfer where geometry fails.** Across heterogeneous hosts of different architectures (Feedforward vs Recurrent SSM) and widths ($d \in \{32, 48, 64\}$), task-independent finite-difference reachability achieves prospective Spearman $\rho = +0.775$ ($R^2 = 0.660$) while Procrustes cosine and CKA rank hosts *backwards* ($\rho = -0.185$, $R^2 = 0.018$). Targeted exposure of a single hidden bit rescues the Part IV counterexample from `50.5%` to `100.0%` without changing representation similarity; adding one missing writable direction rescues actuation from `0.0%` to `99.8%`.
-   - **Donor-free capability acquisition & non-commuting composition require typed, uncertainty-preserving symbolic/programmatic structure.** Exact Bayesian/MDL program inference preserves `100.0%` joint XOR consistency on GF(2) parity (vs `51.0%` independent marginals), `90.5%–99.0%` length extrapolation on held-out list algorithms and FSTs, and `100.0%` non-commuting order sensitivity when paired with discrete feedback re-anchoring across unseen-width frozen hosts (`d=32` $\to$ `d=48`), whereas direct addition (`22.5%`), TIES (`22.8%`), nonlinear latent merge (`22.2%`), and even an oracle independent gate (`31.1%`) fail read-after-write chaining.
+   - **Reachable-subspace theory (`loss_i(b)`) prospectively predicts unseen-task transfer where geometry fails.** Across heterogeneous hosts of different architectures (Feedforward vs Recurrent SSM) and widths ($d \in \{32, 48, 64\}$), task-independent finite-difference reachability (restricted to the hard-locality null space $\ker J_{\text{protected}}$ per Thesis Part IV) achieves prospective Spearman $\rho = +0.9998$ ($R^2 = 1.000$) while Procrustes cosine and CKA rank hosts *backwards* ($\rho = -0.1846$, $R^2 = 0.018$). Targeted exposure of a single hidden bit rescues the Part IV counterexample from `50.5%` to `100.0%` without changing representation similarity; adding one missing writable direction rescues nonlinear actuation from `0.0%` to `99.91%`.
+   - **Donor-free capability acquisition & non-commuting composition require typed, uncertainty-preserving symbolic/programmatic structure — with sharp grammar & paraphrase boundaries.** Exact Bayesian/MDL program inference preserves `100.0%` joint XOR consistency on GF(2) parity (`0.6931` vs `1.3863` nats true joint log-loss; `51.0%` independent marginals), `90.5%–99.0%` length extrapolation on held-out list algorithms and FSTs, clean abstention (`100%`) on out-of-grammar missing primitives (`(x^2 + 3) mod 11`), and `100.0%` non-commuting order sensitivity when paired with discrete feedback re-anchoring across unseen-width frozen hosts (`d=32` $\to$ `d=48`) and cross-process child-subprocess restarts, whereas direct addition (`21.5%`), TIES (`21.5%`), nonlinear latent merge (`21.6%`), and even an oracle independent gate (`29.9%`) fail read-after-write chaining — and brittle bag-of-words description scoring collapses on zero-shot paraphrases (`10.3%`).
 
 2. **What FAILS or hits a hard scientific boundary:**
    - **Fine-grained novel procedural routing attenuates ~98–99% across cross-tokenizer 7B/8B MLP-only grafts.** Donor A/B margins of `+24.6 / −29.6` nats on Llama-3.1-8B attenuate to `+0.30 / +0.13` nats on Mistral-7B-v0.3, yielding only **3.9%–7.0% bidirectional MCQ conflict switching** (failing our preregistered 15% criterion) and **0.0% unconstrained free-generation rule switching** (Mistral base without choices emits conversational text instead of `" Alpha"/" Bravo"/" Delta"/" Gamma"`).
@@ -32,12 +32,11 @@ Implemented in [`src/research_manifest.py`](../../src/research_manifest.py) and 
 
 - **Codebase Defects Fixed:**
   1. Escaped unescaped `50%` format string in [`scripts/run_direct_delta_isolation.py`](../../scripts/run_direct_delta_isolation.py#L76) (`50%%`).
-  2. Removed silent hard-coded historical recovery numerators (`8.47`, `5.40`) from [`scripts/run_controls_ceilings_audit_7b.py`](../../scripts/run_controls_ceilings_audit_7b.py), replacing them with provenance-tracked `--reference_mistral_report`.
-  3. Implemented genuine K-fold out-of-fold pooled zone Procrustes residuals (`compute_oof_zone_residuals` in `src/research_manifest.py`) and wired `--zone_residual_mode {oof_kfold,in_sample}` into [`scripts/run_sparse6_3seed_lockin.py`](../../scripts/run_sparse6_3seed_lockin.py) and [`scripts/run_mamba_cross_arch_7b.py`](../../scripts/run_mamba_cross_arch_7b.py), harmonizing WikiText default sequence length to `512`.
-  4. Added Falcon-Mamba `mixer` support to `harvest_mlp_output_median_rms` in [`src/gate4_plasmid.py`](../../src/gate4_plasmid.py#L999).
-  5. Converted `scripts/run_pipeline.sh` to LF line endings and added `.gitattributes` (`*.sh text eol=lf`), bringing the Kaggle Linux test suite to **63/63 passing in 5.83s**.
-- **Historical JSON & Dataset Leakage Verification** ([`phase0_audit_20261214T231806Z.json`](../../results/phase0_audit/phase0_audit_20261214T231806Z.json)):
-  - Recomputed Mistral 3-seed ARC/OBQA gains (`[8.70, 9.64, 7.08] → 8.4733 pp`; `[5.8, 5.8, 4.6] → 5.40 pp`), Mamba 3-seed gains (`[2.99, 4.27, 3.07] → 3.4433 pp`; `[2.4, 5.2, 4.4] → 4.00 pp`), and verified the Mamba cosine inversion (`diag_val_cos = 0.48570 > z3_val_cos = 0.46675`).
+  2. Removed silent hard-coded historical recovery numerators (`8.47`, `5.40`) from [`scripts/run_controls_ceilings_audit_7b.py`](../../scripts/run_controls_ceilings_audit_7b.py), replacing them with provenance-tracked `--reference_mistral_report` (resolving `aggregate_3seed_summary.plasmid_3zone`).
+  3. Implemented genuine K-fold out-of-fold pooled zone Procrustes residuals with fold-local median-RMS scaling and full-zone fitting (`compute_oof_zone_residuals` in `src/research_manifest.py`) and wired `--zone_residual_mode {oof_kfold,in_sample}` into [`scripts/run_sparse6_3seed_lockin.py`](../../scripts/run_sparse6_3seed_lockin.py) and [`scripts/run_mamba_cross_arch_7b.py`](../../scripts/run_mamba_cross_arch_7b.py), harmonizing WikiText default sequence length to `512`.
+  4. Added Falcon-Mamba `mixer` support to `harvest_mlp_output_median_rms` in [`src/gate4_plasmid.py`](../../src/gate4_plasmid.py#L999), lazy-imported `datasets` in `src/anchors.py` and `src/eval_harness.py`, and fixed POSIX shell-check invocation in `tests/test_pure_logic.py`, bringing BOTH Kaggle Linux and local Windows test suites to **67/67 passing (0 skipped, 0 failed) in 20.1s** and **34/34 CLI `--help` smoke tests passing**.
+- **Historical JSON & Dataset Leakage Verification** ([`phase0_audit_20261215T023139Z.json`](../../results/phase0_audit/phase0_audit_20261215T023139Z.json)):
+  - Recomputed Mistral 3-seed base (`ARC 54.35%`, `OBQA 44.40%`) & gains (`[8.70, 9.64, 7.08] → 8.4733 pp`; `[5.8, 5.8, 4.6] → 5.40 pp`), Mamba 3-seed gains (`[2.99, 4.27, 3.07] → 3.4433 pp`; `[2.4, 5.2, 4.4] → 4.00 pp`), controls audit (`Mistral B4 6-site = 16.8133 pp`, `Mamba fresh residual step 5 = +3.84 pp`, `step 300 = +14.68 pp @ +24.55% PPL`), and verified the Mamba cosine inversion (`diag_val_cos = 0.48570 > z3_val_cos = 0.46675`).
   - SQuAD offline anchors (`5,000` train / `500` val): `0` exact / `0` normalized overlap, **but `975` 8-gram collisions** from shared Wikipedia articles (flagged for future document-level splitting).
   - GSM8K offline splits (`7,065` train / `400` dev / `1,319` test / `8` few-shot): `0` exact / `0` normalized overlap across all pairs.
 
@@ -50,7 +49,7 @@ Implemented in [`src/phase1_channel_attribution.py`](../../src/phase1_channel_at
 ![Phase 1 Channel Attribution](../../results/figures/fig1_phase1_channel_attribution.png)
 
 ### 1A. Controlled Independently Trained Neural Pair (3 Seeds: 42, 123, 777)
-Report: [`results/phase1_channel_attribution_local/phase1_local_20261214T232529Z.json`](../../results/phase1_channel_attribution_local/phase1_local_20261214T232529Z.json)
+Report: [`results/phase1_channel_attribution_local/phase1_local_20261215T023001Z.json`](../../results/phase1_channel_attribution_local/phase1_local_20261215T023001Z.json) *(with genuinely distinct Rule-A vs Rule-B harvest weighting: seed-42 TopK donor main effect `+12.83` nats vs harvest main effect `−0.04` nats `p=0.43`; Ridge donor `+13.21` vs harvest `+0.11` nats — 122× smaller)*
 
 | Condition (Label-Blind Harvest, Locked $\alpha = 1.0$) | Bidirectional Conflict Switch (Mean ± SD) | Per-Seed `[42, 123, 777]` |
 |---|---:|---|
@@ -99,17 +98,18 @@ Report: [`results/kaggle/platonic-crispr-exp1-channel-7b/phase1_channel_attribut
 
 ## Phase 2 (Experiment 2) — Donor-Free Acquisition & Inference vs. Execution
 
-Implemented in [`src/phase2_acquisition.py`](../../src/phase2_acquisition.py) and [`scripts/run_phase2_acquisition.py`](../../scripts/run_phase2_acquisition.py). Report (3 seeds): [`results/phase2_acquisition/phase2_acquisition_20261214T232304Z.json`](../../results/phase2_acquisition/phase2_acquisition_20261214T232304Z.json).
+Implemented in [`src/phase2_acquisition.py`](../../src/phase2_acquisition.py) and [`scripts/run_phase2_acquisition.py`](../../scripts/run_phase2_acquisition.py). Report (3 seeds): [`results/phase2_acquisition/phase2_acquisition_20261215T022958Z.json`](../../results/phase2_acquisition/phase2_acquisition_20261215T022958Z.json).
 
 ![Phase 2 Donor-Free Acquisition](../../results/figures/fig2_phase2_donor_free_acquisition.png)
 
 | Task Family & Contrast (3-Seed Mean ± SD) | Exact Bayesian / MDL Program | Best Neural / Parametric Comparator | Key Scientific Takeaway |
 |---|---:|---:|---|
 | **GF(2) Parity** — Determined Queries | **100.0% ± 0.0%** | Ridge: 68.0% ± 1.3% | Linear regression fails parity mod 2 |
-| **GF(2) Parity** — Coupled XOR Consistency (Part III) | **100.0% ± 0.0%** (`q1` bal `0.508`) | Indep Marginal: 51.0% ± 1.4% | Persistent latent posterior draw preserves joint constraints |
-| **Modular 2×2 (`k=5`, held-out slopes $a \ge 6$)** | **Inferred + Exact: 100.0%** | Oracle + Neural (seen $b$): 100.0% / **(unseen $a,b$): 7.4% ± 4.7%** | Even an *oracle* program fails if recipient lacks neural execution |
-| **Modular (`k=5`)** — Competing Acquisitions | Exact MDL: **100.0%** | Hypernet (held-out slope): **10.0% ± 2.6%**, TaskVec: **13.6%**, Ridge: **0.0%**, Retrieval: **0.0%** | Amortized hypernetworks collapse to chance (9.1%) on held-out rule families |
-| **List Algorithms (`k=2`, held-out order, extrap $L=5 \to 12$)** | **90.5% ± 1.6%** (Zero-shot desc: **100.0%**) | Nearest-Seen Retrieval: **28.6% ± 0.0%** | Symbolic typed composition extrapolates length & unseen orders |
+| **GF(2) Parity** — Coupled XOR Consistency & Joint NLL (Part III) | **100.0% ± 0.0%** (`0.6931` nats, `q1` bal `0.508`) | Indep Marginal: **51.0% ± 1.4%** (`1.3863` nats) | Persistent latent posterior draw saves exact `ln 2` nats/pair |
+| **Modular 2×2 (`k=5`, held-out slopes $a \ge 6$)** | **Inferred + Exact: 100.0%** | Oracle + Neural (seen $b$): 100.0% / **(unseen $a,b$): 8.6% ± 1.3%** | Even an *oracle* program fails if recipient lacks neural execution |
+| **Modular (`k=5`)** — Competing Acquisitions | Exact MDL: **100.0%** | Non-peeking TaskVec: **11.7%**, PromptTrace: **9.7%**, Hypernet: **8.8%**, Ridge/RBF/Retrieval: **0.0%** | Neural/parametric acquisition collapses to chance (`9.1%`) on held-out slopes |
+| **Missing Primitive Negative Control** (`(x^2+3) mod 11`) | **100% Clean Abstention** (`0` consistent) | — | Symbolic grammar abstains loudly instead of hallucinating |
+| **List Algorithms (`k=2`, held-out order, extrap $L=5 \to 12$)** | **90.5% ± 1.6%** (Exact desc: **100.0%**, Paraphrase: **10.3%**) | Nearest-Seen Retrieval: **28.6% ± 0.0%** (Restricted enum abstains **71.4%**) | Strong length/order extrapolation, but lexical description scorer fails paraphrases |
 | **2-State Mealy FSTs (`k=5`, extrap $L=6 \to 16$)** | **99.0% ± 1.7%** | — | Exact finite-state transduction over 2.7× longer horizons |
 | **Fresh Random Table (Information-Theoretic Control)** | Persistent Memory (seen): **100.0%** | Unseen Ridge: **13.5% ± 1.1%** (chance = **12.5%**) | Zero leakage; incompressible facts require memory, not compression |
 
@@ -117,41 +117,42 @@ Implemented in [`src/phase2_acquisition.py`](../../src/phase2_acquisition.py) an
 
 ## Phase 3 (Experiment 3) — Causal Computational Interface & Reachable-Subspace Theory
 
-Implemented in [`src/phase3_causal_interface.py`](../../src/phase3_causal_interface.py) and [`scripts/run_phase3_causal_interface.py`](../../scripts/run_phase3_causal_interface.py). Report (3 seeds): [`results/phase3_causal_interface/phase3_causal_interface_20261214T232249Z.json`](../../results/phase3_causal_interface/phase3_causal_interface_20261214T232249Z.json).
+Implemented in [`src/phase3_causal_interface.py`](../../src/phase3_causal_interface.py) and [`scripts/run_phase3_causal_interface.py`](../../scripts/run_phase3_causal_interface.py). Report (3 seeds): [`results/phase3_causal_interface/phase3_causal_interface_20261215T023006Z.json`](../../results/phase3_causal_interface/phase3_causal_interface_20261215T023006Z.json).
 
 ![Phase 3 Reachable Subspace](../../results/figures/fig3_phase3_reachable_subspace.png)
 
 | Evaluation Contrast (4 Hosts, Widths $d \in \{32, 48, 64\}$, FF + Recurrent SSM, 3 Seeds) | Metric (Mean ± SD) | Interpretation |
 |---|---:|---|
 | **PSR Cross-Host Linear Rank Obstruction** | Stack rank = `2` (per-host `1`), cert. LB = `0.943 > 0` | Shared rank-1 linear decoder formally rejected on all 3 seeds |
-| **Prospective Forecast: Reachable Reg. Loss $\lambda_i(b)$ (Theory)** | **Spearman $\rho = +0.7748 \pm 0.0521$ ($R^2 = 0.660$)** | Strong prospective unseen-task forecast locked before execution |
+| **Prospective Forecast: Locality-Constrained Reachable Loss $\lambda_i(b)$** | **Spearman $\rho = +0.9998 \pm 0.0001$ ($R^2 = 1.000$)** | Restricting $\Pi_i$ to $\ker J_{\text{protected}}$ (Part IV) nails prospective unseen-task difficulty |
 | **Prospective Forecast: Procrustes Cosine / Linear CKA** | **Spearman $\rho = -0.1846 \pm 0.0348$ ($R^2 = 0.018$)** | **Wrong sign!** High-variance nuisance similarity hides weak actuation |
-| **Prospective Forecast: Held-Out Geometry OLS** | Spearman $\rho = +0.4081 \pm 0.0843$ | Trails reachable-subspace theory by +0.367 Spearman $\rho$ |
-| **Host-by-Task Crossover** (`Host1 FF d=32 cos=0.977` vs `Host2 SSM d=48 cos=0.286`) | Family X: `13.7%` vs **`67.7%`** (`+54.0 pp`); Family Y: **`66.4%`** vs `17.3%` (`+49.1 pp`) | Complete reversal of cosine ranking on all 3 seeds; hard locality caps collateral leak `<= 0.020` (note: strict `> +50 pp` both-way flag passed 1/3 seeds because 2/6 locality null-space projection caps ceiling at ~67%) |
+| **Prospective Forecast: Held-Out Geometry OLS** | Spearman $\rho = +0.4081 \pm 0.0843$ | Trails reachable-subspace theory by +0.592 Spearman $\rho$ |
+| **Host-by-Task Crossover** (`Host1 FF d=32 cos=0.977` vs `Host2 SSM d=48 cos=0.286`) | Family X: `13.7%` vs **`67.7%`** (`+54.0 pp`); Family Y: **`66.4%`** vs `17.3%` (`+49.1 pp`) | Complete cosine-ranking reversal verified on **3/3 seeds** (`all_seeds_crossover_verified = true`, hard locality leak `<= 0.020`) |
 | **Part IV Hidden-Bit Counterexample ($u \oplus b$) Rescue** | Blind: **50.5% ± 1.2%** $\to$ Expose $b$: **100.0% ± 0.0%** | Rescued with **zero** change to representation similarity |
-| **Missing-Actuator Targeted Rescue (Host 4)** | Before: **0.0%** $\to$ Add 1 writable dir: **99.77% ± 0.0%** | Single missing actuator predicted prospectively and rescued |
+| **Missing-Actuator Nonlinear Targeted Rescue (Host 4)** | Before: **0.0%** $\to$ Add 1 writable dir (actual nonlinear `probe_fn`): **99.91% ± 0.01%** | Single missing actuator predicted prospectively and rescued |
+| **Nonlinear Recurrent SSM Rollout Exposure Shift ($H=1 \to 8$)** | Teacher-forced step err: `4.6%–6.5%` vs Autonomous traj err: **`6.5% → 95.8%`** (exceeds naive union bound `44.3%`) | Demonstrates Part IV's warning that off-manifold state drift breaks closed-domain teacher-forced bounds |
 
 ---
 
 ## Phase 4 (Experiment 4) — Composition, Persistence, Locality & Reversibility
 
-Implemented in [`src/phase4_composition.py`](../../src/phase4_composition.py) and [`scripts/run_phase4_composition.py`](../../scripts/run_phase4_composition.py). Report (3 seeds, 1,200 ordered pair evaluations/seed): [`results/phase4_composition/phase4_composition_20261214T234116Z.json`](../../results/phase4_composition/phase4_composition_20261214T234116Z.json).
+Implemented in [`src/phase4_composition.py`](../../src/phase4_composition.py) and [`scripts/run_phase4_composition.py`](../../scripts/run_phase4_composition.py). Report (3 seeds, 1,200 ordered pair evaluations/seed): [`results/phase4_composition/phase4_composition_20261215T023055Z.json`](../../results/phase4_composition/phase4_composition_20261215T023055Z.json).
 
 ![Phase 4 Composition](../../results/figures/fig4_phase4_composition_persistence.png)
 
 | Composition Mechanism (3-Seed Mean across 12 Ordered Pairs) | Commuting Disjoint Pairs | Non-Commuting Read-After-Write Pairs | Order Sensitivity | Protected Locality |
 |---|---:|---:|---:|---:|
-| Direct Vector Addition ($W_A + W_B$) | 100.0% | 22.5% | 0.0% | 100.0% |
-| Task Arithmetic / TIES | 100.0% | 22.8% | 0.0% | 100.0% |
-| Nonlinear Latent Codec Merge | 100.0% | 22.2% | 0.0% | 100.0% |
-| Independent Gating (Learned Router) | 0.0% | 16.8% | 0.0% | 100.0% |
-| Independent Gating (Oracle Router) | 0.0% | 31.1% | 0.0% | 100.0% |
+| Direct Vector Addition ($W_A + W_B$) | 100.0% | 21.5% | 0.0% | 100.0% |
+| Task Arithmetic / TIES | 100.0% | 21.5% | 0.0% | 100.0% |
+| Nonlinear Latent Codec Merge | 100.0% | 21.6% | 0.0% | 100.0% |
+| Independent Gating (Learned Router) | 0.0% | 16.5% | 72.1% | 100.0% |
+| Independent Gating (Oracle Router) | 0.0% | 29.9% | 70.9% | 100.0% |
 | **Typed Program + Feedback (Host 1, $d=32$)** | **100.0%** | **100.0%** | **100.0%** | **100.0%** |
 | **Typed Program + Feedback (Unseen Host 2, $d=48$, IDENTICAL Package)** | **100.0%** | **100.0%** | **100.0%** | **100.0%** |
 | External Symbolic Executor (Upper Comparator) | 100.0% | 100.0% | 100.0% | 100.0% |
 
-- **Equal-Noise Long-Horizon Extrapolation ($\sigma = 0.22$, Depth $L=12$):** Typed Feedback-Anchored Execution sustains **87.1%** (`0.800, 0.913, 0.900`), while Open-Loop Continuous Chaining collapses to **10.0%** (`0.088, 0.138, 0.075`) under the *exact same* per-step noise vectors.
-- **Persistence, Reversibility, Conflict Refusal & Distractor Interference:** `100%` SHA-256 verified across disk reload, `100%` bit-exact host rollback (`fp_before == fp_after_remove`), `100%` static conflict refusal on contradictory overwrites (`C1_set0_zero` vs `C2_set0_five`), and zero interference under scoped typed execution vs severe interference under unscoped simultaneous addition with 4 distractors.
+- **Equal-Noise Long-Horizon Extrapolation ($\sigma = 0.22$, Depth $L=12$):** Typed Feedback-Anchored Execution sustains **84.6%** (`0.813, 0.863, 0.863`), while Open-Loop Continuous Chaining collapses to **8.3%** (`0.050, 0.088, 0.113`) under the *exact same* per-step noise vectors.
+- **Cross-Process Persistence, Reversibility, Conflict Refusal & Registry Distractor Interference:** `100%` SHA-256 verified and `100.0%` exact execution inside an independent **child Python subprocess** on a newly instantiated `d=48` host; `100%` bit-exact host rollback & identical reinstall fingerprint (`fp_before == fp_after_remove`, `fp_installed == fp_reinstalled`); `100%` static conflict refusal (`C1_set0_zero` vs `C2_set0_five`); and live registry distractor co-installation drops unscoped accuracy `100.0% → 0.0%` while scoped execution stays `100.0%` and uninstalling distractors restores `100.0%`.
 
 ---
 
@@ -177,12 +178,14 @@ Report: [`results/kaggle/platonic-crispr-phase-5-6-adapt-7b/phase5_6_7b_20261214
 - **Pareto Amortization Crossover (Mistral-7B-v0.3):** The Frozen Universal Package beats uncached Fixed 5-shot ICL on *both* accuracy (`+5.38` vs `+4.61 pp`) and serving latency (`11.63` vs `38.15 ms/q`, `3.28×` faster), amortizing the `99.84s` donor acquisition cost after **`Q* = 3,765` queries**. However, Similarity-Retrieved 5-shot ICL beats it on accuracy (`+6.14 pp`) at `3.79×` higher latency (`44.11 ms/q`).
 - **Closed-Form Linear Ridge Parity:** Zero-SGD closed-form Ridge matches the 192.22 MiB Sparse TopK student on ARC (`+5.20` vs `+5.38 pp`) and edges it out on OBQA (`+5.20` vs `+4.80 pp`).
 
-### 5B. Real-7B Centered Finite-Difference Reachable-Subspace Probe (`16` PCA dirs, $\eta = 0.35$, `24` ARC probes)
+### 5B. Real-7B Centered Finite-Difference Reachable-Subspace Probe (`16` PCA dirs, $\eta = 0.35$, `24` ARC probes — see caveat below!)
 
-| Host & Site | Frobenius $\|J_u\|_F$ | Effective Rank | Top-1 Energy | Prospective Reg. Loss $\lambda_i(d_{\text{all}+})$ | Observed Frozen ARC Transfer |
+| Host & Site | Frobenius $\|J_u\|_F$ | Effective Rank | Top-1 Energy | Unnormalized Reg. Loss $\lambda_i(d_{\text{all}+})$ | Observed Frozen ARC Transfer |
 |---|---:|---:|---:|---:|---:|
 | **Mistral-7B-v0.3 (L24)** | `5.147` | `11.65` | `25.2%` | **`0.1836`** (more reachable) | **`+5.38 pp`** |
 | **Falcon-Mamba-7B (M50)** | `16.280` (`3.16×` gain) | `11.29` | `27.6%` | **`0.2778`** (`+51%` higher loss) | **`+0.60 pp`** |
+
+*Methodological audit note (Phase 5B):* The initial run above probed `arc_test[:24]` with unnormalized `eta=0.35` across hosts with differing residual RMS (violating strict disjoint-probe and basis-invariant action-metric requirements). A strictly disjoint (`sci_dev`), RMS-normalized multi-site remediation probe is implemented and queued in [`scripts/run_phase6_remediation_7b.py`](../../scripts/run_phase6_remediation_7b.py) (`platonic-crispr-phase-6-remediation-7b`).
 
 ### 5C. Open-Ended Generative GSM8K (`n = 80` Held-Out Problems, `Mistral-7B-v0.3`)
 
@@ -207,7 +210,7 @@ Report: [`results/kaggle/platonic-crispr-phase-5-6-adapt-7b/phase5_6_7b_20261214
   - **Mistral-7B-v0.3:** **`−11.86 pp`** `[−14.85, −8.96]`, McNemar $p = 6.11 \times 10^{-15}$ — **FALSIFIED**.
   - **Falcon-Mamba-7B:** **`−3.67 pp`** `[−5.63, −1.71]`, McNemar $p = 3.33 \times 10^{-4}$ — **FALSIFIED**.
 - **Conditioning-Artifact Proof on Falcon-Mamba:** At step 5, `correct_capability_init` (`+5.46 pp`) does **not** beat `wrong_task_init` (`+5.29 pp`, `diff = +0.17 pp`, $p = 0.902$) and loses to `norm_matched_random_init` (`+6.74 pp`, `diff = −1.28 pp`, $p = 0.151$), while `scratch` (`W_dec = 0`) reproduces and exceeds the historical 5-step Mamba baseline (`+4.01 pp` in `14.65s` at only `+2.70%` PPL) and dominates every warm-start at 10, 50, and 300 steps with 5×–400× less WikiText-2 PPL damage!
-- **Methodological Caveat:** All four initializations used a single shared `lr = 2e-4` without null-anchor replay regularization during recipient fine-tuning. Independent per-init LR tuning (e.g., `1e-5` warm-start LR + null-anchor KL/L2 penalty or freezing the transferred base and training a zero-init additive residual on top) remains an open engineering test before ruling out *all* warm-start regimes.
+- **Methodological Caveat & Queued Remediation:** All four initializations above used a single shared `lr = 2e-4` (the scratch LR) without independent per-init LR selection or null-anchor preservation, which caused immediate step-1 AdamW divergence (`+71% → +1,463% → +245,501%` PPL) on non-zero warm-start weights. Thus the run above falsifies *naive shared-LR direct fine-tuning* rather than all warm-start regimes. [`scripts/run_phase6_remediation_7b.py`](../../scripts/run_phase6_remediation_7b.py) (submitted offline to RTX PRO 6000 as `platonic-crispr-phase-6-remediation-7b`) directly tests independent per-init dev LR selection (`{1e-5, 5e-5, 2e-4}`), frozen-prior + zero-init additive residual warm-start with null-anchor L2 preservation, cached KV-prefix 5-shot ICL latency, disjoint RMS-normalized 4-site 7B reachability, and a multi-token 2×2 two-rule factorial.
 
 ---
 

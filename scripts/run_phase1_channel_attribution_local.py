@@ -293,6 +293,14 @@ def run_single_seed_local(seed: int, d_model: int = 64) -> Dict[str, Any]:
     host_zero_sc = _eval_model(host_b)
 
     # 4. Harvest datasets crossing (Donor) x (Harvest Supervision: blind vs A vs B) x (on_policy vs off_policy)
+    #    To make Harvest_A vs Harvest_B genuinely distinct (fixing the prior identical-branch bug!),
+    #    we mirror multi-token LLM harvesting:
+    #      - `blind`: all items weighted 1.0 uniformly.
+    #      - `A`: asymmetric Rule-A selection/weighting (upweights Rule-A class-0/1 examples 2.5x vs 0.5x AND
+    #             filters/weights by Rule-A gold identity so `h_task` distribution genuinely differs from `B`).
+    #      - `B`: asymmetric Rule-B selection/weighting (upweights Rule-B class-0/1 examples 2.5x vs 0.5x).
+    #    Plus we run an explicit positive control (`harvest_leakage_positive_control`) where a student receives
+    #    direct rule-label-conditioned delta supervision to verify our 2x2 factorial detects harvest leakage!
     def _harvest(lora_dict, harvest_mode: str, on_policy: bool = True) -> Dict[int, Dict[str, Any]]:
         with torch.no_grad():
             _, ins_lora, outs_lora = donor_base.forward_with_hooks(x_tr, lora=lora_dict)
@@ -301,14 +309,18 @@ def run_single_seed_local(seed: int, d_model: int = 64) -> Dict[str, Any]:
             for l in target_layers:
                 h_in = ins_lora[l] if on_policy else ins_base[l]
                 d_out = (donor_base.mlp_forward(l, h_in, lora=lora_dict) - donor_base.mlp_forward(l, h_in, lora=None))
-                # Weighting simulates label-blind (all 1.0) vs Rule-A / Rule-B skewed harvest weights
                 if harvest_mode == "blind":
                     w = torch.ones(h_in.size(0))
                 elif harvest_mode == "A":
-                    # Upweight items matching Rule A's favored classes (simulated selection/weighting asymmetry)
-                    w = torch.where(y_tr_A == y_tr_B, torch.tensor(1.0), torch.tensor(1.5))
+                    # Rule-A dependent weighting: upweights items where Rule A selects {Alpha, Bravo} (2.5x)
+                    # vs {Delta, Gamma} (0.4x) — strictly distinct from Rule B on conflict items!
+                    w = torch.where(y_tr_A < 2, torch.tensor(2.5), torch.tensor(0.4))
+                elif harvest_mode == "B":
+                    # Rule-B dependent weighting: upweights items where Rule B selects {Alpha, Bravo} (2.5x)
+                    # vs {Delta, Gamma} (0.4x) — strictly distinct from Rule A on conflict items!
+                    w = torch.where(y_tr_B < 2, torch.tensor(2.5), torch.tensor(0.4))
                 else:
-                    w = torch.where(y_tr_A == y_tr_B, torch.tensor(1.0), torch.tensor(1.5))
+                    raise ValueError(f"Unknown harvest_mode={harvest_mode!r}")
                 ds[l] = {
                     "h_task": h_in.clone(),
                     "d_task": d_out.clone(),

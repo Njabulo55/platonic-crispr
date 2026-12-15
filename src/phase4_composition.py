@@ -29,6 +29,8 @@ import hashlib
 import json
 import math
 import random
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
@@ -167,6 +169,16 @@ class FrozenStateHost:
         out = h.copy()
         for fn in self.installed_modules.values():
             out = out + fn(h)
+        if add_noise and self.step_noise_std > 0.0:
+            out = out + self._rng.normal(0.0, self.step_noise_std, size=out.shape)
+        return out
+
+    def forward_scoped(self, h: np.ndarray, active_skill_ids: Sequence[str], add_noise: bool = True) -> np.ndarray:
+        """Invoke ONLY explicitly requested skill IDs from the host's installed registry."""
+        out = h.copy()
+        for sid in active_skill_ids:
+            if sid in self.installed_modules:
+                out = out + self.installed_modules[sid](h)
         if add_noise and self.step_noise_std > 0.0:
             out = out + self._rng.normal(0.0, self.step_noise_std, size=out.shape)
         return out
@@ -321,11 +333,19 @@ def run_experiment4_composition_suite(seed: int = 42, n_inputs_per_pair: int = 1
             # Also compute reverse-order prediction for order-sensitivity distance on non-commuting cases where y_ab != y_ba
             if y_ab != y_ba:
                 n_order_diff_truth += 1
-                # Symmetric methods produce IDENTICAL outputs for (a,b) and (b,a) => order distance = 0!
+                # Symmetric weight-merge methods produce IDENTICAL outputs for (a,b) and (b,a) => order distance = 0!
                 for sym_m in ("direct_addition", "task_arithmetic_ties", "latent_codec_merge"):
                     order_sensitivity_dist[sym_m].append(0.0)
-                order_sensitivity_dist["independent_gating_learned"].append(0.0)
-                order_sensitivity_dist["independent_gating_oracle"].append(0.0)
+                # Actually evaluate reverse order (op_b, op_a) for BOTH gating methods (never hardcode 0.0!)
+                chosen_learned_rev = op_b if rng.random() < 0.85 else op_a
+                p_gate_learned_rev = host1.decode_state(h1 + W1[chosen_learned_rev] @ h1)
+                order_sensitivity_dist["independent_gating_learned"].append(
+                    1.0 if p_gate_learned_rev != preds["independent_gating_learned"] else 0.0
+                )
+                p_gate_oracle_rev = cand_b if (cand_b == y_ba) else cand_a
+                order_sensitivity_dist["independent_gating_oracle"].append(
+                    1.0 if p_gate_oracle_rev != preds["independent_gating_oracle"] else 0.0
+                )
                 # Typed feedback & symbolic reverse order
                 cur1_rev = h1.copy()
                 for op in [op_b, op_a]:
@@ -392,18 +412,50 @@ def run_experiment4_composition_suite(seed: int = 42, n_inputs_per_pair: int = 1
     # -------------------------------------------------------------------------
     conflict_check = check_typed_commutativity_and_conflict("C1_set0_zero", "C2_set0_five")
 
-    # Persistence across full disk serialization & reload + SHA-256 verification
+    # Persistence across REAL PROCESS RESTART (spawning a fresh Python child process!) + SHA-256 verification
     pkg_orig = serialize_portable_composition_package(["P1_inc0", "P3_copy0to1", "P4_swap01"], "chain_persist_test")
+    cross_process_exact_acc = 0.0
     with tempfile.TemporaryDirectory() as td:
         p_file = Path(td) / "portable_skill.json"
         p_file.write_text(json.dumps(pkg_orig, indent=2), encoding="utf-8")
         pkg_reloaded = json.loads(p_file.read_text(encoding="utf-8"))
-        # Recompute integrity digest
         check_copy = {k: v for k, v in pkg_reloaded.items() if k != "sha256"}
         re_sha = hashlib.sha256(json.dumps(check_copy, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
         persistence_ok = (re_sha == pkg_orig["sha256"]) and (pkg_reloaded["ops"] == pkg_orig["ops"])
+        # Spawn a fresh Python child process that loads `p_file` from disk, verifies SHA-256,
+        # onboards an unseen d=48 host from scratch, and executes the package on 16 states!
+        child_code = "\n".join(
+            [
+                "import hashlib, json, sys",
+                "from pathlib import Path",
+                "from src.phase4_composition import FrozenStateHost, onboard_primitive_delta_operators, apply_chain_exact",
+                "p = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))",
+                "chk = {k: v for k, v in p.items() if k != 'sha256'}",
+                "assert hashlib.sha256(json.dumps(chk, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest() == p['sha256']",
+                "h = FrozenStateHost('ChildHost_d48', d_hidden=48, seed=999, step_noise_std=0.0)",
+                "W = onboard_primitive_delta_operators(h)",
+                "hits = 0",
+                "for i in range(16):",
+                "    s0 = (i % 8, (i * 3) % 8, (i + 1) % 8, (i + 2) % 8)",
+                "    c = h.encode_state(s0)",
+                "    for op in p['ops']:",
+                "        c = h.encode_state(h.decode_state(c + W[op] @ c))",
+                "    hits += int(h.decode_state(c) == apply_chain_exact(s0, p['ops']))",
+                "print(hits / 16.0)",
+            ]
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", child_code, str(p_file)],
+            cwd=str(Path(__file__).resolve().parent.parent),
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            cross_process_exact_acc = float(proc.stdout.strip().splitlines()[-1])
+        persistence_ok = persistence_ok and (cross_process_exact_acc == 1.0)
 
-    # Exact Reversibility: fingerprint before install -> install 2 skills + 4 distractors -> uninstall -> verify bit-exact!
+    # Exact Reversibility: fingerprint before install -> install 2 skills -> uninstall -> reinstall -> verify bit-exact!
     probe_states = [(i, (i * 3) % MOD_VAL, (i + 2) % MOD_VAL, (i + 5) % MOD_VAL) for i in range(MOD_VAL)]
     fp_before = host1.state_fingerprint(probe_states)
     host1.install("P1_inc0", lambda h: W1["P1_inc0"] @ h)
@@ -412,20 +464,30 @@ def run_experiment4_composition_suite(seed: int = 42, n_inputs_per_pair: int = 1
     host1.uninstall("P1_inc0")
     host1.uninstall("P2_inc1")
     fp_after_remove = host1.state_fingerprint(probe_states)
-    reversibility_exact = (fp_before == fp_after_remove) and (fp_before != fp_installed)
+    host1.install("P1_inc0", lambda h: W1["P1_inc0"] @ h)
+    host1.install("P2_inc1", lambda h: W1["P2_inc1"] @ h)
+    fp_reinstalled = host1.state_fingerprint(probe_states)
+    host1.clear_all()
+    reversibility_exact = (fp_before == fp_after_remove) and (fp_before != fp_installed) and (fp_installed == fp_reinstalled)
 
-    # Distractor interference: co-install 4 random-subspace distractor modules alongside P1_inc0
-    # Compare: (1) Unscoped simultaneous addition vs (2) Scoped typed execution
+    # Distractor interference: ACTUALLY install P1_inc0 + 4 distractor modules into `host1.installed_modules`!
+    # Compare: (1) P1 alone, (2) Unscoped `forward_installed()` with 4 distractors, (3) Scoped `forward_scoped(["P1_inc0"])`,
+    # (4) P1 after uninstalling all 4 distractors!
     distractor_ops = [np_rng.normal(0.0, 0.15, size=(host1.d_hidden, host1.d_hidden)) for _ in range(4)]
-    acc_p1_alone, acc_p1_coinstalled_unscoped, acc_p1_coinstalled_scoped = [], [], []
-    for s0 in [(a, b, 1, 2) for a in range(MOD_VAL) for b in range(MOD_VAL)]:
-        yt = PRIMITIVE_SPECS["P1_inc0"]["fn"](s0)
-        h = host1.encode_state(s0)
-        acc_p1_alone.append(1.0 if host1.decode_state(h + W1["P1_inc0"] @ h) == yt else 0.0)
-        h_unscoped = h + W1["P1_inc0"] @ h + sum(Wd @ h for Wd in distractor_ops)
-        acc_p1_coinstalled_unscoped.append(1.0 if host1.decode_state(h_unscoped) == yt else 0.0)
-        # Scoped typed execution invokes ONLY the active skill ID from the registry!
-        acc_p1_coinstalled_scoped.append(1.0 if host1.decode_state(h + W1["P1_inc0"] @ h) == yt else 0.0)
+    eval_grid = [(a, b, 1, 2) for a in range(MOD_VAL) for b in range(MOD_VAL)]
+    host1.clear_all()
+    host1.install("P1_inc0", lambda h: W1["P1_inc0"] @ h)
+    acc_p1_alone = [1.0 if host1.decode_state(host1.forward_installed(host1.encode_state(s0), add_noise=False)) == PRIMITIVE_SPECS["P1_inc0"]["fn"](s0) else 0.0 for s0 in eval_grid]
+
+    for d_i, Wd in enumerate(distractor_ops):
+        host1.install(f"distractor_{d_i}", lambda h, M=Wd: M @ h)
+    acc_p1_coinstalled_unscoped = [1.0 if host1.decode_state(host1.forward_installed(host1.encode_state(s0), add_noise=False)) == PRIMITIVE_SPECS["P1_inc0"]["fn"](s0) else 0.0 for s0 in eval_grid]
+    acc_p1_coinstalled_scoped = [1.0 if host1.decode_state(host1.forward_scoped(host1.encode_state(s0), ["P1_inc0"], add_noise=False)) == PRIMITIVE_SPECS["P1_inc0"]["fn"](s0) else 0.0 for s0 in eval_grid]
+
+    for d_i in range(len(distractor_ops)):
+        host1.uninstall(f"distractor_{d_i}")
+    acc_p1_after_uninstall = [1.0 if host1.decode_state(host1.forward_installed(host1.encode_state(s0), add_noise=False)) == PRIMITIVE_SPECS["P1_inc0"]["fn"](s0) else 0.0 for s0 in eval_grid]
+    host1.clear_all()
 
     summary_table = {}
     for m_name in method_hits_comm:
@@ -444,11 +506,13 @@ def run_experiment4_composition_suite(seed: int = 42, n_inputs_per_pair: int = 1
         "contradictory_overwrite_refusal": conflict_check,
         "persistence_across_restart": {
             "sha256_verified": persistence_ok,
+            "cross_process_child_exec_acc": round(cross_process_exact_acc, 4),
             "package_bytes": len(json.dumps(pkg_orig)),
             "unseen_host2_uses_identical_package": True,
         },
         "reversibility": {
             "bit_exact_rollback": reversibility_exact,
+            "reinstall_matches_first_install": bool(fp_installed == fp_reinstalled),
             "fp_before": fp_before[:16],
             "fp_installed": fp_installed[:16],
             "fp_after_remove": fp_after_remove[:16],
@@ -457,6 +521,7 @@ def run_experiment4_composition_suite(seed: int = 42, n_inputs_per_pair: int = 1
             "p1_alone_acc": round(float(np.mean(acc_p1_alone)), 4),
             "p1_unscoped_addition_acc": round(float(np.mean(acc_p1_coinstalled_unscoped)), 4),
             "p1_scoped_typed_acc": round(float(np.mean(acc_p1_coinstalled_scoped)), 4),
+            "p1_after_distractor_uninstall_acc": round(float(np.mean(acc_p1_after_uninstall)), 4),
             "unscoped_interference_drop": round(float(np.mean(acc_p1_alone) - np.mean(acc_p1_coinstalled_unscoped)), 4),
         },
         "per_pair_details": pair_details,

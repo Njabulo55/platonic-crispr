@@ -537,6 +537,52 @@ def run_frozen_neural_vs_exact_2x2_modular(
         opt_hyp.step()
     hypernet.eval()
 
+    # 2b. Train a FROZEN Demonstration-Conditioned Neural Executor on `seen_progs` (slopes 1..5)
+    #     so we can extract GENUINE demonstration-induced task vectors & prompted-vs-unprompted
+    #     activation trace differences WITHOUT ever peeking at the symbolic enumerator!
+    class FrozenDemoConditionedExecutor(nn.Module):
+        def __init__(self, p_mod: int, d_h: int = 64):
+            super().__init__()
+            self.p = p_mod
+            self.demo_enc = nn.Sequential(nn.Linear(2 * p_mod, d_h), nn.GELU(), nn.Linear(d_h, d_h))
+            self.x_enc = nn.Linear(p_mod, d_h)
+            self.fc = nn.Sequential(nn.Linear(d_h, d_h), nn.GELU(), nn.Linear(d_h, d_h))
+            self.head = nn.Linear(d_h, p_mod)
+
+        def encode_demos(self, demo_vecs: Optional[torch.Tensor]) -> torch.Tensor:
+            if demo_vecs is None or demo_vecs.size(0) == 0:
+                return torch.zeros(self.x_enc.out_features, dtype=torch.float32)
+            return self.demo_enc(demo_vecs).mean(dim=0)
+
+        def forward_with_hidden(self, demo_emb: torch.Tensor, x_val: int) -> Tuple[torch.Tensor, torch.Tensor]:
+            xv = torch.zeros(self.p, dtype=torch.float32)
+            xv[x_val] = 1.0
+            h0 = self.x_enc(xv) + demo_emb
+            h = h0 + self.fc(h0)
+            return self.head(h), h
+
+    demo_exec = FrozenDemoConditionedExecutor(p, d_h=64)
+    opt_de = torch.optim.AdamW(demo_exec.parameters(), lr=3e-3, weight_decay=1e-4)
+    for _ in range(700):
+        pr = rng.choice(seen_progs)
+        xs = rng.sample(range(p), k=5)
+        d_vecs = []
+        for x in xs[:4]:
+            v = torch.zeros(2 * p)
+            v[x] = 1.0
+            v[p + pr["fn"](x)] = 1.0
+            d_vecs.append(v)
+        d_emb = demo_exec.encode_demos(torch.stack(d_vecs))
+        qx = xs[4]
+        logits_de, _ = demo_exec.forward_with_hidden(d_emb, qx)
+        loss_de = F.cross_entropy(logits_de.unsqueeze(0), torch.tensor([pr["fn"](qx)]))
+        opt_de.zero_grad()
+        loss_de.backward()
+        opt_de.step()
+    demo_exec.eval()
+    for param in demo_exec.parameters():
+        param.requires_grad_(False)
+
     # 3. Evaluate all methods across k_shots_list on held-out test_progs (splitting seen-b vs unseen-b!)
     enumerator = BayesianProgramEnumerator(all_progs, description_boost_nats=5.0)
     results_by_k: Dict[str, Any] = {}
@@ -546,17 +592,20 @@ def run_frozen_neural_vs_exact_2x2_modular(
             "oracle_prog__exact_interp": [],
             "inferred_prog__exact_interp": [],
             "inferred_prog_with_desc__exact_interp": [],
+            "inferred_prog_with_paraphrase__exact_interp": [],
             "inferred_prog_contradict_desc__exact_interp": [],
             "oracle_prog__frozen_neural_exec_all": [],
             "oracle_prog__frozen_neural_exec_seen_b": [],
             "oracle_prog__frozen_neural_exec_unseen_ab": [],
             "inferred_prog__frozen_neural_exec": [],
             "ridge_regression_demos": [],
+            "rbf_kernel_regression_demos": [],
             "nearest_seen_retrieval": [],
             "amortized_hypernet_heldout_slope": [],
             "task_vector_frozen_neural": [],
+            "prompted_vs_unprompted_trace_delta": [],
             "shuffled_demo_outputs_control": [],
-            "inferred_joint_nll": [],
+            "inferred_marginal_nll": [],
             "inferred_abstention_calibration": [],
         }
 
@@ -571,9 +620,10 @@ def run_frozen_neural_vs_exact_2x2_modular(
             rng.shuffle(shuf_ys)
             demos_shuf = list(zip(demo_xs, shuf_ys))
 
-            # (a) Exact Bayesian Enumerator (demos only, demos+desc, demos+contradictory, shuffled)
+            # (a) Exact Bayesian Enumerator (demos only, demos+desc, demos+paraphrase, demos+contradictory, shuffled)
             post_demo = enumerator.infer_posterior(demos, description=None)
             post_desc = enumerator.infer_posterior(demos, description=pr["description"])
+            post_para = enumerator.infer_posterior(demos, description=pr["paraphrase"])
             post_contra = enumerator.infer_posterior(demos, description=pr["contradictory"])
             post_shuf = enumerator.infer_posterior(demos_shuf, description=None)
 
@@ -581,7 +631,7 @@ def run_frozen_neural_vs_exact_2x2_modular(
             map_prog = post_demo[0][0] if post_demo else all_progs[0]
             a_hat, b_hat = map_prog["params"]["a"], map_prog["params"]["b"]
 
-            # (b) Ridge regression baseline on polynomial features [1, x, sin(2pi x/p), cos(2pi x/p)] -> one-hot y
+            # (b) Ridge & RBF Kernel regression baselines on demos
             if k >= 1:
                 def _phi(x_val: int) -> np.ndarray:
                     ang = 2.0 * math.pi * x_val / p
@@ -591,13 +641,21 @@ def run_frozen_neural_vs_exact_2x2_modular(
                 for ri, (_, yv) in enumerate(demos):
                     Y_tr[ri, yv] = 1.0
                 W_ridge = np.linalg.solve(Phi_tr.T @ Phi_tr + 0.5 * np.eye(Phi_tr.shape[1]), Phi_tr.T @ Y_tr)
+
+                # RBF kernel regression on cyclic modular distance
+                xs_tr_arr = np.array([x for x, _ in demos], dtype=np.float64)
+                dist_tr = np.minimum(np.abs(xs_tr_arr[:, None] - xs_tr_arr[None, :]), p - np.abs(xs_tr_arr[:, None] - xs_tr_arr[None, :]))
+                K_tr = np.exp(-0.5 * (dist_tr / 1.5) ** 2)
+                alpha_rbf = np.linalg.solve(K_tr + 0.1 * np.eye(len(demos)), Y_tr)
             else:
                 W_ridge = None
+                xs_tr_arr = None
+                alpha_rbf = None
 
             # (c) Nearest-seen retrieval (pick seen program matching most demos)
             best_seen = max(seen_progs, key=lambda sp: sum(1 for x, y in demos if sp["fn"](x) == y))
 
-            # (d) Amortized Hypernetwork (trained on slopes 1..5, evaluated on held-out slopes 6..10!)
+            # (d) Amortized Hypernetwork & Genuine Demonstration-Induced Task Vector (NO enumerator peeking!)
             if k >= 1:
                 d_vecs = []
                 for x, y in demos:
@@ -605,25 +663,19 @@ def run_frozen_neural_vs_exact_2x2_modular(
                     v[x] = 1.0
                     v[p + y] = 1.0
                     d_vecs.append(v)
+                d_stack = torch.stack(d_vecs)
                 with torch.no_grad():
-                    la_h, lb_h = hypernet(torch.stack(d_vecs))
+                    la_h, lb_h = hypernet(d_stack)
+                    d_emb = demo_exec.encode_demos(d_stack)
+                    # Genuine task vector: activation delta at dummy query x=0 between prompted & unprompted states
+                    _, h_prompt_dummy = demo_exec.forward_with_hidden(d_emb, 0)
+                    _, h_unprompt_dummy = demo_exec.forward_with_hidden(torch.zeros_like(d_emb), 0)
+                    tv_delta = h_prompt_dummy - h_unprompt_dummy
                 a_hyp, b_hyp = int(la_h.argmax().item()), int(lb_h.argmax().item())
             else:
                 a_hyp, b_hyp = 1, 0
-
-            # (e) Demonstration-induced task vector inside Frozen Neural Executor:
-            #     Compare prompted hidden state (average over consistent candidate programs' h2) vs unprompted mean h2
-            with torch.no_grad():
-                if k >= 1:
-                    # Extract mean hidden delta between demos' consistent programs and neutral baseline
-                    cand_h = []
-                    for cp, prob in post_demo[:8]:
-                        ca, cb = cp["params"]["a"], cp["params"]["b"]
-                        _, h_c = executor.forward_with_hidden(executor.encode_pair(ca, cb, 0).unsqueeze(0))
-                        cand_h.append(prob * h_c.squeeze(0))
-                    tv_delta = sum(cand_h) - executor.forward_with_hidden(executor.encode_pair(0, 0, 0).unsqueeze(0))[1].squeeze(0)
-                else:
-                    tv_delta = torch.zeros(64)
+                d_emb = torch.zeros(64)
+                tv_delta = torch.zeros(64)
 
             for qx in query_xs:
                 y_true = pr["fn"](qx)
@@ -632,12 +684,14 @@ def run_frozen_neural_vs_exact_2x2_modular(
                 pred_demo, conf_demo, dist_demo = enumerator.predict_distribution(post_demo, qx)
                 metrics["inferred_prog__exact_interp"].append(1.0 if pred_demo == y_true else 0.0)
                 p_true = float(dist_demo.get(json.dumps(y_true), 1e-9))
-                metrics["inferred_joint_nll"].append(-math.log(max(p_true, 1e-9)))
-                # Calibration: |confidence - correctness| (ECE proxy)
+                metrics["inferred_marginal_nll"].append(-math.log(max(p_true, 1e-9)))
                 metrics["inferred_abstention_calibration"].append(abs(conf_demo - (1.0 if pred_demo == y_true else 0.0)))
 
                 pred_desc, _, _ = enumerator.predict_distribution(post_desc, qx)
                 metrics["inferred_prog_with_desc__exact_interp"].append(1.0 if pred_desc == y_true else 0.0)
+
+                pred_para, _, _ = enumerator.predict_distribution(post_para, qx)
+                metrics["inferred_prog_with_paraphrase__exact_interp"].append(1.0 if pred_para == y_true else 0.0)
 
                 pred_contra, _, _ = enumerator.predict_distribution(post_contra, qx)
                 metrics["inferred_prog_contradict_desc__exact_interp"].append(1.0 if pred_contra == y_true else 0.0)
@@ -649,9 +703,12 @@ def run_frozen_neural_vs_exact_2x2_modular(
                 with torch.no_grad():
                     y_ne_oracle = int(executor(executor.encode_pair(a_true, b_true, qx).unsqueeze(0)).argmax().item())
                     y_ne_inf = int(executor(executor.encode_pair(a_hat, b_hat, qx).unsqueeze(0)).argmax().item())
-                    # Task vector injection into unprompted neural state
-                    _, h_base = executor.forward_with_hidden(executor.encode_pair(0, 0, qx).unsqueeze(0))
-                    y_tv = int(executor.head(h_base + tv_delta.unsqueeze(0)).argmax().item())
+                    # Genuine Task Vector injection (dummy-query prompted-minus-unprompted delta added at qx!)
+                    _, h_unp_q = demo_exec.forward_with_hidden(torch.zeros_like(d_emb), qx)
+                    y_tv = int(demo_exec.head(h_unp_q + tv_delta).argmax().item())
+                    # Prompted-vs-Unprompted full computational trace at query qx
+                    logits_pr_q, _ = demo_exec.forward_with_hidden(d_emb, qx)
+                    y_trace = int(logits_pr_q.argmax().item())
 
                 hit_ne_oracle = 1.0 if y_ne_oracle == y_true else 0.0
                 metrics["oracle_prog__frozen_neural_exec_all"].append(hit_ne_oracle)
@@ -661,13 +718,19 @@ def run_frozen_neural_vs_exact_2x2_modular(
                     metrics["oracle_prog__frozen_neural_exec_unseen_ab"].append(hit_ne_oracle)
                 metrics["inferred_prog__frozen_neural_exec"].append(1.0 if y_ne_inf == y_true else 0.0)
                 metrics["task_vector_frozen_neural"].append(1.0 if y_tv == y_true else 0.0)
+                metrics["prompted_vs_unprompted_trace_delta"].append(1.0 if y_trace == y_true else 0.0)
 
-                # Ridge
+                # Ridge & RBF Kernel
                 if W_ridge is not None:
                     y_r = int(np.argmax(_phi(qx) @ W_ridge))
+                    d_q = np.minimum(np.abs(qx - xs_tr_arr), p - np.abs(qx - xs_tr_arr))
+                    k_q = np.exp(-0.5 * (d_q / 1.5) ** 2)
+                    y_rbf = int(np.argmax(k_q @ alpha_rbf))
                 else:
                     y_r = 0
+                    y_rbf = 0
                 metrics["ridge_regression_demos"].append(1.0 if y_r == y_true else 0.0)
+                metrics["rbf_kernel_regression_demos"].append(1.0 if y_rbf == y_true else 0.0)
 
                 # Nearest-seen retrieval
                 metrics["nearest_seen_retrieval"].append(1.0 if best_seen["fn"](qx) == y_true else 0.0)
@@ -680,9 +743,20 @@ def run_frozen_neural_vs_exact_2x2_modular(
             for name, vals in metrics.items()
         }
 
+    # 4. Held-Out Grammar / Missing Primitive Negative Control:
+    #    Test non-affine quadratic rule `f(x) = (x^2 + 3) mod p` against affine-only enumerator!
+    quad_demos = [(x, (x * x + 3) % p) for x in (0, 1, 2, 3, 4)]
+    post_missing = enumerator.infer_posterior(quad_demos)
+    missing_grammar_control = {
+        "rule": f"(x^2 + 3) mod {p}",
+        "n_consistent_in_affine_grammar": len(post_missing),
+        "abstained_cleanly": len(post_missing) == 0,
+    }
+
     return {
         "p_modulus": p,
         "n_test_programs": len(test_progs),
         "heldout_slope_range": [6, p - 1],
         "results_by_k": results_by_k,
+        "missing_primitive_grammar_control": missing_grammar_control,
     }

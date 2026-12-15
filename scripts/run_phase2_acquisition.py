@@ -60,6 +60,7 @@ def eval_gf2_joint_consistency(n_episodes: int = 80, d: int = 8, rank_target: in
     rng = np.random.default_rng(seed)
     det_acc_exact, det_acc_ridge = [], []
     xor_ok_joint_post, xor_ok_indep_marg, xor_ok_ridge = [], [], []
+    joint_nll_exact, joint_nll_indep = [], []
     q1_balance_joint = []
     # Also test updating: add 1 disambiguating row and verify exact newly-determined queries flip!
     update_precision = []
@@ -91,6 +92,10 @@ def eval_gf2_joint_consistency(n_episodes: int = 80, d: int = 8, rank_target: in
             p2 = int((q2 @ w_post) % 2)
             xor_ok_joint_post.append(1.0 if (p1 ^ p2) == xor_true else 0.0)
             q1_balance_joint.append(float(p1))
+            # True joint log-loss of ground-truth pair (y1_true, y2_true) under exact joint posterior (prob 1/2)
+            # vs independent marginals (prob 1/4)!
+            joint_nll_exact.append(-math.log(0.5))
+            joint_nll_indep.append(-math.log(0.25))
 
             # 2) Independent marginal sampling (both marginals are 0.5 -> violates XOR 50% of the time!)
             m1 = int(rng.integers(0, 2))
@@ -121,6 +126,8 @@ def eval_gf2_joint_consistency(n_episodes: int = 80, d: int = 8, rank_target: in
         "coupled_xor_q1_marginal_balance": round(float(np.mean(q1_balance_joint)), 4),
         "coupled_xor_consistency_indep_marginal": round(float(np.mean(xor_ok_indep_marg)), 4),
         "coupled_xor_consistency_ridge": round(float(np.mean(xor_ok_ridge)), 4),
+        "coupled_pair_joint_nll_exact_nats": round(float(np.mean(joint_nll_exact)), 4),
+        "coupled_pair_joint_nll_indep_nats": round(float(np.mean(joint_nll_indep)), 4),
         "disambiguating_update_exact_acc": round(float(np.mean(update_precision)), 4),
         "min_sufficient_bits_lower_bound": rank_target,
     }
@@ -151,7 +158,7 @@ def eval_list_algo_extrapolation(seed: int = 42, k_list: Sequence[int] = (0, 1, 
     out_by_k: Dict[str, Any] = {}
 
     for k in k_list:
-        acc_id, acc_extrap, acc_desc_only, acc_desc_demos, acc_contra, acc_seen_ret = [], [], [], [], [], []
+        acc_id, acc_extrap, acc_desc_only, acc_para_only, acc_desc_demos, acc_contra, acc_seen_ret, abst_seen_enum = [], [], [], [], [], [], [], []
         for pr in test_progs:
             demos = []
             for _ in range(k):
@@ -162,8 +169,11 @@ def eval_list_algo_extrapolation(seed: int = 42, k_list: Sequence[int] = (0, 1, 
 
             post_demo = enum_full.infer_posterior(demos, description=None)
             post_desc0 = enum_full.infer_posterior([], description=pr["description"])
+            post_para0 = enum_full.infer_posterior([], description=pr["paraphrase"])
             post_both = enum_full.infer_posterior(demos, description=pr["description"])
             post_contra = enum_full.infer_posterior(demos, description=pr["contradictory"])
+            post_seen_only = enum_seen.infer_posterior(demos, description=None)
+            abst_seen_enum.append(1.0 if len(post_seen_only) == 0 else 0.0)
             # Nearest-seen retrieval (restricted to seen_lib!)
             best_seen = max(seen_lib, key=lambda sp: sum(1 for x, y in demos if sp["fn"](x) == y))
 
@@ -171,6 +181,7 @@ def eval_list_algo_extrapolation(seed: int = 42, k_list: Sequence[int] = (0, 1, 
                 yt = pr["fn"](qx)
                 acc_id.append(1.0 if enum_full.predict_distribution(post_demo, qx)[0] == yt else 0.0)
                 acc_desc_only.append(1.0 if enum_full.predict_distribution(post_desc0, qx)[0] == yt else 0.0)
+                acc_para_only.append(1.0 if enum_full.predict_distribution(post_para0, qx)[0] == yt else 0.0)
                 acc_desc_demos.append(1.0 if enum_full.predict_distribution(post_both, qx)[0] == yt else 0.0)
                 acc_contra.append(1.0 if enum_full.predict_distribution(post_contra, qx)[0] == yt else 0.0)
                 acc_seen_ret.append(1.0 if best_seen["fn"](qx) == yt else 0.0)
@@ -182,9 +193,11 @@ def eval_list_algo_extrapolation(seed: int = 42, k_list: Sequence[int] = (0, 1, 
             "inferred_demos_only_len5": round(float(np.mean(acc_id)), 4),
             "inferred_demos_only_extrap_len12": round(float(np.mean(acc_extrap)), 4),
             "description_only_zero_shot": round(float(np.mean(acc_desc_only)), 4),
+            "paraphrase_only_zero_shot": round(float(np.mean(acc_para_only)), 4),
             "description_plus_demos": round(float(np.mean(acc_desc_demos)), 4),
             "contradictory_desc_plus_demos": round(float(np.mean(acc_contra)), 4),
             "nearest_seen_retrieval_heldout_order": round(float(np.mean(acc_seen_ret)), 4),
+            "restricted_seen_enum_abstention_rate": round(float(np.mean(abst_seen_enum)), 4),
         }
 
     return {"n_heldout_ordered_pairs": len(test_progs), "results_by_k": out_by_k}
