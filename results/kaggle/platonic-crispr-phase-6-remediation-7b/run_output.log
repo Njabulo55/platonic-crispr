@@ -1,0 +1,222 @@
+================ PHASE 6 REMEDIATION & STRESS-TEST (20261215T032246Z) ================
+
+--- STEP 1: Donor Llama-3.1-8B (Universal Science Bank + Multi-Token Two-Rule A/B) ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   6%|▌         | 17/291 [00:00<00:02, 132.27it/s]
+Loading weights:  11%|█         | 31/291 [00:00<00:02, 103.95it/s]
+Loading weights:  16%|█▌        | 46/291 [00:00<00:02, 115.05it/s]
+Loading weights:  20%|█▉        | 58/291 [00:00<00:02, 108.69it/s]
+Loading weights:  24%|██▍       | 70/291 [00:00<00:02, 94.54it/s] 
+Loading weights:  32%|███▏      | 92/291 [00:00<00:01, 126.61it/s]
+Loading weights:  36%|███▋      | 106/291 [00:01<00:01, 94.13it/s]
+Loading weights:  42%|████▏     | 121/291 [00:01<00:01, 102.72it/s]
+Loading weights:  46%|████▌     | 133/291 [00:01<00:02, 77.33it/s] 
+Loading weights:  53%|█████▎    | 155/291 [00:01<00:01, 104.67it/s]
+Loading weights:  61%|██████    | 178/291 [00:01<00:01, 112.60it/s]
+Loading weights:  70%|███████   | 205/291 [00:01<00:00, 143.80it/s]
+Loading weights:  76%|███████▋  | 222/291 [00:01<00:00, 138.35it/s]
+Loading weights:  82%|████████▏ | 239/291 [00:02<00:00, 140.89it/s]
+Loading weights: 100%|██████████| 291/291 [00:02<00:00, 137.60it/s]
+[MCQ LoRA L12-31] step 50/250 | loss=1.0286 | elapsed=16.0s
+[MCQ LoRA L12-31] step 100/250 | loss=0.7895 | elapsed=29.9s
+[MCQ LoRA L12-31] step 150/250 | loss=0.7936 | elapsed=44.0s
+[MCQ LoRA L12-31] step 200/250 | loss=0.6661 | elapsed=57.8s
+[MCQ LoRA L12-31] step 250/250 | loss=0.5035 | elapsed=71.7s
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=12433 | N_null_tokens=2000
+[RealSkillPlasmid universal L12] clean_R2=0.5261 | pred/sig=0.952 | null/sig=0.0494
+[RealSkillPlasmid universal L16] clean_R2=0.3466 | pred/sig=0.852 | null/sig=0.0590
+[RealSkillPlasmid universal L20] clean_R2=0.1291 | pred/sig=0.574 | null/sig=0.0887
+[RealSkillPlasmid universal L24] clean_R2=0.0974 | pred/sig=0.546 | null/sig=0.0898
+[RealSkillPlasmid universal L28] clean_R2=0.3739 | pred/sig=0.821 | null/sig=0.0711
+[RealSkillPlasmid universal L31] clean_R2=0.6087 | pred/sig=0.938 | null/sig=0.0565
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 18018.84it/s]
+[MCQ LoRA L12-31] step 50/160 | loss=0.1697 | elapsed=13.3s
+[MCQ LoRA L12-31] step 100/160 | loss=0.0472 | elapsed=26.2s
+[MCQ LoRA L12-31] step 150/160 | loss=0.0184 | elapsed=39.2s
+[MCQ LoRA L12-31] step 160/160 | loss=0.0004 | elapsed=41.8s
+[Multi-Token Donor A] RuleA=1.000 | RuleB=0.000 | margin=+34.782
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 14868.71it/s]
+[MCQ LoRA L12-31] step 50/160 | loss=0.5774 | elapsed=13.4s
+[MCQ LoRA L12-31] step 100/160 | loss=0.0109 | elapsed=26.4s
+[MCQ LoRA L12-31] step 150/160 | loss=0.0000 | elapsed=39.3s
+[MCQ LoRA L12-31] step 160/160 | loss=0.0000 | elapsed=41.9s
+[Multi-Token Donor B] RuleA=0.000 | RuleB=1.000 | margin=-37.617
+[RealSkillPlasmid universal L12] clean_R2=0.8834 | pred/sig=1.052 | null/sig=0.0416
+[RealSkillPlasmid universal L16] clean_R2=0.8482 | pred/sig=1.038 | null/sig=0.0678
+[RealSkillPlasmid universal L20] clean_R2=0.9048 | pred/sig=1.045 | null/sig=0.0614
+[RealSkillPlasmid universal L24] clean_R2=0.8393 | pred/sig=1.033 | null/sig=0.0350
+[RealSkillPlasmid universal L28] clean_R2=0.8309 | pred/sig=1.039 | null/sig=0.0287
+[RealSkillPlasmid universal L31] clean_R2=0.9013 | pred/sig=1.080 | null/sig=0.0188
+
+--- STEP 2: Mistral-7B-v0.3 ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   3%|▎         | 9/291 [00:00<00:03, 72.33it/s]
+Loading weights:   6%|▌         | 17/291 [00:00<00:03, 72.16it/s]
+Loading weights:  10%|▉         | 28/291 [00:00<00:03, 83.50it/s]
+Loading weights:  13%|█▎        | 39/291 [00:00<00:02, 92.60it/s]
+Loading weights:  18%|█▊        | 53/291 [00:00<00:02, 100.86it/s]
+Loading weights:  22%|██▏       | 65/291 [00:00<00:02, 98.14it/s] 
+Loading weights:  29%|██▊       | 83/291 [00:00<00:01, 116.87it/s]
+Loading weights:  38%|███▊      | 110/291 [00:00<00:01, 159.51it/s]
+Loading weights:  44%|████▎     | 127/291 [00:01<00:01, 162.30it/s]
+Loading weights:  52%|█████▏    | 151/291 [00:01<00:00, 158.95it/s]
+Loading weights:  61%|██████    | 177/291 [00:01<00:00, 161.22it/s]
+Loading weights:  67%|██████▋   | 195/291 [00:01<00:00, 141.79it/s]
+Loading weights:  72%|███████▏  | 210/291 [00:01<00:00, 142.89it/s]
+Loading weights:  77%|███████▋  | 225/291 [00:01<00:00, 129.09it/s]
+Loading weights: 100%|██████████| 291/291 [00:01<00:00, 159.64it/s]
+[Mistral Cached ICL] uncached=58.96% (38.01 ms/q) | cached=58.79% (10.93 ms/q, prefill=0.0339s, shadow_agree=0.9898) | frozen_pkg=59.39% (11.59 ms/q) | Q*_cached=None
+[Multi-Token 2x2 Ridge 7B] verdict=DONOR_CHANNEL_DOMINATES | donor_main=+0.3946 | harvest_main=+0.0019 | interaction=-0.0026
+[Mistral Non-Leaky Probes] L24_dev1 reg_loss=0.2613 (unreg=0.2613, stab=0.8197)
+
+  [Fair LR Select] scratch -> selected lr=5e-05 (dev_acc=69.00%, dev_ppl=+0.98%)
+    [scratch lr=5e-05 step= 0] ARC=54.35% (+0.00pp) | OBQA=44.80% (+0.00pp) | PPL=+0.00%
+    [scratch lr=5e-05 step= 1] ARC=55.29% (+0.94pp) | OBQA=44.60% (-0.20pp) | PPL=-0.01%
+    [scratch lr=5e-05 step= 5] ARC=58.02% (+3.67pp) | OBQA=46.60% (+1.80pp) | PPL=+0.39%
+    [scratch lr=5e-05 step=10] ARC=62.03% (+7.68pp) | OBQA=49.60% (+4.80pp) | PPL=+1.13%
+    [scratch lr=5e-05 step=50] ARC=67.66% (+13.31pp) | OBQA=53.80% (+9.00pp) | PPL=+5.05%
+
+  [Fair LR Select] correct_direct -> selected lr=1e-05 (dev_acc=70.00%, dev_ppl=+1.40%)
+    [correct_direct lr=1e-05 step= 0] ARC=59.73% (+5.38pp) | OBQA=49.40% (+4.60pp) | PPL=+0.06%
+    [correct_direct lr=1e-05 step= 1] ARC=60.07% (+5.72pp) | OBQA=49.60% (+4.80pp) | PPL=+0.01%
+    [correct_direct lr=1e-05 step= 5] ARC=60.75% (+6.40pp) | OBQA=50.00% (+5.20pp) | PPL=+0.46%
+    [correct_direct lr=1e-05 step=10] ARC=62.20% (+7.85pp) | OBQA=49.60% (+4.80pp) | PPL=+1.57%
+    [correct_direct lr=1e-05 step=50] ARC=67.06% (+12.71pp) | OBQA=55.20% (+10.40pp) | PPL=+11.90%
+
+  [Fair LR Select] correct_frozen_prior_plus_zero_resid -> selected lr=1e-05 (dev_acc=70.50%, dev_ppl=-0.16%)
+    [correct_frozen_prior_plus_zero_resid lr=1e-05 step= 0] ARC=59.73% (+5.38pp) | OBQA=49.40% (+4.60pp) | PPL=+0.06%
+    [correct_frozen_prior_plus_zero_resid lr=1e-05 step= 1] ARC=60.07% (+5.72pp) | OBQA=49.60% (+4.80pp) | PPL=+0.06%
+    [correct_frozen_prior_plus_zero_resid lr=1e-05 step= 5] ARC=60.49% (+6.14pp) | OBQA=50.40% (+5.60pp) | PPL=+0.03%
+    [correct_frozen_prior_plus_zero_resid lr=1e-05 step=10] ARC=61.52% (+7.17pp) | OBQA=49.80% (+5.00pp) | PPL=+0.04%
+    [correct_frozen_prior_plus_zero_resid lr=1e-05 step=50] ARC=66.47% (+12.12pp) | OBQA=52.40% (+7.60pp) | PPL=+0.62%
+
+  [Fair LR Select] wrong_direct -> selected lr=1e-05 (dev_acc=69.50%, dev_ppl=+0.99%)
+    [wrong_direct lr=1e-05 step= 0] ARC=55.03% (+0.68pp) | OBQA=45.60% (+0.80pp) | PPL=+0.55%
+    [wrong_direct lr=1e-05 step= 1] ARC=56.23% (+1.88pp) | OBQA=45.00% (+0.20pp) | PPL=+0.56%
+    [wrong_direct lr=1e-05 step= 5] ARC=57.34% (+2.99pp) | OBQA=45.80% (+1.00pp) | PPL=+0.88%
+    [wrong_direct lr=1e-05 step=10] ARC=60.15% (+5.80pp) | OBQA=48.00% (+3.20pp) | PPL=+1.66%
+    [wrong_direct lr=1e-05 step=50] ARC=66.04% (+11.69pp) | OBQA=53.60% (+8.80pp) | PPL=+6.23%
+
+  [Fair LR Select] norm_matched_random_direct -> selected lr=1e-05 (dev_acc=68.50%, dev_ppl=+3.13%)
+    [norm_matched_random_direct lr=1e-05 step= 0] ARC=53.33% (-1.02pp) | OBQA=44.00% (-0.80pp) | PPL=+2.08%
+    [norm_matched_random_direct lr=1e-05 step= 1] ARC=54.01% (-0.34pp) | OBQA=43.60% (-1.20pp) | PPL=+2.03%
+    [norm_matched_random_direct lr=1e-05 step= 5] ARC=56.48% (+2.13pp) | OBQA=45.80% (+1.00pp) | PPL=+2.33%
+    [norm_matched_random_direct lr=1e-05 step=10] ARC=59.64% (+5.29pp) | OBQA=47.80% (+3.00pp) | PPL=+3.09%
+    [norm_matched_random_direct lr=1e-05 step=50] ARC=66.98% (+12.63pp) | OBQA=54.80% (+10.00pp) | PPL=+7.93%
+
+--- STEP 3: Falcon-Mamba-7B ---
+
+Loading weights:   0%|          | 0/643 [00:00<?, ?it/s]
+Loading weights:   2%|▏         | 16/643 [00:00<00:07, 88.20it/s]
+Loading weights:   4%|▍         | 25/643 [00:00<00:11, 54.69it/s]
+Loading weights:   5%|▍         | 32/643 [00:00<00:14, 41.30it/s]
+Loading weights:   7%|▋         | 42/643 [00:00<00:12, 48.14it/s]
+Loading weights:   9%|▊         | 55/643 [00:01<00:10, 56.71it/s]
+Loading weights:  10%|█         | 65/643 [00:01<00:10, 53.60it/s]
+Loading weights:  11%|█         | 71/643 [00:01<00:13, 43.68it/s]
+Loading weights:  12%|█▏        | 76/643 [00:01<00:14, 38.07it/s]
+Loading weights:  14%|█▍        | 90/643 [00:01<00:12, 45.91it/s]
+Loading weights:  16%|█▌        | 101/643 [00:01<00:09, 56.24it/s]
+Loading weights:  18%|█▊        | 113/643 [00:02<00:10, 52.53it/s]
+Loading weights:  19%|█▊        | 119/643 [00:02<00:11, 46.46it/s]
+Loading weights:  21%|██        | 133/643 [00:02<00:09, 55.44it/s]
+Loading weights:  22%|██▏       | 141/643 [00:02<00:08, 58.32it/s]
+Loading weights:  23%|██▎       | 150/643 [00:02<00:08, 56.29it/s]
+Loading weights:  25%|██▌       | 161/643 [00:03<00:08, 58.07it/s]
+Loading weights:  26%|██▌       | 167/643 [00:03<00:08, 58.32it/s]
+Loading weights:  27%|██▋       | 173/643 [00:03<00:09, 48.40it/s]
+Loading weights:  28%|██▊       | 179/643 [00:03<00:11, 39.76it/s]
+Loading weights:  29%|██▉       | 189/643 [00:03<00:10, 42.44it/s]
+Loading weights:  32%|███▏      | 203/643 [00:07<01:00,  7.26it/s]
+Loading weights:  32%|███▏      | 208/643 [00:08<00:51,  8.37it/s]
+Loading weights:  34%|███▍      | 221/643 [00:08<00:31, 13.20it/s]
+Loading weights:  37%|███▋      | 235/643 [00:08<00:20, 19.92it/s]
+Loading weights:  38%|███▊      | 243/643 [00:08<00:16, 23.82it/s]
+Loading weights:  39%|███▉      | 251/643 [00:08<00:14, 26.85it/s]
+Loading weights:  40%|████      | 259/643 [00:08<00:14, 26.41it/s]
+Loading weights:  41%|████      | 265/643 [00:09<00:13, 28.47it/s]
+Loading weights:  43%|████▎     | 275/643 [00:09<00:10, 35.42it/s]
+Loading weights:  44%|████▍     | 284/643 [00:09<00:08, 40.20it/s]
+Loading weights:  45%|████▌     | 290/643 [00:09<00:10, 34.72it/s]
+Loading weights:  47%|████▋     | 300/643 [00:09<00:08, 39.06it/s]
+Loading weights:  47%|████▋     | 305/643 [00:10<00:08, 37.60it/s]
+Loading weights:  49%|████▊     | 313/643 [00:10<00:08, 37.48it/s]
+Loading weights:  51%|█████     | 326/643 [00:10<00:05, 53.31it/s]
+Loading weights:  52%|█████▏    | 333/643 [00:10<00:06, 45.48it/s]
+Loading weights:  53%|█████▎    | 339/643 [00:10<00:06, 43.90it/s]
+Loading weights:  54%|█████▍    | 348/643 [00:10<00:06, 45.57it/s]
+Loading weights:  56%|█████▌    | 358/643 [00:11<00:05, 48.97it/s]
+Loading weights:  58%|█████▊    | 372/643 [00:11<00:04, 65.63it/s]
+Loading weights:  59%|█████▉    | 382/643 [00:11<00:04, 57.81it/s]
+Loading weights:  60%|██████    | 389/643 [00:11<00:04, 50.81it/s]
+Loading weights:  62%|██████▏   | 397/643 [00:11<00:04, 52.22it/s]
+Loading weights:  64%|██████▎   | 409/643 [00:12<00:04, 49.46it/s]
+Loading weights:  66%|██████▌   | 422/643 [00:12<00:04, 53.55it/s]
+Loading weights:  67%|██████▋   | 428/643 [00:12<00:05, 42.05it/s]
+Loading weights:  69%|██████▉   | 443/643 [00:12<00:03, 55.54it/s]
+Loading weights:  70%|██████▉   | 450/643 [00:12<00:03, 58.03it/s]
+Loading weights:  71%|███████   | 457/643 [00:13<00:05, 33.94it/s]
+Loading weights:  73%|███████▎  | 468/643 [00:13<00:04, 40.12it/s]
+Loading weights:  74%|███████▍  | 476/643 [00:13<00:04, 41.63it/s]
+Loading weights:  77%|███████▋  | 492/643 [00:13<00:02, 53.86it/s]
+Loading weights:  78%|███████▊  | 499/643 [00:13<00:02, 48.87it/s]
+Loading weights:  79%|███████▉  | 510/643 [00:14<00:02, 50.78it/s]
+Loading weights:  80%|████████  | 516/643 [00:14<00:02, 46.09it/s]
+Loading weights:  82%|████████▏ | 525/643 [00:14<00:02, 50.64it/s]
+Loading weights:  83%|████████▎ | 532/643 [00:14<00:02, 44.65it/s]
+Loading weights:  85%|████████▍ | 544/643 [00:14<00:02, 48.65it/s]
+Loading weights:  86%|████████▌ | 553/643 [00:15<00:01, 46.55it/s]
+Loading weights:  87%|████████▋ | 558/643 [00:15<00:02, 41.15it/s]
+Loading weights:  89%|████████▊ | 570/643 [00:15<00:01, 48.42it/s]
+Loading weights:  90%|█████████ | 579/643 [00:15<00:01, 45.19it/s]
+Loading weights:  91%|█████████▏| 588/643 [00:15<00:01, 41.17it/s]
+Loading weights:  93%|█████████▎| 601/643 [00:16<00:00, 54.81it/s]
+Loading weights:  96%|█████████▌| 616/643 [00:16<00:00, 62.67it/s]
+Loading weights:  97%|█████████▋| 624/643 [00:16<00:00, 50.62it/s]
+Loading weights: 100%|██████████| 643/643 [00:16<00:00, 38.74it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `selective_scan_fn` is falling back to its reference PyTorch implementation because `mamba_ssm` is not installed. This is correct but much slower; install `mamba_ssm` for the optimized kernel.
+[Mamba Non-Leaky Probes] M50_dev1 reg_loss=0.2248 (unreg=0.2248, stab=0.8907)
+
+  [Fair LR Select] scratch -> selected lr=0.0002 (dev_acc=74.00%, dev_ppl=+9.21%)
+    [scratch lr=0.0002 step= 0] ARC=59.73% (+0.34pp) | OBQA=47.20% (-0.20pp) | PPL=-0.09%
+    [scratch lr=0.0002 step= 1] ARC=59.47% (+0.09pp) | OBQA=48.80% (+1.40pp) | PPL=+0.04%
+    [scratch lr=0.0002 step= 5] ARC=63.40% (+4.01pp) | OBQA=53.40% (+6.00pp) | PPL=+2.36%
+    [scratch lr=0.0002 step=10] ARC=65.70% (+6.31pp) | OBQA=57.80% (+10.40pp) | PPL=+6.37%
+    [scratch lr=0.0002 step=50] ARC=68.52% (+9.13pp) | OBQA=56.40% (+9.00pp) | PPL=+10.20%
+
+  [Fair LR Select] correct_direct -> selected lr=1e-05 (dev_acc=70.50%, dev_ppl=+1.57%)
+    [correct_direct lr=1e-05 step= 0] ARC=60.67% (+1.28pp) | OBQA=49.80% (+2.40pp) | PPL=+0.42%
+    [correct_direct lr=1e-05 step= 1] ARC=60.75% (+1.37pp) | OBQA=49.40% (+2.00pp) | PPL=+0.34%
+    [correct_direct lr=1e-05 step= 5] ARC=61.26% (+1.88pp) | OBQA=50.40% (+3.00pp) | PPL=+0.40%
+    [correct_direct lr=1e-05 step=10] ARC=61.26% (+1.88pp) | OBQA=51.40% (+4.00pp) | PPL=+0.92%
+    [correct_direct lr=1e-05 step=50] ARC=65.27% (+5.89pp) | OBQA=52.40% (+5.00pp) | PPL=+10.14%
+
+  [Fair LR Select] correct_frozen_prior_plus_zero_resid -> selected lr=0.0002 (dev_acc=76.00%, dev_ppl=+10.41%)
+    [correct_frozen_prior_plus_zero_resid lr=0.0002 step= 0] ARC=60.67% (+1.28pp) | OBQA=49.80% (+2.40pp) | PPL=+0.42%
+    [correct_frozen_prior_plus_zero_resid lr=0.0002 step= 1] ARC=61.60% (+2.22pp) | OBQA=50.40% (+3.00pp) | PPL=+0.34%
+    [correct_frozen_prior_plus_zero_resid lr=0.0002 step= 5] ARC=64.76% (+5.38pp) | OBQA=53.80% (+6.40pp) | PPL=+2.76%
+    [correct_frozen_prior_plus_zero_resid lr=0.0002 step=10] ARC=65.36% (+5.97pp) | OBQA=57.20% (+9.80pp) | PPL=+7.31%
+    [correct_frozen_prior_plus_zero_resid lr=0.0002 step=50] ARC=67.83% (+8.45pp) | OBQA=56.60% (+9.20pp) | PPL=+10.54%
+
+  [Fair LR Select] wrong_direct -> selected lr=1e-05 (dev_acc=69.00%, dev_ppl=+2.13%)
+    [wrong_direct lr=1e-05 step= 0] ARC=59.13% (-0.26pp) | OBQA=48.40% (+1.00pp) | PPL=+0.84%
+    [wrong_direct lr=1e-05 step= 1] ARC=59.39% (+0.00pp) | OBQA=48.60% (+1.20pp) | PPL=+0.73%
+    [wrong_direct lr=1e-05 step= 5] ARC=59.98% (+0.60pp) | OBQA=48.40% (+1.00pp) | PPL=+1.00%
+    [wrong_direct lr=1e-05 step=10] ARC=62.37% (+2.99pp) | OBQA=49.60% (+2.20pp) | PPL=+1.40%
+    [wrong_direct lr=1e-05 step=50] ARC=64.08% (+4.69pp) | OBQA=53.40% (+6.00pp) | PPL=+9.31%
+
+  [Fair LR Select] norm_matched_random_direct -> selected lr=1e-05 (dev_acc=68.00%, dev_ppl=+13.26%)
+    [norm_matched_random_direct lr=1e-05 step= 0] ARC=58.53% (-0.85pp) | OBQA=47.80% (+0.40pp) | PPL=+5.79%
+    [norm_matched_random_direct lr=1e-05 step= 1] ARC=58.53% (-0.85pp) | OBQA=47.20% (-0.20pp) | PPL=+5.91%
+    [norm_matched_random_direct lr=1e-05 step= 5] ARC=59.90% (+0.51pp) | OBQA=48.80% (+1.40pp) | PPL=+6.01%
+    [norm_matched_random_direct lr=1e-05 step=10] ARC=62.29% (+2.90pp) | OBQA=49.20% (+1.80pp) | PPL=+5.97%
+    [norm_matched_random_direct lr=1e-05 step=50] ARC=64.85% (+5.46pp) | OBQA=54.40% (+7.00pp) | PPL=+14.04%
+
+=== COMPLETED PHASE 6 REMEDIATION (7B) in 7379.8s | Saved to results/phase6_remediation_7b/phase6_remediation_7b_20261215T032246Z.json ===

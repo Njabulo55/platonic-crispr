@@ -9,6 +9,7 @@ publication-ready PNG figures in `results/figures/`:
   3. fig3_phase3_reachable_subspace.png     (Prospective Spearman rho + Host-by-Task Crossover + Rescues)
   4. fig4_phase4_composition_persistence.png (Commuting vs Non-Commuting Methods + Depth Extrapolation)
   5. fig5_phase5_6_adaptation_pareto.png    (Real 7B 4-Init Adaptation Curves + ICL/Frozen Reuse Comparison)
+  6. fig6_phase6_remediation_7b.png         (Fair Per-Init LR Warm-Start + Frozen Prior + Cached ICL + Multi-Token 2x2)
 """
 
 from __future__ import annotations
@@ -338,11 +339,97 @@ def plot_phase5_6(out_dir: Path) -> Optional[Path]:
     return out
 
 
+def plot_phase6_remediation(out_dir: Path) -> Optional[Path]:
+    p = _latest_json("results/kaggle/platonic-crispr-phase-6-remediation-7b/phase6_remediation_7b_*.json")
+    if not p:
+        return None
+    d = json.loads(p.read_text(encoding="utf-8"))
+    mis_c = d["mistral_7b"]["fair_warmstart_remediation"]["curves"]
+    mam_c = d.get("falcon_mamba_7b", {}).get("fair_warmstart_remediation", {}).get("curves", {})
+    mt_f = d["multitoken_two_rule_2x2_7b"]["attribution"]["factorial_2x2"]
+    c_icl = d["mistral_7b"]["cached_vs_uncached_icl"]
+
+    fig, axes = plt.subplots(1, 3, figsize=(16.2, 4.7), dpi=180)
+
+    def _draw_fair(ax, curves_dict, title_str, cached_icl_pp=None):
+        styles = [
+            ("correct_frozen_prior_plus_zero_resid", "Frozen Prior + Zero Resid", "#1f77b4", "o", "-"),
+            ("correct_direct", "Correct Direct (Dev LR)", "#17becf", "D", "-."),
+            ("scratch", "Scratch (Dev LR)", "#2ca02c", "s", "--"),
+            ("wrong_direct", "Wrong-Task Direct (Dev LR)", "#ff7f0e", "^", ":"),
+            ("norm_matched_random_direct", "Random Direct (Dev LR)", "#d62728", "x", ":"),
+        ]
+        for key, lbl, col, mk, ls in styles:
+            if key not in curves_dict:
+                continue
+            pts = sorted(curves_dict[key].values(), key=lambda r: r["step"])
+            xs = [pt["step"] for pt in pts]
+            ys = [pt["arc_gain_pp"] for pt in pts]
+            lr_used = pts[0].get("lr", 0.0)
+            ax.plot(xs, ys, label=f"{lbl} ({lr_used:.0e})", color=col, marker=mk, linestyle=ls, linewidth=2.0)
+        if cached_icl_pp is not None:
+            ax.axhline(cached_icl_pp, color="gray", linestyle="--", linewidth=1.1, label=f"Cached 5-shot ICL ({cached_icl_pp:+.2f}pp)")
+        ax.set_xscale("symlog", linthresh=1)
+        ax.set_xlim(-0.15, 65)
+        ax.set_xticks([0, 1, 5, 10, 50])
+        ax.set_xticklabels(["0", "1", "5", "10", "50"])
+        ax.set_xlabel("Recipient Gradient Updates (symlog scale)")
+        ax.set_ylabel("ARC-Challenge Gain vs Zero-Strength Host (pp)")
+        ax.set_title(title_str)
+        ax.legend(frameon=True, facecolor="white", framealpha=0.88, fontsize=7.0, loc="upper left")
+        _style_ax(ax)
+
+    _draw_fair(
+        axes[0], mis_c,
+        "Mistral-7B-v0.3: Fair Per-Init Dev LR\n(Frozen Prior + Zero Resid Preserves +0.03% PPL)",
+        cached_icl_pp=c_icl["cached_5shot_vs_zero"]["diff_pp"],
+    )
+    if mam_c:
+        _draw_fair(
+            axes[1], mam_c,
+            "Falcon-Mamba-7B (SSM): Fair Per-Init Dev LR\n(Step 5 Beats Scratch/Wrong/Random, < Step 50)",
+        )
+
+    # Panel 3: Multi-Token 2x2 Donor vs Harvest Decomposition on Real 7B/8B
+    eff_labels = ["Donor Main\nEffect", "Harvest Main\nEffect", "Donor x Harvest\nInteraction"]
+    eff_vals = [
+        mt_f["donor_main_effect"]["mean_diff"],
+        mt_f["harvest_main_effect"]["mean_diff"],
+        mt_f["interaction_effect"]["mean_diff"],
+    ]
+    eff_lo = [
+        eff_vals[0] - mt_f["donor_main_effect"]["ci_low"],
+        eff_vals[1] - mt_f["harvest_main_effect"]["ci_low"],
+        eff_vals[2] - mt_f["interaction_effect"]["ci_low"],
+    ]
+    eff_hi = [
+        mt_f["donor_main_effect"]["ci_high"] - eff_vals[0],
+        mt_f["harvest_main_effect"]["ci_high"] - eff_vals[1],
+        mt_f["interaction_effect"]["ci_high"] - eff_vals[2],
+    ]
+    axes[2].bar(
+        range(len(eff_labels)), eff_vals, yerr=[eff_lo, eff_hi], capsize=4,
+        color=["#1f77b4", "#7f7f7f", "#ff7f0e"], alpha=0.88, edgecolor="black", linewidth=0.6,
+    )
+    axes[2].axhline(0.0, color="black", linewidth=0.9)
+    axes[2].set_xticks(range(len(eff_labels)))
+    axes[2].set_xticklabels(eff_labels, fontsize=8.5)
+    axes[2].set_ylabel("Conflict Log-Odds Effect (nats, 95% CI)")
+    axes[2].set_title("Multi-Token 2x2 Factorial (Llama-8B -> Mistral-7B)\nDonor (+0.395) vs Harvest (+0.002 nats, p=0.39)")
+    _style_ax(axes[2])
+
+    plt.tight_layout()
+    out = out_dir / "fig6_phase6_remediation_7b.png"
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     out_dir = REPO_ROOT / "results" / "figures"
     out_dir.mkdir(parents=True, exist_ok=True)
     saved = []
-    for fn in (plot_phase1, plot_phase2, plot_phase3, plot_phase4, plot_phase5_6):
+    for fn in (plot_phase1, plot_phase2, plot_phase3, plot_phase4, plot_phase5_6, plot_phase6_remediation):
         res = fn(out_dir)
         if res is not None:
             saved.append(str(res.relative_to(REPO_ROOT)))

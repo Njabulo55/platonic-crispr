@@ -76,7 +76,7 @@ platonic-crispr/
 │   ├── run_phase4_composition.py                  # Phase 4: 3-seed composition, depth extrapolation, rollback & persistence
 │   ├── run_phase5_6_transfer_adaptation_7b.py     # Phases 5 & 6: 7B/8B frozen reuse, GSM8K, ICL & 4-init adaptation curves
 │   ├── run_phase6_remediation_7b.py               # Phase 6 remediation: per-init dev LR, frozen prior + zero resid, cached ICL, RMS probe
-│   ├── generate_research_figures.py               # Publication-quality PNG figure generator (results/figures/fig1..fig5)
+│   ├── generate_research_figures.py               # Publication-quality PNG figure generator (results/figures/fig1..fig6)
 │   ├── push_gga_experiment.py                     # Offline Kaggle RTX PRO 6000 launcher (`push` / `status` / `pull`)
 │   ├── run_tier0_control.py                       # Stage 0: FP32 invariance + rotated-twin Gate 3 & Gate 4 sanity check
 │   ├── run_gate3.py                               # Stage 1: Gate 3 alignment, R^2 matrix, depth drift, piecewise blocks
@@ -89,7 +89,7 @@ platonic-crispr/
 │   └── submit_kaggle.py                           # Kaggle GPU kernel packaging & submission CLI
 ├── results/
 │   ├── experiment_registry.jsonl                  # Machine-readable registry of completed, failed & queued runs
-│   └── figures/                                   # Publication-ready figures (fig1..fig5)
+│   └── figures/                                   # Publication-ready figures (fig1..fig6)
 ├── notebooks/
 │   └── kaggle_runner.ipynb                        # Ready-to-run Kaggle GPU notebook
 └── tests/
