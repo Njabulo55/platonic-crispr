@@ -1,0 +1,41 @@
+phase: "Next-Cycle Stage A (3-Seed Ridge-Primary + LoRA + Few-Shot)"
+experiment_name: next_cycle_ridge_lora_7b
+module: scripts.run_next_cycle_ridge_lora_7b
+hardware: "NVIDIA RTX PRO 6000 Blackwell (96 GB VRAM, offline GGA)"
+models:
+  donor: Meta-Llama-3.1-8B
+  host_transformer: Mistral-7B-v0.3
+  host_ssm: Falcon-Mamba-7B
+seeds: [42, 123, 777]
+primary_transfer_method: closed_form_ridge_offpolicy_blind
+ablation_transfer_method: sparse_topk_plasmid_offpolicy_blind
+ridge_rank_sweep: [16, 64, 256, 4096]
+default_ridge_rank: 64
+fewshot_sizes: [8, 32, 128]
+include_full: true
+checkpoints: [0, 5, 10, 50]
+lr_selection:
+  pilot_fewshot_size: 32
+  pilot_steps: 10
+  lr_grid: [1.0e-5, 5.0e-5, 2.0e-4]
+  dev_ppl_guardrail_pct: 15.0
+  lock_seed42_lrs_across_seeds: true
+optimizer_and_regularization:
+  optimizer: AdamW
+  weight_decay: 0.01
+  grad_clip_norm: 1.0
+  grad_accum_items: 8
+  null_reg_weight: 0.25
+  uniform_across_all_arms: true
+arms:
+  - native_lora_scratch
+  - frozen_ridge_plus_native_lora
+  - wrong_ridge_plus_native_lora
+  - ridge_svd_lora_direct
+  - lowrank_resid_scratch
+  - frozen_topk_plus_native_lora_ablation_seed42
+peft_lora:
+  r: 16
+  lora_alpha: 32
+  mistral_target_modules: ["gate_proj", "up_proj", "down_proj"]
+  mamba_target_modules: ["in_proj", "x_proj", "dt_proj"]
