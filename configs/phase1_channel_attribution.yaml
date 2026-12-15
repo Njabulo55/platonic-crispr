@@ -1,0 +1,26 @@
+# Phase 1 / Experiment 1: Causal Channel Attribution (Donor Identity vs. Harvest Supervision)
+experiment: phase1_channel_attribution
+tier: phase1_channel_attribution_7b
+model_a: alexchilton/llama-3-1-8b-base/Transformers/default/1
+model_b: alexchilton/mistral-7b-v0-3-base/Transformers/default/1
+target_layers: [12, 16, 20, 24, 28, 31]
+seed: 42
+local_seeds: [42, 123, 777]
+donor_steps: 200
+science_donor_steps: 250
+lora_rank: 16
+lora_lr: 2.0e-4
+plasmid_steps: 1000
+d_latent: 1024
+topk: 64
+wiener_k: 1024
+locked_student_alpha: 1.5
+locked_b3_alpha: 1.0
+zone_residual_mode: oof_kfold
+wikitext_seq_len: 512
+n_bootstrap: 10000
+preregistration:
+  primary_metric: conflict_mean_margin_A_minus_B
+  secondary_metrics: [blind_bidirectional_switch_rate, blind_free_gen_bidirectional_switch_rate, factorial_2x2_donor_vs_harvest]
+  mpid_margin_nats: 0.25
+  mpid_bidir_switch: 0.15

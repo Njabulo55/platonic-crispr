@@ -1,0 +1,242 @@
+================ PHASE 1 / EXP 1: 7B CHANNEL ATTRIBUTION (20261214T232042Z) ================
+device=cuda | seed=42 | locked_student_alpha=1.5 | locked_b3_alpha=1.0
+
+--- STEP 1: Folded Anchor Alignment + Genuine K-Fold OOF Zone Residuals ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   9%|▉         | 26/291 [00:00<00:01, 209.75it/s]
+Loading weights:  16%|█▌        | 47/291 [00:00<00:01, 128.89it/s]
+Loading weights:  21%|██▏       | 62/291 [00:00<00:01, 127.85it/s]
+Loading weights:  26%|██▌       | 76/291 [00:00<00:02, 95.17it/s] 
+Loading weights:  32%|███▏      | 92/291 [00:00<00:01, 110.03it/s]
+Loading weights:  41%|████      | 118/291 [00:00<00:01, 143.76it/s]
+Loading weights:  46%|████▋     | 135/291 [00:01<00:01, 119.54it/s]
+Loading weights:  51%|█████     | 149/291 [00:01<00:01, 122.87it/s]
+Loading weights:  56%|█████▌    | 163/291 [00:01<00:01, 122.59it/s]
+Loading weights:  61%|██████    | 177/291 [00:01<00:01, 93.10it/s] 
+Loading weights:  68%|██████▊   | 197/291 [00:01<00:00, 110.88it/s]
+Loading weights:  72%|███████▏  | 210/291 [00:01<00:00, 108.70it/s]
+Loading weights:  76%|███████▋  | 222/291 [00:01<00:00, 98.01it/s] 
+Loading weights: 100%|██████████| 291/291 [00:01<00:00, 147.62it/s]
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   5%|▌         | 15/291 [00:00<00:02, 125.79it/s]
+Loading weights:  11%|█         | 32/291 [00:00<00:02, 118.22it/s]
+Loading weights:  18%|█▊        | 51/291 [00:00<00:01, 120.85it/s]
+Loading weights:  22%|██▏       | 64/291 [00:00<00:01, 121.98it/s]
+Loading weights:  26%|██▋       | 77/291 [00:00<00:01, 120.32it/s]
+Loading weights:  32%|███▏      | 92/291 [00:00<00:01, 102.18it/s]
+Loading weights:  42%|████▏     | 123/291 [00:00<00:01, 151.33it/s]
+Loading weights:  49%|████▉     | 142/291 [00:01<00:00, 156.19it/s]
+Loading weights:  55%|█████▍    | 159/291 [00:01<00:00, 158.43it/s]
+Loading weights:  60%|██████    | 176/291 [00:01<00:00, 140.15it/s]
+Loading weights:  66%|██████▌   | 191/291 [00:01<00:00, 141.40it/s]
+Loading weights:  71%|███████   | 206/291 [00:01<00:00, 140.09it/s]
+Loading weights:  76%|███████▌  | 221/291 [00:01<00:00, 142.17it/s]
+Loading weights:  81%|████████  | 236/291 [00:01<00:00, 120.73it/s]
+Loading weights:  86%|████████▌ | 249/291 [00:01<00:00, 120.99it/s]
+Loading weights:  91%|█████████▏| 266/291 [00:02<00:00, 129.55it/s]
+Loading weights: 100%|██████████| 291/291 [00:02<00:00, 140.12it/s]
+[A1-vs-A2 Gate] passed=True | max_abs_diff=0.00e+00
+[3-Zone Gauge] BF16 max_logit_diff=2.8125e-01 | top1_agree=1.0000
+[Host B Zero-Strength Baselines] TwoRule margin=+0.0605 | RuleA=0.255 | RuleB=0.273 | ARC=0.5435 | OBQA=0.4480
+
+--- STEP 2: Train Balanced Donors (Rule A, Rule B, Science) & Harvest Factorial Datasets ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 14434.55it/s]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+[Donor Base] RuleA=0.328 | RuleB=0.284 | margin=+0.2434
+[MCQ LoRA L12-31] step 50/200 | loss=0.1400 | elapsed=13.5s
+[MCQ LoRA L12-31] step 100/200 | loss=0.0002 | elapsed=26.6s
+[MCQ LoRA L12-31] step 150/200 | loss=0.1318 | elapsed=39.6s
+[MCQ LoRA L12-31] step 200/200 | loss=0.0131 | elapsed=52.4s
+[Donor A (Rule A)] Conflict RuleA=0.969 | RuleB=0.031 | FreeGenA=0.969 | margin=+24.6394
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=8300 | N_null_tokens=2000
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 14247.52it/s]
+[MCQ LoRA L12-31] step 50/200 | loss=0.3993 | elapsed=13.4s
+[MCQ LoRA L12-31] step 100/200 | loss=0.0026 | elapsed=26.5s
+[MCQ LoRA L12-31] step 150/200 | loss=0.0040 | elapsed=39.6s
+[MCQ LoRA L12-31] step 200/200 | loss=0.0000 | elapsed=52.6s
+[Donor B (Rule B)] Conflict RuleA=0.003 | RuleB=0.979 | FreeGenB=0.979 | margin=-29.6169
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 14236.55it/s]
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=8300 | N_null_tokens=2000
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 14133.19it/s]
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 14134.67it/s]
+[MCQ LoRA L12-31] step 50/250 | loss=1.0286 | elapsed=15.6s
+[MCQ LoRA L12-31] step 100/250 | loss=0.7895 | elapsed=29.6s
+[MCQ LoRA L12-31] step 150/250 | loss=0.7936 | elapsed=43.5s
+[MCQ LoRA L12-31] step 200/250 | loss=0.6672 | elapsed=57.4s
+[MCQ LoRA L12-31] step 250/250 | loss=0.5041 | elapsed=71.4s
+[Donor Science] ARC=0.6971 | OBQA=0.5780
+[Harvest MCQ on-policy] Layers 12-31 | N_task_tokens=8300 | N_null_tokens=2000
+
+--- STEP 3: Evaluate Full Factorial & Controls on CanonHostB_3Zone (Locked Alpha) ---
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 14310.33it/s]
+[RealSkillPlasmid oof_residual L12] clean_R2=0.8803 | pred/sig=1.046 | null/sig=0.0390
+[RealSkillPlasmid oof_residual L16] clean_R2=0.5982 | pred/sig=1.021 | null/sig=0.0463
+[RealSkillPlasmid oof_residual L20] clean_R2=0.5808 | pred/sig=1.022 | null/sig=0.0387
+[RealSkillPlasmid oof_residual L24] clean_R2=0.9233 | pred/sig=1.016 | null/sig=0.1093
+[RealSkillPlasmid oof_residual L28] clean_R2=0.9777 | pred/sig=1.047 | null/sig=0.0309
+[RealSkillPlasmid oof_residual L31] clean_R2=0.9577 | pred/sig=1.034 | null/sig=0.0311
+  [TopK d=A,h=blind] margin=+0.2995 | RuleA=0.326 | RuleB=0.271 | Agr=0.492
+[RealSkillPlasmid oof_residual L12] clean_R2=0.8533 | pred/sig=1.059 | null/sig=0.0304
+[RealSkillPlasmid oof_residual L16] clean_R2=0.5012 | pred/sig=1.015 | null/sig=0.0520
+[RealSkillPlasmid oof_residual L20] clean_R2=0.6222 | pred/sig=1.026 | null/sig=0.0355
+[RealSkillPlasmid oof_residual L24] clean_R2=0.9222 | pred/sig=1.022 | null/sig=0.0679
+[RealSkillPlasmid oof_residual L28] clean_R2=0.9798 | pred/sig=1.046 | null/sig=0.0444
+[RealSkillPlasmid oof_residual L31] clean_R2=0.9555 | pred/sig=1.035 | null/sig=0.0304
+  [TopK d=A,h=A] margin=+0.2955 | RuleA=0.297 | RuleB=0.276 | Agr=0.477
+[RealSkillPlasmid oof_residual L12] clean_R2=0.8533 | pred/sig=1.059 | null/sig=0.0304
+[RealSkillPlasmid oof_residual L16] clean_R2=0.5012 | pred/sig=1.015 | null/sig=0.0520
+[RealSkillPlasmid oof_residual L20] clean_R2=0.6222 | pred/sig=1.026 | null/sig=0.0355
+[RealSkillPlasmid oof_residual L24] clean_R2=0.9222 | pred/sig=1.022 | null/sig=0.0679
+[RealSkillPlasmid oof_residual L28] clean_R2=0.9798 | pred/sig=1.046 | null/sig=0.0444
+[RealSkillPlasmid oof_residual L31] clean_R2=0.9555 | pred/sig=1.035 | null/sig=0.0304
+  [TopK d=A,h=B] margin=+0.2955 | RuleA=0.297 | RuleB=0.276 | Agr=0.477
+[RealSkillPlasmid oof_residual L12] clean_R2=0.8890 | pred/sig=1.030 | null/sig=0.0302
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4932 | pred/sig=1.016 | null/sig=0.0480
+[RealSkillPlasmid oof_residual L20] clean_R2=0.8269 | pred/sig=1.038 | null/sig=0.0368
+[RealSkillPlasmid oof_residual L24] clean_R2=0.9750 | pred/sig=1.037 | null/sig=0.0219
+[RealSkillPlasmid oof_residual L28] clean_R2=0.9767 | pred/sig=1.026 | null/sig=0.0230
+[RealSkillPlasmid oof_residual L31] clean_R2=0.9588 | pred/sig=1.023 | null/sig=0.0283
+  [TopK d=B,h=blind] margin=+0.1349 | RuleA=0.315 | RuleB=0.286 | Agr=0.477
+[RealSkillPlasmid oof_residual L12] clean_R2=0.8877 | pred/sig=1.031 | null/sig=0.0327
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4947 | pred/sig=1.023 | null/sig=0.0396
+[RealSkillPlasmid oof_residual L20] clean_R2=0.8220 | pred/sig=1.038 | null/sig=0.0284
+[RealSkillPlasmid oof_residual L24] clean_R2=0.9732 | pred/sig=1.037 | null/sig=0.0218
+[RealSkillPlasmid oof_residual L28] clean_R2=0.9764 | pred/sig=1.025 | null/sig=0.0258
+[RealSkillPlasmid oof_residual L31] clean_R2=0.9660 | pred/sig=1.021 | null/sig=0.0283
+  [TopK d=B,h=A] margin=+0.1017 | RuleA=0.310 | RuleB=0.292 | Agr=0.484
+[RealSkillPlasmid oof_residual L12] clean_R2=0.8877 | pred/sig=1.031 | null/sig=0.0327
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4947 | pred/sig=1.023 | null/sig=0.0396
+[RealSkillPlasmid oof_residual L20] clean_R2=0.8220 | pred/sig=1.038 | null/sig=0.0284
+[RealSkillPlasmid oof_residual L24] clean_R2=0.9732 | pred/sig=1.037 | null/sig=0.0218
+[RealSkillPlasmid oof_residual L28] clean_R2=0.9764 | pred/sig=1.025 | null/sig=0.0258
+[RealSkillPlasmid oof_residual L31] clean_R2=0.9660 | pred/sig=1.021 | null/sig=0.0283
+  [TopK d=B,h=B] margin=+0.1017 | RuleA=0.310 | RuleB=0.292 | Agr=0.484
+  [Ridge d=A,h=blind] margin=+0.2247 | RuleA=0.297 | RuleB=0.305
+  [Ridge d=A,h=A] margin=+0.2242 | RuleA=0.297 | RuleB=0.305
+  [Ridge d=A,h=B] margin=+0.2242 | RuleA=0.297 | RuleB=0.305
+  [Dense d=A,h=blind] margin=+0.1558 | RuleA=0.271 | RuleB=0.289
+  [Ridge d=B,h=blind] margin=+0.0564 | RuleA=0.336 | RuleB=0.357
+  [Ridge d=B,h=A] margin=+0.0587 | RuleA=0.336 | RuleB=0.357
+  [Ridge d=B,h=B] margin=+0.0587 | RuleA=0.336 | RuleB=0.357
+  [Dense d=B,h=blind] margin=+0.0874 | RuleA=0.331 | RuleB=0.292
+  [B3 Uncompressed d=A] margin=+0.2440 | RuleA=0.266 | RuleB=0.286
+  [B3 Uncompressed d=B] margin=-0.0130 | RuleA=0.292 | RuleB=0.383
+[RealSkillPlasmid oof_residual L12] clean_R2=0.8803 | pred/sig=1.046 | null/sig=0.0390
+[RealSkillPlasmid oof_residual L16] clean_R2=0.8910 | pred/sig=1.038 | null/sig=0.0459
+[RealSkillPlasmid oof_residual L20] clean_R2=0.8439 | pred/sig=1.039 | null/sig=0.0343
+[RealSkillPlasmid oof_residual L24] clean_R2=0.8147 | pred/sig=1.012 | null/sig=0.0450
+[RealSkillPlasmid oof_residual L28] clean_R2=0.7575 | pred/sig=1.012 | null/sig=0.0460
+[RealSkillPlasmid oof_residual L31] clean_R2=0.8976 | pred/sig=1.011 | null/sig=0.0263
+  [TopK off_policy_d=A] margin=+0.5482 | RuleA=0.315 | RuleB=0.258 | Agr=0.500
+[RealSkillPlasmid oof_residual L12] clean_R2=0.8890 | pred/sig=1.030 | null/sig=0.0302
+[RealSkillPlasmid oof_residual L16] clean_R2=0.8120 | pred/sig=1.044 | null/sig=0.0254
+[RealSkillPlasmid oof_residual L20] clean_R2=0.8030 | pred/sig=1.048 | null/sig=0.0297
+[RealSkillPlasmid oof_residual L24] clean_R2=0.7786 | pred/sig=1.019 | null/sig=0.0465
+[RealSkillPlasmid oof_residual L28] clean_R2=0.7204 | pred/sig=1.016 | null/sig=0.0350
+[RealSkillPlasmid oof_residual L31] clean_R2=0.8685 | pred/sig=1.010 | null/sig=0.0252
+  [TopK off_policy_d=B] margin=+0.2054 | RuleA=0.339 | RuleB=0.289 | Agr=0.492
+[RealSkillPlasmid oof_residual L12] clean_R2=0.0001 | pred/sig=0.719 | null/sig=0.0787
+[RealSkillPlasmid oof_residual L16] clean_R2=-0.0000 | pred/sig=0.672 | null/sig=0.0836
+[RealSkillPlasmid oof_residual L20] clean_R2=-0.0000 | pred/sig=0.647 | null/sig=0.0757
+[RealSkillPlasmid oof_residual L24] clean_R2=-0.0000 | pred/sig=0.668 | null/sig=0.0748
+[RealSkillPlasmid oof_residual L28] clean_R2=0.0000 | pred/sig=0.712 | null/sig=0.0792
+[RealSkillPlasmid oof_residual L31] clean_R2=0.2787 | pred/sig=0.841 | null/sig=0.0922
+  [TopK untrained_blind] margin=+0.0566 | RuleA=0.253 | RuleB=0.271 | Agr=0.266
+[RealSkillPlasmid oof_residual L12] clean_R2=-0.0000 | pred/sig=0.719 | null/sig=0.0838
+[RealSkillPlasmid oof_residual L16] clean_R2=-0.0000 | pred/sig=0.672 | null/sig=0.0819
+[RealSkillPlasmid oof_residual L20] clean_R2=-0.0000 | pred/sig=0.647 | null/sig=0.0731
+[RealSkillPlasmid oof_residual L24] clean_R2=0.0002 | pred/sig=0.668 | null/sig=0.0769
+[RealSkillPlasmid oof_residual L28] clean_R2=0.0000 | pred/sig=0.713 | null/sig=0.0792
+[RealSkillPlasmid oof_residual L31] clean_R2=0.1661 | pred/sig=0.811 | null/sig=0.0848
+  [TopK untrained_harvestA] margin=+0.0570 | RuleA=0.250 | RuleB=0.271 | Agr=0.266
+[RealSkillPlasmid oof_residual L12] clean_R2=1.0000 | pred/sig=0.000 | null/sig=0.0000
+[RealSkillPlasmid oof_residual L16] clean_R2=1.0000 | pred/sig=0.000 | null/sig=0.0000
+[RealSkillPlasmid oof_residual L20] clean_R2=1.0000 | pred/sig=0.000 | null/sig=0.0000
+[RealSkillPlasmid oof_residual L24] clean_R2=1.0000 | pred/sig=0.000 | null/sig=0.0000
+[RealSkillPlasmid oof_residual L28] clean_R2=1.0000 | pred/sig=0.000 | null/sig=0.0000
+[RealSkillPlasmid oof_residual L31] clean_R2=1.0000 | pred/sig=0.000 | null/sig=0.0000
+  [TopK noadapter_harvestA] margin=+0.0605 | RuleA=0.255 | RuleB=0.273 | Agr=0.266
+[RealSkillPlasmid oof_residual L12] clean_R2=-0.0173 | pred/sig=1.017 | null/sig=0.0311
+[RealSkillPlasmid oof_residual L16] clean_R2=0.0079 | pred/sig=0.994 | null/sig=0.0333
+[RealSkillPlasmid oof_residual L20] clean_R2=0.0211 | pred/sig=0.952 | null/sig=0.0398
+[RealSkillPlasmid oof_residual L24] clean_R2=0.0448 | pred/sig=0.585 | null/sig=0.0525
+[RealSkillPlasmid oof_residual L28] clean_R2=0.0499 | pred/sig=0.559 | null/sig=0.0466
+[RealSkillPlasmid oof_residual L31] clean_R2=0.0623 | pred/sig=0.942 | null/sig=0.0365
+  [TopK shuffled_d=A] margin=+0.0520 | RuleA=0.250 | RuleB=0.247 | Agr=0.250
+[RealSkillPlasmid oof_residual L12] clean_R2=0.0197 | pred/sig=1.008 | null/sig=0.0300
+[RealSkillPlasmid oof_residual L16] clean_R2=-0.0078 | pred/sig=1.003 | null/sig=0.0258
+[RealSkillPlasmid oof_residual L20] clean_R2=0.0368 | pred/sig=0.990 | null/sig=0.0261
+[RealSkillPlasmid oof_residual L24] clean_R2=0.0611 | pred/sig=0.595 | null/sig=0.0557
+[RealSkillPlasmid oof_residual L28] clean_R2=0.0569 | pred/sig=0.582 | null/sig=0.0591
+[RealSkillPlasmid oof_residual L31] clean_R2=0.0753 | pred/sig=0.898 | null/sig=0.0368
+  [TopK shuffled_d=B] margin=+0.1161 | RuleA=0.240 | RuleB=0.273 | Agr=0.453
+[RealSkillPlasmid oof_residual L12] clean_R2=0.8803 | pred/sig=1.046 | null/sig=0.0390
+[RealSkillPlasmid oof_residual L16] clean_R2=0.5982 | pred/sig=1.021 | null/sig=0.0463
+[RealSkillPlasmid oof_residual L20] clean_R2=0.5808 | pred/sig=1.022 | null/sig=0.0387
+[RealSkillPlasmid oof_residual L24] clean_R2=0.9233 | pred/sig=1.016 | null/sig=0.1093
+[RealSkillPlasmid oof_residual L28] clean_R2=0.9777 | pred/sig=1.047 | null/sig=0.0309
+[RealSkillPlasmid oof_residual L31] clean_R2=0.9577 | pred/sig=1.034 | null/sig=0.0311
+  [TopK rand_align_d=A] margin=+0.0507 | RuleA=0.273 | RuleB=0.266 | Agr=0.273
+[RealSkillPlasmid oof_residual L12] clean_R2=0.8890 | pred/sig=1.030 | null/sig=0.0302
+[RealSkillPlasmid oof_residual L16] clean_R2=0.4932 | pred/sig=1.016 | null/sig=0.0480
+[RealSkillPlasmid oof_residual L20] clean_R2=0.8269 | pred/sig=1.038 | null/sig=0.0368
+[RealSkillPlasmid oof_residual L24] clean_R2=0.9750 | pred/sig=1.037 | null/sig=0.0219
+[RealSkillPlasmid oof_residual L28] clean_R2=0.9767 | pred/sig=1.026 | null/sig=0.0230
+[RealSkillPlasmid oof_residual L31] clean_R2=0.9588 | pred/sig=1.023 | null/sig=0.0283
+  [TopK rand_align_d=B] margin=+0.0410 | RuleA=0.245 | RuleB=0.260 | Agr=0.250
+
+--- STEP 4: Ecological Science-QA Wrong-Task Donor Arm (ARC-C + OBQA) ---
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5641 | pred/sig=0.955 | null/sig=0.0673
+[RealSkillPlasmid oof_residual L16] clean_R2=0.3474 | pred/sig=0.830 | null/sig=0.0816
+[RealSkillPlasmid oof_residual L20] clean_R2=0.1660 | pred/sig=0.576 | null/sig=0.1355
+[RealSkillPlasmid oof_residual L24] clean_R2=0.1913 | pred/sig=0.600 | null/sig=0.1279
+[RealSkillPlasmid oof_residual L28] clean_R2=0.3737 | pred/sig=0.801 | null/sig=0.1109
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7107 | pred/sig=0.942 | null/sig=0.0879
+  [Eco TopK science__sci_weighted] ARC=60.58% (+6.23pp) | OBQA=51.00% (+6.20pp) | PPL=-0.01%
+[RealSkillPlasmid oof_residual L12] clean_R2=0.5633 | pred/sig=0.959 | null/sig=0.0587
+[RealSkillPlasmid oof_residual L16] clean_R2=0.3546 | pred/sig=0.823 | null/sig=0.1104
+[RealSkillPlasmid oof_residual L20] clean_R2=0.1449 | pred/sig=0.566 | null/sig=0.1377
+[RealSkillPlasmid oof_residual L24] clean_R2=0.2338 | pred/sig=0.613 | null/sig=0.1560
+[RealSkillPlasmid oof_residual L28] clean_R2=0.4090 | pred/sig=0.811 | null/sig=0.1369
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7150 | pred/sig=0.942 | null/sig=0.0974
+  [Eco TopK science__sci_blind] ARC=61.01% (+6.66pp) | OBQA=51.20% (+6.40pp) | PPL=+0.07%
+[RealSkillPlasmid oof_residual L12] clean_R2=0.3379 | pred/sig=0.852 | null/sig=0.1455
+[RealSkillPlasmid oof_residual L16] clean_R2=0.0816 | pred/sig=0.772 | null/sig=0.1400
+[RealSkillPlasmid oof_residual L20] clean_R2=0.0480 | pred/sig=0.772 | null/sig=0.1418
+[RealSkillPlasmid oof_residual L24] clean_R2=0.1659 | pred/sig=0.608 | null/sig=0.1134
+[RealSkillPlasmid oof_residual L28] clean_R2=0.2370 | pred/sig=0.648 | null/sig=0.1270
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7516 | pred/sig=1.010 | null/sig=0.0587
+  [Eco TopK A__sci_weighted] ARC=54.78% (+0.43pp) | OBQA=44.00% (-0.80pp) | PPL=+0.28%
+[RealSkillPlasmid oof_residual L12] clean_R2=0.0691 | pred/sig=0.875 | null/sig=0.1412
+[RealSkillPlasmid oof_residual L16] clean_R2=0.0216 | pred/sig=0.792 | null/sig=0.1212
+[RealSkillPlasmid oof_residual L20] clean_R2=0.0365 | pred/sig=0.774 | null/sig=0.1343
+[RealSkillPlasmid oof_residual L24] clean_R2=0.1986 | pred/sig=0.620 | null/sig=0.1283
+[RealSkillPlasmid oof_residual L28] clean_R2=0.2136 | pred/sig=0.616 | null/sig=0.1517
+[RealSkillPlasmid oof_residual L31] clean_R2=0.7595 | pred/sig=1.012 | null/sig=0.0613
+  [Eco TopK A__sci_blind] ARC=55.38% (+1.02pp) | OBQA=44.20% (-0.60pp) | PPL=+0.30%
+[RealSkillPlasmid oof_residual L12] clean_R2=0.0112 | pred/sig=0.353 | null/sig=0.1045
+[RealSkillPlasmid oof_residual L16] clean_R2=0.0088 | pred/sig=0.371 | null/sig=0.0992
+[RealSkillPlasmid oof_residual L20] clean_R2=0.0098 | pred/sig=0.324 | null/sig=0.1032
+[RealSkillPlasmid oof_residual L24] clean_R2=0.0088 | pred/sig=0.279 | null/sig=0.0991
+[RealSkillPlasmid oof_residual L28] clean_R2=0.0074 | pred/sig=0.324 | null/sig=0.0995
+[RealSkillPlasmid oof_residual L31] clean_R2=0.1017 | pred/sig=0.615 | null/sig=0.1419
+  [Eco TopK untrained__sci_weighted] ARC=54.35% (+0.00pp) | OBQA=44.60% (-0.20pp) | PPL=+0.02%
+  [Eco B3_science] ARC=58.79% (+4.44pp) | OBQA=49.40% (+4.60pp) | PPL=+0.95%
+  [Eco B3_A] ARC=54.69% (+0.34pp) | OBQA=45.20% (+0.40pp) | PPL=+0.64%
+
+=== COMPLETED PHASE 1 (7B) in 1409.5s | Verdict=DONOR_CHANNEL_DOMINATES ===
+Report saved to results/phase1_channel_attribution_7b/phase1_channel_attribution_7b_20261214T232042Z.json
