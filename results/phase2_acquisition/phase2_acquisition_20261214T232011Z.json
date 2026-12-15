@@ -1,0 +1,828 @@
+{
+  "manifest": {
+    "schema_version": "platonic_crispr_manifest_v1",
+    "timestamp_utc": "2026-12-14T23:20:38.815178+00:00",
+    "experiment_name": "phase2_donor_free_acquisition",
+    "phase": "Phase 2",
+    "run_id": "20261214T232011Z",
+    "git": {
+      "commit": "6aa68d4647a29a4d159f03efff2cf7af724bd57e",
+      "branch": "main",
+      "dirty": true
+    },
+    "config": {
+      "seeds": [
+        42,
+        123,
+        777
+      ],
+      "out_dir": "results/phase2_acquisition"
+    },
+    "config_sha256": "607cb47c275c33fdc4e808b480edaaf3224ddada0b561d0bf1055d7f9088264f",
+    "seeds": [
+      42,
+      123,
+      777
+    ],
+    "models": {},
+    "datasets": {},
+    "precision": {
+      "dtype": "float32",
+      "deterministic_flags": true
+    },
+    "budgets": {},
+    "calibration_provenance": {},
+    "selection_policy": {},
+    "preregistration": {
+      "primary_hypothesis": "Exact Bayesian/MDL typed program inference preserves joint posterior uncertainty and systematic length/order extrapolation where amortized hypernetworks, ridge, retrieval, and uncalibrated neural executors fail on held-out grammars/rules.",
+      "negative_control": "Fresh random lookup tables must yield unseen accuracy indistinguishable from chance (1/8 = 0.125)."
+    },
+    "environment": {
+      "versions": {
+        "python": "3.12.12",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "machine": "AMD64",
+        "cpu_count": "12",
+        "torch": "2.15.0+cpu",
+        "transformers": "5.27.1",
+        "peft": "0.22.0",
+        "datasets": null,
+        "accelerate": "1.16.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "sklearn": null
+      },
+      "hardware": {
+        "cuda_available": false,
+        "device_count": 0,
+        "devices": []
+      }
+    },
+    "resources": {
+      "wall_time_sec": 20.9,
+      "peak_memory_mb": null,
+      "compute_estimate": {}
+    }
+  },
+  "aggregate": {
+    "gf2_xor_joint_posterior": {
+      "mean": 1.0,
+      "std": 0.0,
+      "per_seed": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "gf2_xor_indep_marginal": {
+      "mean": 0.5096,
+      "std": 0.014,
+      "per_seed": [
+        0.5008,
+        0.5258,
+        0.5023
+      ]
+    },
+    "gf2_det_exact_vs_ridge": {
+      "exact": {
+        "mean": 1.0,
+        "std": 0.0,
+        "per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "ridge": {
+        "mean": 0.6802,
+        "std": 0.013,
+        "per_seed": [
+          0.6698,
+          0.6948,
+          0.676
+        ]
+      }
+    },
+    "modular_k5_2x2": {
+      "oracle_exact": {
+        "mean": 1.0,
+        "std": 0.0,
+        "per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "inferred_exact": {
+        "mean": 1.0,
+        "std": 0.0,
+        "per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "oracle_neural_seen_b": {
+        "mean": 1.0,
+        "std": 0.0,
+        "per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "oracle_neural_unseen_ab": {
+        "mean": 0.0743,
+        "std": 0.0472,
+        "per_seed": [
+          0.0278,
+          0.0729,
+          0.1222
+        ]
+      },
+      "inferred_neural": {
+        "mean": 0.5787,
+        "std": 0.0607,
+        "per_seed": [
+          0.5139,
+          0.588,
+          0.6343
+        ]
+      },
+      "amortized_hypernet_heldout_slope": {
+        "mean": 0.1003,
+        "std": 0.0255,
+        "per_seed": [
+          0.0833,
+          0.088,
+          0.1296
+        ]
+      },
+      "nearest_seen_retrieval": {
+        "mean": 0.0,
+        "std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "ridge_regression": {
+        "mean": 0.0,
+        "std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "task_vector_frozen_neural": {
+        "mean": 0.1358,
+        "std": 0.0263,
+        "per_seed": [
+          0.1065,
+          0.1435,
+          0.1574
+        ]
+      },
+      "shuffled_demo_control": {
+        "mean": 0.0093,
+        "std": 0.0161,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0278
+        ]
+      }
+    },
+    "list_algo_k2_extrap_len12": {
+      "mean": 0.9048,
+      "std": 0.0159,
+      "per_seed": [
+        0.8889,
+        0.9206,
+        0.9048
+      ]
+    },
+    "list_algo_k2_nearest_seen": {
+      "mean": 0.2857,
+      "std": 0.0,
+      "per_seed": [
+        0.2857,
+        0.2857,
+        0.2857
+      ]
+    },
+    "fst_k5_extrap_len16": {
+      "mean": 0.99,
+      "std": 0.0173,
+      "per_seed": [
+        1.0,
+        1.0,
+        0.97
+      ]
+    },
+    "random_table_unseen_ridge": {
+      "mean": 0.1354,
+      "std": 0.0112,
+      "per_seed": [
+        0.1412,
+        0.1425,
+        0.1225
+      ]
+    }
+  },
+  "per_seed": {
+    "42": {
+      "gf2_parity": {
+        "n_episodes": 80,
+        "d": 8,
+        "rank": 4,
+        "determined_acc_exact_bayes": 1.0,
+        "determined_acc_ridge": 0.6698,
+        "coupled_xor_consistency_joint_posterior": 1.0,
+        "coupled_xor_q1_marginal_balance": 0.5266,
+        "coupled_xor_consistency_indep_marginal": 0.5008,
+        "coupled_xor_consistency_ridge": 0.4953,
+        "disambiguating_update_exact_acc": 1.0,
+        "min_sufficient_bits_lower_bound": 4
+      },
+      "modular_2x2": {
+        "p_modulus": 11,
+        "n_test_programs": 36,
+        "heldout_slope_range": [
+          6,
+          10
+        ],
+        "results_by_k": {
+          "k=0": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 0.0909,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 0.0859,
+            "oracle_prog__frozen_neural_exec_all": 0.5379,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.0758,
+            "inferred_prog__frozen_neural_exec": 0.0909,
+            "ridge_regression_demos": 0.0909,
+            "nearest_seen_retrieval": 0.0909,
+            "amortized_hypernet_heldout_slope": 0.0909,
+            "task_vector_frozen_neural": 0.0934,
+            "shuffled_demo_outputs_control": 0.0909,
+            "inferred_joint_nll": 2.3979,
+            "inferred_abstention_calibration": 0.1653
+          },
+          "k=1": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 0.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 0.0,
+            "oracle_prog__frozen_neural_exec_all": 0.5361,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.0722,
+            "inferred_prog__frozen_neural_exec": 0.0,
+            "ridge_regression_demos": 0.0139,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.0889,
+            "task_vector_frozen_neural": 0.0972,
+            "shuffled_demo_outputs_control": 0.0,
+            "inferred_joint_nll": 2.3026,
+            "inferred_abstention_calibration": 0.1
+          },
+          "k=2": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 1.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 1.0,
+            "oracle_prog__frozen_neural_exec_all": 0.534,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.0679,
+            "inferred_prog__frozen_neural_exec": 0.534,
+            "ridge_regression_demos": 0.0,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.0988,
+            "task_vector_frozen_neural": 0.1235,
+            "shuffled_demo_outputs_control": 0.5802,
+            "inferred_joint_nll": 0.0,
+            "inferred_abstention_calibration": 0.0
+          },
+          "k=5": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 1.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 1.0,
+            "oracle_prog__frozen_neural_exec_all": 0.5139,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.0278,
+            "inferred_prog__frozen_neural_exec": 0.5139,
+            "ridge_regression_demos": 0.0,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.0833,
+            "task_vector_frozen_neural": 0.1065,
+            "shuffled_demo_outputs_control": 0.0,
+            "inferred_joint_nll": 0.0,
+            "inferred_abstention_calibration": 0.0
+          },
+          "k=10": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 1.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 1.0,
+            "oracle_prog__frozen_neural_exec_all": 0.5278,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.0556,
+            "inferred_prog__frozen_neural_exec": 0.5278,
+            "ridge_regression_demos": 0.0,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.1111,
+            "task_vector_frozen_neural": 0.1389,
+            "shuffled_demo_outputs_control": 0.0,
+            "inferred_joint_nll": 0.0,
+            "inferred_abstention_calibration": 0.0
+          }
+        }
+      },
+      "list_algorithms": {
+        "n_heldout_ordered_pairs": 21,
+        "results_by_k": {
+          "k=0": {
+            "inferred_demos_only_len5": 0.0556,
+            "inferred_demos_only_extrap_len12": 0.0,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 0.0794,
+            "nearest_seen_retrieval_heldout_order": 0.0
+          },
+          "k=1": {
+            "inferred_demos_only_len5": 0.7937,
+            "inferred_demos_only_extrap_len12": 0.7222,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 0.8968,
+            "nearest_seen_retrieval_heldout_order": 0.2619
+          },
+          "k=2": {
+            "inferred_demos_only_len5": 0.9444,
+            "inferred_demos_only_extrap_len12": 0.8889,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 0.9524,
+            "nearest_seen_retrieval_heldout_order": 0.2857
+          },
+          "k=5": {
+            "inferred_demos_only_len5": 1.0,
+            "inferred_demos_only_extrap_len12": 1.0,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 1.0,
+            "nearest_seen_retrieval_heldout_order": 0.2698
+          }
+        }
+      },
+      "nested_records_and_fst": {
+        "nested_records": {
+          "k=1": {
+            "demos_only_exact": 0.9097,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 2.0
+          },
+          "k=2": {
+            "demos_only_exact": 1.0,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 1.83
+          },
+          "k=5": {
+            "demos_only_exact": 1.0,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 1.83
+          },
+          "k=10": {
+            "demos_only_exact": 1.0,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 1.83
+          }
+        },
+        "finite_state_transducers": {
+          "k=1": {
+            "inferred_len6_exact": 0.74,
+            "inferred_extrap_len16_exact": 0.715
+          },
+          "k=2": {
+            "inferred_len6_exact": 0.87,
+            "inferred_extrap_len16_exact": 0.785
+          },
+          "k=5": {
+            "inferred_len6_exact": 0.995,
+            "inferred_extrap_len16_exact": 1.0
+          },
+          "k=10": {
+            "inferred_len6_exact": 1.0,
+            "inferred_extrap_len16_exact": 1.0
+          }
+        }
+      },
+      "random_table_control": {
+        "n_episodes": 50,
+        "chance_ceiling": 0.125,
+        "persistent_memory_seen_acc": 1.0,
+        "persistent_memory_unseen_acc": 0.1138,
+        "ridge_unseen_acc": 0.1412,
+        "leakage_audit_passed": true
+      }
+    },
+    "123": {
+      "gf2_parity": {
+        "n_episodes": 80,
+        "d": 8,
+        "rank": 4,
+        "determined_acc_exact_bayes": 1.0,
+        "determined_acc_ridge": 0.6948,
+        "coupled_xor_consistency_joint_posterior": 1.0,
+        "coupled_xor_q1_marginal_balance": 0.4938,
+        "coupled_xor_consistency_indep_marginal": 0.5258,
+        "coupled_xor_consistency_ridge": 0.5023,
+        "disambiguating_update_exact_acc": 1.0,
+        "min_sufficient_bits_lower_bound": 4
+      },
+      "modular_2x2": {
+        "p_modulus": 11,
+        "n_test_programs": 36,
+        "heldout_slope_range": [
+          6,
+          10
+        ],
+        "results_by_k": {
+          "k=0": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 0.0909,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 0.0833,
+            "oracle_prog__frozen_neural_exec_all": 0.596,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.0909,
+            "inferred_prog__frozen_neural_exec": 0.0909,
+            "ridge_regression_demos": 0.0909,
+            "nearest_seen_retrieval": 0.0909,
+            "amortized_hypernet_heldout_slope": 0.0909,
+            "task_vector_frozen_neural": 0.096,
+            "shuffled_demo_outputs_control": 0.0909,
+            "inferred_joint_nll": 2.3979,
+            "inferred_abstention_calibration": 0.1653
+          },
+          "k=1": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 0.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 0.0278,
+            "oracle_prog__frozen_neural_exec_all": 0.5972,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.0938,
+            "inferred_prog__frozen_neural_exec": 0.0,
+            "ridge_regression_demos": 0.0194,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.0917,
+            "task_vector_frozen_neural": 0.0972,
+            "shuffled_demo_outputs_control": 0.0,
+            "inferred_joint_nll": 2.3026,
+            "inferred_abstention_calibration": 0.1
+          },
+          "k=2": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 1.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 1.0,
+            "oracle_prog__frozen_neural_exec_all": 0.5926,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.0833,
+            "inferred_prog__frozen_neural_exec": 0.5926,
+            "ridge_regression_demos": 0.0,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.0895,
+            "task_vector_frozen_neural": 0.1636,
+            "shuffled_demo_outputs_control": 0.6049,
+            "inferred_joint_nll": 0.0,
+            "inferred_abstention_calibration": 0.0
+          },
+          "k=5": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 1.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 1.0,
+            "oracle_prog__frozen_neural_exec_all": 0.588,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.0729,
+            "inferred_prog__frozen_neural_exec": 0.588,
+            "ridge_regression_demos": 0.0,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.088,
+            "task_vector_frozen_neural": 0.1435,
+            "shuffled_demo_outputs_control": 0.0,
+            "inferred_joint_nll": 0.0,
+            "inferred_abstention_calibration": 0.0
+          },
+          "k=10": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 1.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 1.0,
+            "oracle_prog__frozen_neural_exec_all": 0.5833,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.0625,
+            "inferred_prog__frozen_neural_exec": 0.5833,
+            "ridge_regression_demos": 0.0,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.1389,
+            "task_vector_frozen_neural": 0.1389,
+            "shuffled_demo_outputs_control": 0.0,
+            "inferred_joint_nll": 0.0,
+            "inferred_abstention_calibration": 0.0
+          }
+        }
+      },
+      "list_algorithms": {
+        "n_heldout_ordered_pairs": 21,
+        "results_by_k": {
+          "k=0": {
+            "inferred_demos_only_len5": 0.1111,
+            "inferred_demos_only_extrap_len12": 0.0635,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 0.1905,
+            "nearest_seen_retrieval_heldout_order": 0.0079
+          },
+          "k=1": {
+            "inferred_demos_only_len5": 0.6984,
+            "inferred_demos_only_extrap_len12": 0.6905,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 0.8333,
+            "nearest_seen_retrieval_heldout_order": 0.2222
+          },
+          "k=2": {
+            "inferred_demos_only_len5": 0.9683,
+            "inferred_demos_only_extrap_len12": 0.9206,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 0.9921,
+            "nearest_seen_retrieval_heldout_order": 0.2857
+          },
+          "k=5": {
+            "inferred_demos_only_len5": 0.9841,
+            "inferred_demos_only_extrap_len12": 0.9524,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 0.9841,
+            "nearest_seen_retrieval_heldout_order": 0.381
+          }
+        }
+      },
+      "nested_records_and_fst": {
+        "nested_records": {
+          "k=1": {
+            "demos_only_exact": 0.8889,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 1.94
+          },
+          "k=2": {
+            "demos_only_exact": 1.0,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 1.83
+          },
+          "k=5": {
+            "demos_only_exact": 1.0,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 1.83
+          },
+          "k=10": {
+            "demos_only_exact": 1.0,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 1.83
+          }
+        },
+        "finite_state_transducers": {
+          "k=1": {
+            "inferred_len6_exact": 0.69,
+            "inferred_extrap_len16_exact": 0.64
+          },
+          "k=2": {
+            "inferred_len6_exact": 0.865,
+            "inferred_extrap_len16_exact": 0.835
+          },
+          "k=5": {
+            "inferred_len6_exact": 1.0,
+            "inferred_extrap_len16_exact": 1.0
+          },
+          "k=10": {
+            "inferred_len6_exact": 1.0,
+            "inferred_extrap_len16_exact": 1.0
+          }
+        }
+      },
+      "random_table_control": {
+        "n_episodes": 50,
+        "chance_ceiling": 0.125,
+        "persistent_memory_seen_acc": 1.0,
+        "persistent_memory_unseen_acc": 0.1087,
+        "ridge_unseen_acc": 0.1425,
+        "leakage_audit_passed": true
+      }
+    },
+    "777": {
+      "gf2_parity": {
+        "n_episodes": 80,
+        "d": 8,
+        "rank": 4,
+        "determined_acc_exact_bayes": 1.0,
+        "determined_acc_ridge": 0.676,
+        "coupled_xor_consistency_joint_posterior": 1.0,
+        "coupled_xor_q1_marginal_balance": 0.5023,
+        "coupled_xor_consistency_indep_marginal": 0.5023,
+        "coupled_xor_consistency_ridge": 0.5109,
+        "disambiguating_update_exact_acc": 1.0,
+        "min_sufficient_bits_lower_bound": 4
+      },
+      "modular_2x2": {
+        "p_modulus": 11,
+        "n_test_programs": 36,
+        "heldout_slope_range": [
+          6,
+          10
+        ],
+        "results_by_k": {
+          "k=0": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 0.0909,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 0.0884,
+            "oracle_prog__frozen_neural_exec_all": 0.6288,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.1091,
+            "inferred_prog__frozen_neural_exec": 0.0909,
+            "ridge_regression_demos": 0.0909,
+            "nearest_seen_retrieval": 0.0909,
+            "amortized_hypernet_heldout_slope": 0.0909,
+            "task_vector_frozen_neural": 0.0985,
+            "shuffled_demo_outputs_control": 0.0909,
+            "inferred_joint_nll": 2.3979,
+            "inferred_abstention_calibration": 0.1653
+          },
+          "k=1": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 0.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 0.0278,
+            "oracle_prog__frozen_neural_exec_all": 0.6306,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.1133,
+            "inferred_prog__frozen_neural_exec": 0.0,
+            "ridge_regression_demos": 0.0083,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.0889,
+            "task_vector_frozen_neural": 0.0917,
+            "shuffled_demo_outputs_control": 0.0,
+            "inferred_joint_nll": 2.3026,
+            "inferred_abstention_calibration": 0.1
+          },
+          "k=2": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 1.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 1.0,
+            "oracle_prog__frozen_neural_exec_all": 0.6327,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.1185,
+            "inferred_prog__frozen_neural_exec": 0.6327,
+            "ridge_regression_demos": 0.0,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.0895,
+            "task_vector_frozen_neural": 0.1728,
+            "shuffled_demo_outputs_control": 0.5062,
+            "inferred_joint_nll": 0.0,
+            "inferred_abstention_calibration": 0.0
+          },
+          "k=5": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 1.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 1.0,
+            "oracle_prog__frozen_neural_exec_all": 0.6343,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.1222,
+            "inferred_prog__frozen_neural_exec": 0.6343,
+            "ridge_regression_demos": 0.0,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.1296,
+            "task_vector_frozen_neural": 0.1574,
+            "shuffled_demo_outputs_control": 0.0278,
+            "inferred_joint_nll": 0.0,
+            "inferred_abstention_calibration": 0.0
+          },
+          "k=10": {
+            "oracle_prog__exact_interp": 1.0,
+            "inferred_prog__exact_interp": 1.0,
+            "inferred_prog_with_desc__exact_interp": 1.0,
+            "inferred_prog_contradict_desc__exact_interp": 1.0,
+            "oracle_prog__frozen_neural_exec_all": 0.6944,
+            "oracle_prog__frozen_neural_exec_seen_b": 1.0,
+            "oracle_prog__frozen_neural_exec_unseen_ab": 0.2667,
+            "inferred_prog__frozen_neural_exec": 0.6944,
+            "ridge_regression_demos": 0.0,
+            "nearest_seen_retrieval": 0.0,
+            "amortized_hypernet_heldout_slope": 0.1111,
+            "task_vector_frozen_neural": 0.0833,
+            "shuffled_demo_outputs_control": 0.0,
+            "inferred_joint_nll": 0.0,
+            "inferred_abstention_calibration": 0.0
+          }
+        }
+      },
+      "list_algorithms": {
+        "n_heldout_ordered_pairs": 21,
+        "results_by_k": {
+          "k=0": {
+            "inferred_demos_only_len5": 0.119,
+            "inferred_demos_only_extrap_len12": 0.0873,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 0.254,
+            "nearest_seen_retrieval_heldout_order": 0.0
+          },
+          "k=1": {
+            "inferred_demos_only_len5": 0.9048,
+            "inferred_demos_only_extrap_len12": 0.8492,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 0.9048,
+            "nearest_seen_retrieval_heldout_order": 0.2857
+          },
+          "k=2": {
+            "inferred_demos_only_len5": 0.9206,
+            "inferred_demos_only_extrap_len12": 0.9048,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 0.9206,
+            "nearest_seen_retrieval_heldout_order": 0.2857
+          },
+          "k=5": {
+            "inferred_demos_only_len5": 0.9762,
+            "inferred_demos_only_extrap_len12": 0.9762,
+            "description_only_zero_shot": 1.0,
+            "description_plus_demos": 1.0,
+            "contradictory_desc_plus_demos": 0.9762,
+            "nearest_seen_retrieval_heldout_order": 0.3095
+          }
+        }
+      },
+      "nested_records_and_fst": {
+        "nested_records": {
+          "k=1": {
+            "demos_only_exact": 0.75,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 2.78
+          },
+          "k=2": {
+            "demos_only_exact": 1.0,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 1.89
+          },
+          "k=5": {
+            "demos_only_exact": 1.0,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 1.89
+          },
+          "k=10": {
+            "demos_only_exact": 1.0,
+            "demos_plus_desc_exact": 1.0,
+            "mean_consistent_hypotheses": 1.89
+          }
+        },
+        "finite_state_transducers": {
+          "k=1": {
+            "inferred_len6_exact": 0.65,
+            "inferred_extrap_len16_exact": 0.555
+          },
+          "k=2": {
+            "inferred_len6_exact": 0.87,
+            "inferred_extrap_len16_exact": 0.805
+          },
+          "k=5": {
+            "inferred_len6_exact": 0.98,
+            "inferred_extrap_len16_exact": 0.97
+          },
+          "k=10": {
+            "inferred_len6_exact": 1.0,
+            "inferred_extrap_len16_exact": 1.0
+          }
+        }
+      },
+      "random_table_control": {
+        "n_episodes": 50,
+        "chance_ceiling": 0.125,
+        "persistent_memory_seen_acc": 1.0,
+        "persistent_memory_unseen_acc": 0.1125,
+        "ridge_unseen_acc": 0.1225,
+        "leakage_audit_passed": true
+      }
+    }
+  }
+}

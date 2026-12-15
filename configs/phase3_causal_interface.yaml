@@ -1,0 +1,13 @@
+# Phase 3 / Experiment 3: Causal Computational Interface & Reachable-Subspace Theory
+experiment: phase3_causal_interface
+tier: phase3_causal_interface
+model_a: multi_host_heterogeneous_suite
+seeds: [42, 123, 777]
+hosts:
+  - {name: Host1_HighCos_FF_d32, arch: feedforward, d_hidden: 32}
+  - {name: Host2_LowCos_SSM_d48, arch: recurrent_ssm, d_hidden: 48}
+  - {name: Host3_Balanced_Wide_d64, arch: feedforward, d_hidden: 64}
+  - {name: Host4_MissingActuatorX_d32, arch: feedforward, d_hidden: 32}
+fd_eta_calibration: 0.01
+regularization_lambda: 0.05
+hard_locality_nullspace: true

@@ -1,0 +1,11 @@
+# Phase 4 / Experiment 4: Composition, Persistence, Locality & Reversibility
+experiment: phase4_composition_persistence
+tier: phase4_composition
+model_a: frozen_state_host_d32
+model_b: frozen_state_host_unseen_d48
+seeds: [42, 123, 777]
+n_inputs_per_ordered_pair: 100
+extrapolation_depths: [2, 3, 4, 5]
+distractor_modules: 4
+verify_sha256_persistence: true
+verify_bit_exact_rollback: true

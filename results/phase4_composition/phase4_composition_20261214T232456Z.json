@@ -1,0 +1,976 @@
+{
+  "manifest": {
+    "schema_version": "platonic_crispr_manifest_v1",
+    "timestamp_utc": "2026-12-14T23:25:13.930789+00:00",
+    "experiment_name": "phase4_composition_persistence",
+    "phase": "Phase 4",
+    "run_id": "20261214T232456Z",
+    "git": {
+      "commit": "6aa68d4647a29a4d159f03efff2cf7af724bd57e",
+      "branch": "main",
+      "dirty": true
+    },
+    "config": {
+      "seeds": [
+        42,
+        123,
+        777
+      ],
+      "n_inputs_per_pair": 100,
+      "out_dir": "results/phase4_composition"
+    },
+    "config_sha256": "28b8c3b2836761f87084ccc402b841f20759f38ee0cf267870839e093c76f0e4",
+    "seeds": [
+      42,
+      123,
+      777
+    ],
+    "models": {},
+    "datasets": {},
+    "precision": {
+      "dtype": "float32",
+      "deterministic_flags": true
+    },
+    "budgets": {},
+    "calibration_provenance": {},
+    "selection_policy": {},
+    "preregistration": {
+      "primary_hypothesis": "Static additive/TIES/latent merges and independent gates succeed on disjoint commuting or selection tasks but fail on non-commuting read-after-write chains; typed program composition with feedback anchoring preserves exact order sensitivity, unseen-width host portability, persistence, and bit-exact rollback."
+    },
+    "environment": {
+      "versions": {
+        "python": "3.12.12",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "machine": "AMD64",
+        "cpu_count": "12",
+        "torch": "2.15.0+cpu",
+        "transformers": "5.27.1",
+        "peft": "0.22.0",
+        "datasets": null,
+        "accelerate": "1.16.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "sklearn": null
+      },
+      "hardware": {
+        "cuda_available": false,
+        "device_count": 0,
+        "devices": []
+      }
+    },
+    "resources": {
+      "wall_time_sec": 0.922,
+      "peak_memory_mb": null,
+      "compute_estimate": {}
+    }
+  },
+  "aggregate_methods": {
+    "direct_addition": {
+      "commuting_pairs_acc": 1.0,
+      "noncommuting_pairs_acc": 0.225,
+      "order_sensitivity_rate": 0.0,
+      "protected_slot_locality": 1.0
+    },
+    "task_arithmetic_ties": {
+      "commuting_pairs_acc": 1.0,
+      "noncommuting_pairs_acc": 0.228,
+      "order_sensitivity_rate": 0.0,
+      "protected_slot_locality": 1.0
+    },
+    "latent_codec_merge": {
+      "commuting_pairs_acc": 1.0,
+      "noncommuting_pairs_acc": 0.222,
+      "order_sensitivity_rate": 0.0,
+      "protected_slot_locality": 1.0
+    },
+    "independent_gating_learned": {
+      "commuting_pairs_acc": 0.0,
+      "noncommuting_pairs_acc": 0.168,
+      "order_sensitivity_rate": 0.0,
+      "protected_slot_locality": 1.0
+    },
+    "independent_gating_oracle": {
+      "commuting_pairs_acc": 0.0,
+      "noncommuting_pairs_acc": 0.3113,
+      "order_sensitivity_rate": 0.0,
+      "protected_slot_locality": 1.0
+    },
+    "typed_feedback_host1_d32": {
+      "commuting_pairs_acc": 1.0,
+      "noncommuting_pairs_acc": 1.0,
+      "order_sensitivity_rate": 1.0,
+      "protected_slot_locality": 1.0
+    },
+    "typed_feedback_host2_unseen_d48": {
+      "commuting_pairs_acc": 1.0,
+      "noncommuting_pairs_acc": 1.0,
+      "order_sensitivity_rate": 1.0,
+      "protected_slot_locality": 1.0
+    },
+    "external_symbolic_executor": {
+      "commuting_pairs_acc": 1.0,
+      "noncommuting_pairs_acc": 1.0,
+      "order_sensitivity_rate": 1.0,
+      "protected_slot_locality": 1.0
+    }
+  },
+  "aggregate_depth_extrapolation": {
+    "depth=2": {
+      "typed_feedback_host1": 1.0,
+      "typed_feedback_host2_unseen": 1.0,
+      "open_loop_no_feedback_host1": 1.0,
+      "symbolic_upper": 1.0
+    },
+    "depth=3": {
+      "typed_feedback_host1": 1.0,
+      "typed_feedback_host2_unseen": 1.0,
+      "open_loop_no_feedback_host1": 1.0,
+      "symbolic_upper": 1.0
+    },
+    "depth=4": {
+      "typed_feedback_host1": 1.0,
+      "typed_feedback_host2_unseen": 1.0,
+      "open_loop_no_feedback_host1": 1.0,
+      "symbolic_upper": 1.0
+    },
+    "depth=5": {
+      "typed_feedback_host1": 1.0,
+      "typed_feedback_host2_unseen": 1.0,
+      "open_loop_no_feedback_host1": 1.0,
+      "symbolic_upper": 1.0
+    }
+  },
+  "all_seeds_exact_rollback": true,
+  "all_seeds_persistence_sha256": true,
+  "all_seeds_conflict_refused": true,
+  "per_seed": {
+    "42": {
+      "n_ordered_pairs": 12,
+      "n_inputs_per_pair": 100,
+      "summary_by_method": {
+        "direct_addition": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 0.226,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "task_arithmetic_ties": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 0.218,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "latent_codec_merge": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 0.227,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "independent_gating_learned": {
+          "commuting_pairs_acc": 0.0,
+          "noncommuting_pairs_acc": 0.168,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "independent_gating_oracle": {
+          "commuting_pairs_acc": 0.0,
+          "noncommuting_pairs_acc": 0.313,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "typed_feedback_host1_d32": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 1.0,
+          "order_sensitivity_rate": 1.0,
+          "protected_slot_locality": 1.0
+        },
+        "typed_feedback_host2_unseen_d48": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 1.0,
+          "order_sensitivity_rate": 1.0,
+          "protected_slot_locality": 1.0
+        },
+        "external_symbolic_executor": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 1.0,
+          "order_sensitivity_rate": 1.0,
+          "protected_slot_locality": 1.0
+        }
+      },
+      "depth_extrapolation": {
+        "depth=2": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        },
+        "depth=3": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        },
+        "depth=4": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        },
+        "depth=5": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        }
+      },
+      "contradictory_overwrite_refusal": {
+        "op_a": "C1_set0_zero",
+        "op_b": "C2_set0_five",
+        "predicted_commutes": false,
+        "read_after_write_dep": false,
+        "write_after_write_dep": true,
+        "contradictory_overwrite": true,
+        "recommended_action": "REFUSE_CONFLICT"
+      },
+      "persistence_across_restart": {
+        "sha256_verified": true,
+        "package_bytes": 668,
+        "unseen_host2_uses_identical_package": true
+      },
+      "reversibility": {
+        "bit_exact_rollback": true,
+        "fp_before": "56e2b0ed435bb58f",
+        "fp_installed": "691945d181663b99",
+        "fp_after_remove": "56e2b0ed435bb58f"
+      },
+      "distractor_interference_4_modules": {
+        "p1_alone_acc": 1.0,
+        "p1_unscoped_addition_acc": 0.0781,
+        "p1_scoped_typed_acc": 1.0,
+        "unscoped_interference_drop": 0.9219
+      },
+      "per_pair_details": {
+        "P1_inc0->P2_inc1": {
+          "commutes": true,
+          "n_order_sensitive_inputs": 0,
+          "acc": {
+            "direct_addition": 1.0,
+            "task_arithmetic_ties": 1.0,
+            "latent_codec_merge": 1.0,
+            "independent_gating_learned": 0.0,
+            "independent_gating_oracle": 0.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P1_inc0->P3_copy0to1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.0,
+            "task_arithmetic_ties": 0.0,
+            "latent_codec_merge": 0.0,
+            "independent_gating_learned": 0.11,
+            "independent_gating_oracle": 0.15,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P1_inc0->P4_swap01": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.0,
+            "task_arithmetic_ties": 0.0,
+            "latent_codec_merge": 0.0,
+            "independent_gating_learned": 0.13,
+            "independent_gating_oracle": 0.15,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P2_inc1->P1_inc0": {
+          "commutes": true,
+          "n_order_sensitive_inputs": 0,
+          "acc": {
+            "direct_addition": 1.0,
+            "task_arithmetic_ties": 1.0,
+            "latent_codec_merge": 1.0,
+            "independent_gating_learned": 0.0,
+            "independent_gating_oracle": 0.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P2_inc1->P3_copy0to1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.57,
+            "task_arithmetic_ties": 0.49,
+            "latent_codec_merge": 0.58,
+            "independent_gating_learned": 0.2,
+            "independent_gating_oracle": 1.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P2_inc1->P4_swap01": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.0,
+            "task_arithmetic_ties": 0.0,
+            "latent_codec_merge": 0.0,
+            "independent_gating_learned": 0.12,
+            "independent_gating_oracle": 0.16,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P3_copy0to1->P1_inc0": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 1.0,
+            "task_arithmetic_ties": 1.0,
+            "latent_codec_merge": 1.0,
+            "independent_gating_learned": 0.06,
+            "independent_gating_oracle": 0.16,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P3_copy0to1->P2_inc1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.11,
+            "task_arithmetic_ties": 0.11,
+            "latent_codec_merge": 0.11,
+            "independent_gating_learned": 0.01,
+            "independent_gating_oracle": 0.11,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P3_copy0to1->P4_swap01": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 82,
+          "acc": {
+            "direct_addition": 0.18,
+            "task_arithmetic_ties": 0.18,
+            "latent_codec_merge": 0.18,
+            "independent_gating_learned": 0.93,
+            "independent_gating_oracle": 1.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P4_swap01->P1_inc0": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.19,
+            "task_arithmetic_ties": 0.19,
+            "latent_codec_merge": 0.19,
+            "independent_gating_learned": 0.04,
+            "independent_gating_oracle": 0.19,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P4_swap01->P2_inc1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.13,
+            "task_arithmetic_ties": 0.13,
+            "latent_codec_merge": 0.13,
+            "independent_gating_learned": 0.0,
+            "independent_gating_oracle": 0.13,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P4_swap01->P3_copy0to1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 92,
+          "acc": {
+            "direct_addition": 0.08,
+            "task_arithmetic_ties": 0.08,
+            "latent_codec_merge": 0.08,
+            "independent_gating_learned": 0.08,
+            "independent_gating_oracle": 0.08,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        }
+      }
+    },
+    "123": {
+      "n_ordered_pairs": 12,
+      "n_inputs_per_pair": 100,
+      "summary_by_method": {
+        "direct_addition": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 0.225,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "task_arithmetic_ties": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 0.226,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "latent_codec_merge": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 0.217,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "independent_gating_learned": {
+          "commuting_pairs_acc": 0.0,
+          "noncommuting_pairs_acc": 0.167,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "independent_gating_oracle": {
+          "commuting_pairs_acc": 0.0,
+          "noncommuting_pairs_acc": 0.304,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "typed_feedback_host1_d32": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 1.0,
+          "order_sensitivity_rate": 1.0,
+          "protected_slot_locality": 1.0
+        },
+        "typed_feedback_host2_unseen_d48": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 1.0,
+          "order_sensitivity_rate": 1.0,
+          "protected_slot_locality": 1.0
+        },
+        "external_symbolic_executor": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 1.0,
+          "order_sensitivity_rate": 1.0,
+          "protected_slot_locality": 1.0
+        }
+      },
+      "depth_extrapolation": {
+        "depth=2": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        },
+        "depth=3": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        },
+        "depth=4": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        },
+        "depth=5": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        }
+      },
+      "contradictory_overwrite_refusal": {
+        "op_a": "C1_set0_zero",
+        "op_b": "C2_set0_five",
+        "predicted_commutes": false,
+        "read_after_write_dep": false,
+        "write_after_write_dep": true,
+        "contradictory_overwrite": true,
+        "recommended_action": "REFUSE_CONFLICT"
+      },
+      "persistence_across_restart": {
+        "sha256_verified": true,
+        "package_bytes": 668,
+        "unseen_host2_uses_identical_package": true
+      },
+      "reversibility": {
+        "bit_exact_rollback": true,
+        "fp_before": "272fb1ae8175725a",
+        "fp_installed": "da1d39a3c62dadb9",
+        "fp_after_remove": "272fb1ae8175725a"
+      },
+      "distractor_interference_4_modules": {
+        "p1_alone_acc": 1.0,
+        "p1_unscoped_addition_acc": 0.1406,
+        "p1_scoped_typed_acc": 1.0,
+        "unscoped_interference_drop": 0.8594
+      },
+      "per_pair_details": {
+        "P1_inc0->P2_inc1": {
+          "commutes": true,
+          "n_order_sensitive_inputs": 0,
+          "acc": {
+            "direct_addition": 1.0,
+            "task_arithmetic_ties": 1.0,
+            "latent_codec_merge": 1.0,
+            "independent_gating_learned": 0.0,
+            "independent_gating_oracle": 0.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P1_inc0->P3_copy0to1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.0,
+            "task_arithmetic_ties": 0.0,
+            "latent_codec_merge": 0.0,
+            "independent_gating_learned": 0.09,
+            "independent_gating_oracle": 0.1,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P1_inc0->P4_swap01": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.0,
+            "task_arithmetic_ties": 0.0,
+            "latent_codec_merge": 0.0,
+            "independent_gating_learned": 0.09,
+            "independent_gating_oracle": 0.12,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P2_inc1->P1_inc0": {
+          "commutes": true,
+          "n_order_sensitive_inputs": 0,
+          "acc": {
+            "direct_addition": 1.0,
+            "task_arithmetic_ties": 1.0,
+            "latent_codec_merge": 1.0,
+            "independent_gating_learned": 0.0,
+            "independent_gating_oracle": 0.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P2_inc1->P3_copy0to1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.51,
+            "task_arithmetic_ties": 0.52,
+            "latent_codec_merge": 0.43,
+            "independent_gating_learned": 0.31,
+            "independent_gating_oracle": 1.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P2_inc1->P4_swap01": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.0,
+            "task_arithmetic_ties": 0.0,
+            "latent_codec_merge": 0.0,
+            "independent_gating_learned": 0.13,
+            "independent_gating_oracle": 0.13,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P3_copy0to1->P1_inc0": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 1.0,
+            "task_arithmetic_ties": 1.0,
+            "latent_codec_merge": 1.0,
+            "independent_gating_learned": 0.02,
+            "independent_gating_oracle": 0.11,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P3_copy0to1->P2_inc1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.16,
+            "task_arithmetic_ties": 0.16,
+            "latent_codec_merge": 0.16,
+            "independent_gating_learned": 0.03,
+            "independent_gating_oracle": 0.16,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P3_copy0to1->P4_swap01": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 84,
+          "acc": {
+            "direct_addition": 0.16,
+            "task_arithmetic_ties": 0.16,
+            "latent_codec_merge": 0.16,
+            "independent_gating_learned": 0.85,
+            "independent_gating_oracle": 1.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P4_swap01->P1_inc0": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.15,
+            "task_arithmetic_ties": 0.15,
+            "latent_codec_merge": 0.15,
+            "independent_gating_learned": 0.03,
+            "independent_gating_oracle": 0.15,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P4_swap01->P2_inc1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.16,
+            "task_arithmetic_ties": 0.16,
+            "latent_codec_merge": 0.16,
+            "independent_gating_learned": 0.01,
+            "independent_gating_oracle": 0.16,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P4_swap01->P3_copy0to1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 89,
+          "acc": {
+            "direct_addition": 0.11,
+            "task_arithmetic_ties": 0.11,
+            "latent_codec_merge": 0.11,
+            "independent_gating_learned": 0.11,
+            "independent_gating_oracle": 0.11,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        }
+      }
+    },
+    "777": {
+      "n_ordered_pairs": 12,
+      "n_inputs_per_pair": 100,
+      "summary_by_method": {
+        "direct_addition": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 0.224,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "task_arithmetic_ties": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 0.24,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "latent_codec_merge": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 0.222,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "independent_gating_learned": {
+          "commuting_pairs_acc": 0.0,
+          "noncommuting_pairs_acc": 0.169,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "independent_gating_oracle": {
+          "commuting_pairs_acc": 0.0,
+          "noncommuting_pairs_acc": 0.317,
+          "order_sensitivity_rate": 0.0,
+          "protected_slot_locality": 1.0
+        },
+        "typed_feedback_host1_d32": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 1.0,
+          "order_sensitivity_rate": 1.0,
+          "protected_slot_locality": 1.0
+        },
+        "typed_feedback_host2_unseen_d48": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 1.0,
+          "order_sensitivity_rate": 1.0,
+          "protected_slot_locality": 1.0
+        },
+        "external_symbolic_executor": {
+          "commuting_pairs_acc": 1.0,
+          "noncommuting_pairs_acc": 1.0,
+          "order_sensitivity_rate": 1.0,
+          "protected_slot_locality": 1.0
+        }
+      },
+      "depth_extrapolation": {
+        "depth=2": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        },
+        "depth=3": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        },
+        "depth=4": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        },
+        "depth=5": {
+          "typed_feedback_host1": 1.0,
+          "typed_feedback_host2_unseen": 1.0,
+          "open_loop_no_feedback_host1": 1.0,
+          "symbolic_upper": 1.0
+        }
+      },
+      "contradictory_overwrite_refusal": {
+        "op_a": "C1_set0_zero",
+        "op_b": "C2_set0_five",
+        "predicted_commutes": false,
+        "read_after_write_dep": false,
+        "write_after_write_dep": true,
+        "contradictory_overwrite": true,
+        "recommended_action": "REFUSE_CONFLICT"
+      },
+      "persistence_across_restart": {
+        "sha256_verified": true,
+        "package_bytes": 668,
+        "unseen_host2_uses_identical_package": true
+      },
+      "reversibility": {
+        "bit_exact_rollback": true,
+        "fp_before": "eb4c181f4f5c3fdb",
+        "fp_installed": "5c58a23ec3469f14",
+        "fp_after_remove": "eb4c181f4f5c3fdb"
+      },
+      "distractor_interference_4_modules": {
+        "p1_alone_acc": 1.0,
+        "p1_unscoped_addition_acc": 0.0625,
+        "p1_scoped_typed_acc": 1.0,
+        "unscoped_interference_drop": 0.9375
+      },
+      "per_pair_details": {
+        "P1_inc0->P2_inc1": {
+          "commutes": true,
+          "n_order_sensitive_inputs": 0,
+          "acc": {
+            "direct_addition": 1.0,
+            "task_arithmetic_ties": 1.0,
+            "latent_codec_merge": 1.0,
+            "independent_gating_learned": 0.0,
+            "independent_gating_oracle": 0.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P1_inc0->P3_copy0to1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.0,
+            "task_arithmetic_ties": 0.0,
+            "latent_codec_merge": 0.0,
+            "independent_gating_learned": 0.08,
+            "independent_gating_oracle": 0.08,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P1_inc0->P4_swap01": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.0,
+            "task_arithmetic_ties": 0.0,
+            "latent_codec_merge": 0.0,
+            "independent_gating_learned": 0.16,
+            "independent_gating_oracle": 0.18,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P2_inc1->P1_inc0": {
+          "commutes": true,
+          "n_order_sensitive_inputs": 0,
+          "acc": {
+            "direct_addition": 1.0,
+            "task_arithmetic_ties": 1.0,
+            "latent_codec_merge": 1.0,
+            "independent_gating_learned": 0.0,
+            "independent_gating_oracle": 0.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P2_inc1->P3_copy0to1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.48,
+            "task_arithmetic_ties": 0.64,
+            "latent_codec_merge": 0.46,
+            "independent_gating_learned": 0.3,
+            "independent_gating_oracle": 1.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P2_inc1->P4_swap01": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.0,
+            "task_arithmetic_ties": 0.0,
+            "latent_codec_merge": 0.0,
+            "independent_gating_learned": 0.12,
+            "independent_gating_oracle": 0.12,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P3_copy0to1->P1_inc0": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 1.0,
+            "task_arithmetic_ties": 1.0,
+            "latent_codec_merge": 1.0,
+            "independent_gating_learned": 0.03,
+            "independent_gating_oracle": 0.12,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P3_copy0to1->P2_inc1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.15,
+            "task_arithmetic_ties": 0.15,
+            "latent_codec_merge": 0.15,
+            "independent_gating_learned": 0.0,
+            "independent_gating_oracle": 0.15,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P3_copy0to1->P4_swap01": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 91,
+          "acc": {
+            "direct_addition": 0.09,
+            "task_arithmetic_ties": 0.09,
+            "latent_codec_merge": 0.09,
+            "independent_gating_learned": 0.8,
+            "independent_gating_oracle": 1.0,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P4_swap01->P1_inc0": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.15,
+            "task_arithmetic_ties": 0.15,
+            "latent_codec_merge": 0.15,
+            "independent_gating_learned": 0.01,
+            "independent_gating_oracle": 0.15,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P4_swap01->P2_inc1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 100,
+          "acc": {
+            "direct_addition": 0.23,
+            "task_arithmetic_ties": 0.23,
+            "latent_codec_merge": 0.23,
+            "independent_gating_learned": 0.05,
+            "independent_gating_oracle": 0.23,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        },
+        "P4_swap01->P3_copy0to1": {
+          "commutes": false,
+          "n_order_sensitive_inputs": 86,
+          "acc": {
+            "direct_addition": 0.14,
+            "task_arithmetic_ties": 0.14,
+            "latent_codec_merge": 0.14,
+            "independent_gating_learned": 0.14,
+            "independent_gating_oracle": 0.14,
+            "typed_feedback_host1_d32": 1.0,
+            "typed_feedback_host2_unseen_d48": 1.0,
+            "external_symbolic_executor": 1.0
+          }
+        }
+      }
+    }
+  }
+}

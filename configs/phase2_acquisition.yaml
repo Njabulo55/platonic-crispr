@@ -1,0 +1,16 @@
+# Phase 2 / Experiment 2: Donor-Free Capability Acquisition & 2x2 Inference vs Execution
+experiment: phase2_donor_free_acquisition
+tier: phase2_acquisition
+model_a: frozen_mod_neural_executor
+seeds: [42, 123, 777]
+task_families:
+  - gf2_parity_joint_xor
+  - modular_affine_2x2
+  - list_algorithms_extrapolation
+  - nested_structured_records
+  - finite_state_transducers_2state
+  - random_lookup_table_impossibility_control
+k_shots: [0, 1, 2, 5, 10]
+preregistration:
+  negative_control_chance: 0.125
+  leakage_tolerance: 0.04
