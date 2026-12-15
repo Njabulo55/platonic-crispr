@@ -1,0 +1,17 @@
+# Phase 5 & Phase 6 / Experiment 5: Real 7B Frozen Reuse, GSM8K, ICL & 4-Init Adaptation Curves
+experiment: phase5_6_transfer_adaptation_7b
+tier: phase5_6_transfer_adaptation_7b
+model_a: alexchilton/llama-3-1-8b-base/Transformers/default/1
+model_b: alexchilton/mistral-7b-v0-3-base/Transformers/default/1
+model_mamba: njabulobright/platonic-crispr-falcon-mamba-assets
+seed: 42
+donor_steps: 250
+wrong_donor_steps: 150
+plasmid_steps: 1000
+adapt_checkpoints: [0, 1, 5, 10, 50, 300]
+adapt_lr: 2.0e-4
+d_latent: 1024
+topk: 64
+n_gsm8k_eval: 80
+wikitext_seq_len: 512
+n_bootstrap: 10000

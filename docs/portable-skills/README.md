@@ -10,6 +10,7 @@
 | [III • Literature and annotated bibliography](./02-literature.md) | Three linked reviews and prior-art matrices on transfer, acquisition and causal control. |
 | [IV through VII • Theory and adversarial review](./03-theory.md) | Lower bounds, six rival explanations, information flow, acquisition, execution, composition and a falsifiable forecast of transfer. |
 | VIII through X • This page | Experimental decisions, publication potential, recommendation and supplementary references. |
+| [XI • Experimental Discovery Program Report (Phases 0–6)](./04-experimental-findings.md) | Completed local (3-seed) and RTX PRO 6000 (7B/8B) execution of Experiments 1–5, controls, falsifications, figures, and reproduction commands. |
 
 ### What changed after reviewing the evidence
 
