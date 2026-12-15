@@ -394,11 +394,31 @@ class TestPhase2Phase3Phase4(unittest.TestCase):
         self.assertGreater(r_blocked["unreg_loss_frac"], 0.999)
         self.assertLess(r_free["unreg_loss_frac"], 1e-6)
 
-        # 4. Unit-test summary parser handles warning-split `... \nFutureWarning\nok` and FAILED lines accurately
+        # 4. Unit-test summary parser handles warning-split `... \nFutureWarning\nok`, expected failures, and FAILED lines
         split_ok = "test_a ... FutureWarning: deprecated\nok\n----------------------------------------------------------------------\nRan 68 tests in 14.5s\n\nOK\n"
         self.assertEqual(parse_unittest_summary(split_ok), {"total": 68, "passed": 68, "skipped": 0, "failed": 0})
         mixed_fail = "Ran 10 tests in 1.2s\n\nFAILED (failures=1, errors=2, skipped=3)\n"
         self.assertEqual(parse_unittest_summary(mixed_fail), {"total": 10, "passed": 4, "skipped": 3, "failed": 3})
+        exp_fail_ok = "Ran 10 tests in 0.5s\n\nOK (expected failures=2)\n"
+        self.assertEqual(parse_unittest_summary(exp_fail_ok), {"total": 10, "passed": 10, "skipped": 0, "failed": 0})
+        exp_fail_err = "Ran 10 tests in 0.5s\n\nFAILED (errors=1, expected failures=2)\n"
+        self.assertEqual(parse_unittest_summary(exp_fail_err), {"total": 10, "passed": 9, "skipped": 0, "failed": 1})
+
+        # 5. Figure generator CLI `--help` exits cleanly without writing files
+        import subprocess
+        import sys
+        repo_root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as td:
+            p_help = subprocess.run(
+                [sys.executable, "-m", "scripts.generate_research_figures", "--out_dir", td, "--help"],
+                cwd=str(repo_root),
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
+            self.assertEqual(p_help.returncode, 0)
+            self.assertIn("--out_dir", p_help.stdout)
+            self.assertEqual(list(Path(td).iterdir()), [])
 
     @unittest.skipUnless(HAS_TORCH, "Requires PyTorch")
     def test_phase6_remediation_cached_icl_probe_and_dual_hooks_end_to_end(self):

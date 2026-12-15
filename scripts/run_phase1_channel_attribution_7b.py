@@ -507,7 +507,6 @@ def main() -> None:
         train_real_skill_plasmid_bank,
     )
     from src.research_manifest import (
-        ExperimentRegistry,
         build_experiment_manifest,
         compute_dataset_split_hashes,
         compute_oof_zone_residuals,

@@ -99,8 +99,6 @@ def _free_cuda() -> None:
 
 def _clone_past_kv(pkv: Any, batch_size: int) -> Any:
     """Safely expand a batch-1 `past_key_values` (DynamicCache or legacy tuple) to `batch_size`."""
-    import torch
-
     if hasattr(pkv, "key_cache") and hasattr(pkv, "value_cache"):
         from transformers.cache_utils import DynamicCache
 

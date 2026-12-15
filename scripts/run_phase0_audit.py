@@ -49,7 +49,7 @@ def parse_unittest_summary(output_text: str) -> Dict[str, int]:
             if s.startswith("OK") or s.startswith("FAILED"):
                 status_line = s
                 break
-        m_fail = re.search(r"failures=(\d+)", status_line)
+        m_fail = re.search(r"(?<!expected )failures=(\d+)", status_line)
         m_err = re.search(r"errors=(\d+)", status_line)
         m_skip = re.search(r"skipped=(\d+)", status_line)
         m_unexp = re.search(r"unexpected successes=(\d+)", status_line)

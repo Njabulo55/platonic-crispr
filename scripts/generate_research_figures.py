@@ -14,6 +14,7 @@ publication-ready PNG figures in `results/figures/`:
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 from typing import Any, Optional
@@ -76,7 +77,6 @@ def plot_phase1(out_dir: Path) -> Optional[Path]:
         # Plot 2x2 factorial cell margins + blind donor contrast on real Llama-3.1-8B -> Mistral-7B-v0.3!
         tf = d7["topk_factorial"]["cells"]
         b3 = d7["b3_uncompressed"]["cells"]
-        ctrl = d7["controls"]
         bar_labels = [
             "TopK\n(d=A,bl)", "TopK\n(d=B,bl)", "TopK\n(d=A,h=A)", "TopK\n(d=A,h=B)",
             "TopK\n(d=B,h=A)", "TopK\n(d=B,h=B)", "B3\n(d=A)", "B3\n(d=B)",
@@ -379,9 +379,10 @@ def plot_phase6_remediation(out_dir: Path) -> Optional[Path]:
         ax.legend(frameon=True, facecolor="white", framealpha=0.88, fontsize=7.0, loc="upper left")
         _style_ax(ax)
 
+    fp_s5_ppl = float(mis_c["correct_frozen_prior_plus_zero_resid"]["step_5"]["test_ppl_rel_delta_pct"])
     _draw_fair(
         axes[0], mis_c,
-        "Mistral-7B-v0.3: Fair Per-Init Dev LR\n(Frozen Prior + Zero Resid Preserves +0.03% PPL)",
+        f"Mistral-7B-v0.3: Fair Per-Init Dev LR\n(Frozen Prior + Zero Resid Preserves {fp_s5_ppl:+.2f}% PPL)",
         cached_icl_pp=c_icl["cached_5shot_vs_zero"]["diff_pp"],
     )
     if mam_c:
@@ -414,8 +415,12 @@ def plot_phase6_remediation(out_dir: Path) -> Optional[Path]:
     axes[2].axhline(0.0, color="black", linewidth=0.9)
     axes[2].set_xticks(range(len(eff_labels)))
     axes[2].set_xticklabels(eff_labels, fontsize=8.5)
+    h_p = float(mt_f["harvest_main_effect"]["bootstrap_p"])
     axes[2].set_ylabel("Conflict Log-Odds Effect (nats, 95% CI)")
-    axes[2].set_title("Multi-Token 2x2 Factorial (Llama-8B -> Mistral-7B)\nDonor (+0.395) vs Harvest (+0.002 nats, p=0.39)")
+    axes[2].set_title(
+        f"Multi-Token 2x2 Factorial (Llama-8B -> Mistral-7B)\n"
+        f"Donor ({eff_vals[0]:+.3f}) vs Harvest ({eff_vals[1]:+.3f} nats, p={h_p:.2f})"
+    )
     _style_ax(axes[2])
 
     plt.tight_layout()
@@ -425,14 +430,30 @@ def plot_phase6_remediation(out_dir: Path) -> Optional[Path]:
     return out
 
 
+def parse_args() -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description="Generate publication-quality figures (fig1..fig6) from saved JSON reports.")
+    ap.add_argument(
+        "--out_dir",
+        type=str,
+        default=str(REPO_ROOT / "results" / "figures"),
+        help="Output directory for generated PNG figures.",
+    )
+    return ap.parse_args()
+
+
 def main() -> None:
-    out_dir = REPO_ROOT / "results" / "figures"
+    args = parse_args()
+    out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     saved = []
     for fn in (plot_phase1, plot_phase2, plot_phase3, plot_phase4, plot_phase5_6, plot_phase6_remediation):
         res = fn(out_dir)
         if res is not None:
-            saved.append(str(res.relative_to(REPO_ROOT)))
+            try:
+                rel = str(res.relative_to(REPO_ROOT))
+            except ValueError:
+                rel = str(res)
+            saved.append(rel)
             print(f"[Generated] {res}", flush=True)
     print(f"Total figures generated: {len(saved)}", flush=True)
 
