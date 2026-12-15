@@ -5,7 +5,6 @@ and Phase 1+ experimental modules.
 
 from __future__ import annotations
 
-import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -367,7 +366,7 @@ class TestPhase2Phase3Phase4(unittest.TestCase):
 
     def test_remediation_regression_checks(self):
         import numpy as np
-        from scripts.run_phase0_audit import verify_historical_json_claims
+        from scripts.run_phase0_audit import parse_unittest_summary, verify_historical_json_claims
         from src.phase1_channel_attribution import RULE_MULTITOKEN_CONTINUATIONS, build_two_rule_conflict_benchmark
         from src.phase3_causal_interface import compute_reachable_projector_and_loss
 
@@ -395,13 +394,18 @@ class TestPhase2Phase3Phase4(unittest.TestCase):
         self.assertGreater(r_blocked["unreg_loss_frac"], 0.999)
         self.assertLess(r_free["unreg_loss_frac"], 1e-6)
 
+        # 4. Unit-test summary parser handles warning-split `... \nFutureWarning\nok` and FAILED lines accurately
+        split_ok = "test_a ... FutureWarning: deprecated\nok\n----------------------------------------------------------------------\nRan 68 tests in 14.5s\n\nOK\n"
+        self.assertEqual(parse_unittest_summary(split_ok), {"total": 68, "passed": 68, "skipped": 0, "failed": 0})
+        mixed_fail = "Ran 10 tests in 1.2s\n\nFAILED (failures=1, errors=2, skipped=3)\n"
+        self.assertEqual(parse_unittest_summary(mixed_fail), {"total": 10, "passed": 4, "skipped": 3, "failed": 3})
+
     @unittest.skipUnless(HAS_TORCH, "Requires PyTorch")
     def test_phase6_remediation_cached_icl_probe_and_dual_hooks_end_to_end(self):
         """End-to-end smoke & shadow-equivalence test of Phase 6 Remediation GPU functions on tiny MistralForCausalLM."""
         from transformers import MistralConfig, MistralForCausalLM
         from scripts.run_phase6_remediation_7b import (
             _DualFrozenPriorPlusTrainableResidualHooks,
-            _clone_past_kv,
             evaluate_cached_prefix_5shot_icl,
             probe_real_7b_reachability_basis_invariant,
         )

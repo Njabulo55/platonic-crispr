@@ -13,13 +13,12 @@ from __future__ import annotations
 import argparse
 import base64
 import json
-import os
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -37,7 +36,7 @@ DEFAULT_KERNEL_SOURCES = [
 ]
 
 
-def load_kaggle_auth() -> Tuple_Auth:
+def load_kaggle_auth() -> Tuple[str, Dict[str, str]]:
     kaggle_json = Path.home() / ".kaggle" / "kaggle.json"
     if not kaggle_json.is_file():
         raise FileNotFoundError(f"Missing {kaggle_json}")
@@ -46,9 +45,6 @@ def load_kaggle_auth() -> Tuple_Auth:
     key = str(creds["key"]).strip()
     b64 = base64.b64encode(f"{username}:{key}".encode("ascii")).decode("ascii")
     return username, {"Authorization": f"Basic {b64}", "Content-Type": "application/json"}
-
-
-Tuple_Auth = tuple[str, Dict[str, str]]
 
 
 def _kaggle_request(url: str, headers: Dict[str, str], payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:

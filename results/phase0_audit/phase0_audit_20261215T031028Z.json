@@ -1,0 +1,528 @@
+{
+  "manifest": {
+    "schema_version": "platonic_crispr_manifest_v1",
+    "timestamp_utc": "2026-12-15T03:17:18.178087+00:00",
+    "experiment_name": "phase0_infrastructure_audit",
+    "phase": "Phase 0",
+    "run_id": "20261215T031028Z",
+    "git": {
+      "commit": "3c03472cd7601d69e90a4cfa486f234b81f17978",
+      "branch": "main",
+      "dirty": true
+    },
+    "config": {
+      "audit_scope": [
+        "unit_tests",
+        "cli_smoke",
+        "dataset_leakage",
+        "historical_json_verification"
+      ]
+    },
+    "config_sha256": "f8896d0e9c781370bdfc05be82eae556ec4fe110810432ea4c2149f30841131c",
+    "seeds": [
+      42
+    ],
+    "models": {},
+    "datasets": {},
+    "precision": {
+      "dtype": "float32",
+      "deterministic_flags": true
+    },
+    "budgets": {},
+    "calibration_provenance": {},
+    "selection_policy": {},
+    "preregistration": {},
+    "environment": {
+      "versions": {
+        "python": "3.12.12",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "machine": "AMD64",
+        "cpu_count": "12",
+        "torch": "2.15.0+cpu",
+        "transformers": "5.27.1",
+        "peft": "0.22.0",
+        "datasets": null,
+        "accelerate": "1.16.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "sklearn": null
+      },
+      "hardware": {
+        "cuda_available": false,
+        "device_count": 0,
+        "devices": []
+      }
+    },
+    "resources": {
+      "wall_time_sec": 362.062,
+      "peak_memory_mb": null,
+      "compute_estimate": {}
+    }
+  },
+  "unit_tests": {
+    "returncode": 0,
+    "total": 68,
+    "passed": 68,
+    "skipped": 0,
+    "failed": 0,
+    "elapsed_sec": 29.57,
+    "tail": [
+      "test_phase2_gf2_joint_xor_consistency_and_program_enumerator (test_research_program.TestPhase2Phase3Phase4.test_phase2_gf2_joint_xor_consistency_and_program_enumerator) ... ok",
+      "test_phase3_causal_interface_solver_locality_and_psr_obstruction (test_research_program.TestPhase2Phase3Phase4.test_phase3_causal_interface_solver_locality_and_psr_obstruction) ... ok",
+      "test_phase4_composition_contracts_rollback_and_persistence (test_research_program.TestPhase2Phase3Phase4.test_phase4_composition_contracts_rollback_and_persistence) ... ok",
+      "test_phase6_remediation_cached_icl_probe_and_dual_hooks_end_to_end (test_research_program.TestPhase2Phase3Phase4.test_phase6_remediation_cached_icl_probe_and_dual_hooks_end_to_end)",
+      "End-to-end smoke & shadow-equivalence test of Phase 6 Remediation GPU functions on tiny MistralForCausalLM. ... [transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.",
+      "C:\\Users\\MTHNJA018\\Documents\\GitHub\\platonic-crispr\\.venv\\Lib\\site-packages\\torch\\nn\\modules\\module.py:1798: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `MistralForCausalLM.forward`. Use `cache` instead.",
+      "  return forward_call(*args, **kwargs)",
+      "ok",
+      "test_remediation_regression_checks (test_research_program.TestPhase2Phase3Phase4.test_remediation_regression_checks) ... ok",
+      "----------------------------------------------------------------------",
+      "Ran 68 tests in 25.168s",
+      "OK"
+    ]
+  },
+  "cli_smoke": {
+    "total_scripts": 34,
+    "passed": 34,
+    "failed": 0,
+    "per_script": {
+      "generate_research_figures.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "push_gga_experiment.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_7b_multitoken.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_aligned_baselines_kill_gate.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_controls_ceilings_audit_7b.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_direct_delta_isolation.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_distinct_domain_cograft.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_donor_lora.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_fulldepth_sparse_kill_gate.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_gate3.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_gate35_gate45.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_gate4_eval.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_kill_gate_real_benchmarks.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_mamba_cross_arch_7b.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_mamba_stage1a_diag_7b.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_mistral_mechanistic_closure_7b.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_option_a_cograft_rescue.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_phase0_audit.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_phase1_channel_attribution_7b.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_phase1_channel_attribution_local.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_phase2_acquisition.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_phase3_causal_interface.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_phase4_composition.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_phase5_6_transfer_adaptation_7b.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_phase6_remediation_7b.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_sparse6_3seed_lockin.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_theta_gate3_symmetry.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_theta_plasmid_roundtrip.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_theta_t1_t2.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_tier0_control.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_tier1b_cograft.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_tier2_gate35_gate45.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "run_train_plasmids.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      },
+      "submit_kaggle.py": {
+        "ok": true,
+        "returncode": 0,
+        "error_tail": []
+      }
+    }
+  },
+  "dataset_audits": {
+    "squad_anchors": {
+      "hashes": {
+        "train": {
+          "count": 5000,
+          "sha256": "484ff77a548ffcc7d2f07814b56981bf324af8aea50a21efc1e110f4240d25dd"
+        },
+        "val": {
+          "count": 500,
+          "sha256": "11ab75839a73b9a6ceeccce3a4f18d09dd804f77c3a3ed2d527826c5e4799079"
+        }
+      },
+      "leakage": {
+        "splits": {
+          "train": {
+            "total": 5000,
+            "unique_raw": 5000,
+            "unique_norm": 5000
+          },
+          "val": {
+            "total": 500,
+            "unique_raw": 500,
+            "unique_norm": 500
+          }
+        },
+        "pairwise": {
+          "train__vs__val": {
+            "exact_overlap": 0,
+            "normalized_overlap": 0,
+            "ngram8_overlap": 975,
+            "sample_normalized_collisions": []
+          }
+        },
+        "clean_exact_and_normalized": true
+      }
+    },
+    "gsm8k": {
+      "hashes": {
+        "dev": {
+          "count": 400,
+          "sha256": "ffb26116d208bf92a986652c1ed360cd4dab3c887c75c80f03e5459458058490"
+        },
+        "fewshot_8": {
+          "count": 8,
+          "sha256": "b4c50e5bee8d077ee975c5975e3b18303d57ba859dbe2a420d729f758c6025f0"
+        },
+        "test": {
+          "count": 1319,
+          "sha256": "22755911e5d4421e3db98ab23a79c213600d2a577e46a98d7c1a54da73edc70d"
+        },
+        "train": {
+          "count": 7065,
+          "sha256": "5e651fb01168b2dfa0cfc4503f2bf174f3952933feb5ad480351427e932eddad"
+        }
+      },
+      "leakage": {
+        "splits": {
+          "dev": {
+            "total": 400,
+            "unique_raw": 400,
+            "unique_norm": 400
+          },
+          "fewshot_8": {
+            "total": 8,
+            "unique_raw": 8,
+            "unique_norm": 8
+          },
+          "test": {
+            "total": 1319,
+            "unique_raw": 1319,
+            "unique_norm": 1319
+          },
+          "train": {
+            "total": 7065,
+            "unique_raw": 7065,
+            "unique_norm": 7065
+          }
+        },
+        "pairwise": {
+          "dev__vs__fewshot_8": {
+            "exact_overlap": 0,
+            "normalized_overlap": 0,
+            "ngram8_overlap": 0,
+            "sample_normalized_collisions": []
+          },
+          "dev__vs__test": {
+            "exact_overlap": 0,
+            "normalized_overlap": 0,
+            "ngram8_overlap": 7,
+            "sample_normalized_collisions": []
+          },
+          "dev__vs__train": {
+            "exact_overlap": 0,
+            "normalized_overlap": 0,
+            "ngram8_overlap": 99,
+            "sample_normalized_collisions": []
+          },
+          "fewshot_8__vs__test": {
+            "exact_overlap": 0,
+            "normalized_overlap": 0,
+            "ngram8_overlap": 0,
+            "sample_normalized_collisions": []
+          },
+          "fewshot_8__vs__train": {
+            "exact_overlap": 0,
+            "normalized_overlap": 0,
+            "ngram8_overlap": 0,
+            "sample_normalized_collisions": []
+          },
+          "test__vs__train": {
+            "exact_overlap": 0,
+            "normalized_overlap": 0,
+            "ngram8_overlap": 144,
+            "sample_normalized_collisions": []
+          }
+        },
+        "clean_exact_and_normalized": true
+      }
+    }
+  },
+  "historical_verification": {
+    "mistral_3seed": {
+      "run_id": "20261212T042242Z",
+      "base_arc": 0.5435,
+      "base_obqa": 0.444,
+      "per_seed_z3_arc_pp": [
+        8.7,
+        9.64,
+        7.08
+      ],
+      "recomputed_mean_arc_pp": 8.4733,
+      "per_seed_z3_obqa_pp": [
+        5.8,
+        5.8,
+        4.6
+      ],
+      "recomputed_mean_obqa_pp": 5.4,
+      "aggregate_keys": [
+        "b3_diag",
+        "plasmid_diag",
+        "b3_3zone",
+        "plasmid_3zone",
+        "clustered_3seed_bootstrap"
+      ],
+      "wikitext_seq_len_note": "Historical run defaulted to 256-token WikiText chunks; Phase 0 harmonized default to 512."
+    },
+    "mamba_3seed": {
+      "run_id": "20261213T015547Z",
+      "per_seed_z3_arc_pp": [
+        2.99,
+        4.27,
+        3.07
+      ],
+      "recomputed_mean_arc_pp": 3.4433,
+      "per_seed_z3_obqa_pp": [
+        2.4,
+        5.2,
+        4.4
+      ],
+      "recomputed_mean_obqa_pp": 4.0,
+      "mean_diag_val_cos": 0.4857,
+      "mean_z3_val_cos": 0.46675,
+      "cosine_inversion_verified": true
+    },
+    "controls_audit_7b": {
+      "run_id": "20261213T223103Z",
+      "mistral_b4_6m_300_arc": {
+        "mean": 16.8133,
+        "std": 1.0879,
+        "min": 15.62,
+        "max": 17.75
+      },
+      "mamba_sup_resid_step5_arc_pp": 3.84,
+      "mamba_sup_resid_step300_arc_pp": 14.68,
+      "mamba_sup_resid_step300_ppl_pct": 24.55,
+      "rerun_variance": {
+        "donor_s6_seed42": {
+          "run_a": {
+            "final_loss": 0.57853,
+            "elapsed_sec": 86.22,
+            "arc_acc_norm": 0.7235,
+            "arc_gain_pp": 17.66,
+            "obqa_acc_norm": 0.584,
+            "obqa_gain_pp": 12.6
+          },
+          "run_b": {
+            "final_loss": 0.5786,
+            "elapsed_sec": 85.36,
+            "arc_acc_norm": 0.7235,
+            "arc_gain_pp": 17.66,
+            "obqa_acc_norm": 0.59,
+            "obqa_gain_pp": 13.2
+          },
+          "arc_abs_diff_pp": 0.0,
+          "obqa_abs_diff_pp": 0.6
+        },
+        "mistral_selected": {
+          "arc_run_a_pp": 9.3,
+          "arc_run_b_pp": 8.96,
+          "arc_abs_diff_pp": 0.34,
+          "arc_mean_pp": 9.13,
+          "obqa_run_a_pp": 6.0,
+          "obqa_run_b_pp": 4.6,
+          "obqa_abs_diff_pp": 1.4,
+          "obqa_mean_pp": 5.3,
+          "test_ppl_abs_diff_pct": 0.48,
+          "bank_flipped": true,
+          "alpha_flipped": true
+        },
+        "mistral_fixed_oof_a2_0": {
+          "arc_run_a_pp": 9.64,
+          "arc_run_b_pp": 9.9,
+          "arc_abs_diff_pp": 0.26,
+          "arc_mean_pp": 9.77,
+          "obqa_run_a_pp": 6.6,
+          "obqa_run_b_pp": 5.0,
+          "obqa_abs_diff_pp": 1.6,
+          "obqa_mean_pp": 5.8,
+          "test_ppl_abs_diff_pct": 0.03,
+          "bank_flipped": false,
+          "alpha_flipped": false
+        },
+        "mamba_selected": {
+          "arc_run_a_pp": 2.9,
+          "arc_run_b_pp": 3.75,
+          "arc_abs_diff_pp": 0.85,
+          "arc_mean_pp": 3.33,
+          "obqa_run_a_pp": 3.8,
+          "obqa_run_b_pp": 3.8,
+          "obqa_abs_diff_pp": 0.0,
+          "obqa_mean_pp": 3.8,
+          "test_ppl_abs_diff_pct": 0.12,
+          "bank_flipped": true,
+          "alpha_flipped": false
+        },
+        "mamba_fixed_oof_a2_5": {
+          "arc_run_a_pp": 2.9,
+          "arc_run_b_pp": 3.67,
+          "arc_abs_diff_pp": 0.77,
+          "arc_mean_pp": 3.29,
+          "obqa_run_a_pp": 3.8,
+          "obqa_run_b_pp": 4.0,
+          "obqa_abs_diff_pp": 0.2,
+          "obqa_mean_pp": 3.9,
+          "test_ppl_abs_diff_pct": 0.0,
+          "bank_flipped": false,
+          "alpha_flipped": false
+        }
+      }
+    },
+    "planning_mde": {
+      "arc_1172_p20": {
+        "n_items": 1172,
+        "discordance_rate": 0.2,
+        "mde_prob": 0.0366,
+        "mde_pp": 3.66,
+        "required_n_for_3pp": 1737
+      },
+      "obqa_500_p20": {
+        "n_items": 500,
+        "discordance_rate": 0.2,
+        "mde_prob": 0.056,
+        "mde_pp": 5.6,
+        "required_n_for_3pp": 1737
+      }
+    }
+  }
+}

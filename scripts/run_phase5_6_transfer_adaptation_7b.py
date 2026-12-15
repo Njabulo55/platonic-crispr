@@ -32,7 +32,6 @@ Sections:
 from __future__ import annotations
 
 import argparse
-import copy
 import gc
 import hashlib
 import json

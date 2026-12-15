@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
@@ -36,6 +37,37 @@ from src.research_manifest import (
 )
 
 
+def parse_unittest_summary(output_text: str) -> Dict[str, int]:
+    """Parse canonical `unittest` runner summary even when warnings split `... ` and `ok`."""
+    lines = [ln for ln in output_text.splitlines() if ln.strip()]
+    ran_matches = re.findall(r"Ran (\d+) tests? in ", output_text)
+    if ran_matches:
+        total = int(ran_matches[-1])
+        status_line = ""
+        for ln in reversed(lines):
+            s = ln.strip()
+            if s.startswith("OK") or s.startswith("FAILED"):
+                status_line = s
+                break
+        m_fail = re.search(r"failures=(\d+)", status_line)
+        m_err = re.search(r"errors=(\d+)", status_line)
+        m_skip = re.search(r"skipped=(\d+)", status_line)
+        m_unexp = re.search(r"unexpected successes=(\d+)", status_line)
+        failed = (
+            (int(m_fail.group(1)) if m_fail else 0)
+            + (int(m_err.group(1)) if m_err else 0)
+            + (int(m_unexp.group(1)) if m_unexp else 0)
+        )
+        skipped = int(m_skip.group(1)) if m_skip else 0
+        passed = max(0, total - failed - skipped)
+        return {"total": total, "passed": passed, "skipped": skipped, "failed": failed}
+
+    passed = sum(1 for ln in lines if ln.endswith("... ok") or ln.strip() == "ok")
+    skipped = sum(1 for ln in lines if "... skipped" in ln)
+    failed = sum(1 for ln in lines if ln.endswith("... FAIL") or ln.endswith("... ERROR"))
+    return {"total": passed + skipped + failed, "passed": passed, "skipped": skipped, "failed": failed}
+
+
 def run_unit_tests() -> Dict[str, Any]:
     t0 = time.time()
     proc = subprocess.run(
@@ -46,14 +78,13 @@ def run_unit_tests() -> Dict[str, Any]:
     )
     out = proc.stdout + "\n" + proc.stderr
     lines = [ln for ln in out.splitlines() if ln.strip()]
-    passed = sum(1 for ln in lines if ln.endswith("... ok"))
-    skipped = sum(1 for ln in lines if "... skipped" in ln)
-    failed = sum(1 for ln in lines if ln.endswith("... FAIL") or ln.endswith("... ERROR"))
+    counts = parse_unittest_summary(out)
     return {
         "returncode": int(proc.returncode),
-        "passed": passed,
-        "skipped": skipped,
-        "failed": failed,
+        "total": counts["total"],
+        "passed": counts["passed"],
+        "skipped": counts["skipped"],
+        "failed": counts["failed"],
         "elapsed_sec": round(time.time() - t0, 2),
         "tail": lines[-12:],
     }

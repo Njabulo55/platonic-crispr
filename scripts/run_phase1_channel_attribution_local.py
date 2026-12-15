@@ -16,7 +16,6 @@ vs independently trained Host B) on the exact same two-rule conflict benchmark:
 from __future__ import annotations
 
 import argparse
-import copy
 import random
 import sys
 import time
@@ -35,13 +34,12 @@ if str(REPO_ROOT) not in sys.path:
 from src.canonicalize import random_orthogonal_matrix
 from src.config import generate_run_id, save_json_artifact, set_global_seed
 from src.gate3_procrustes import ProcrustesMap, fit_affine_procrustes
-from src.gate4_plasmid import RobustTopKPlasmid, WienerFilteredPlasmid, fit_wiener_platonic_filter
+from src.gate4_plasmid import WienerFilteredPlasmid, fit_wiener_platonic_filter
 from src.phase1_channel_attribution import (
     CATEGORY_NOUNS,
     NUISANCE_WORDS,
     RULE_LABELS,
     ConstantMeanDeltaControl,
-    DenseMLPDeltaStudent,
     RandomNormMatchedDeltaControl,
     RidgeDeltaStudent,
     build_two_rule_conflict_benchmark,

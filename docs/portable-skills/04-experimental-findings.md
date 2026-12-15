@@ -21,7 +21,7 @@
    - **Closed-form linear Ridge matches the 50M-parameter / 192 MiB Sparse TopK student on BOTH 7B conflict transfer (`+0.1683` vs `+0.1647` nats) AND zero-shot Mistral Science QA (`+5.20 / +5.20 pp` vs `+5.38 / +4.80 pp`), while off-policy base-state harvesting DOUBLES conflict contrast (`+0.3428` nats).** Heavy nonlinear TopK distillation is not essential for the cross-model gain, and adapted-trajectory harvesting hurts cross-model alignment.
    - **Zero-shot frozen package reuse degrades sharply on pure SSM (`Falcon-Mamba-7B`) without host-specific calibration:** the exact same 192.22 MiB frozen file lifts Mamba OBQA by `+4.20 pp` ($p = 1.94 \times 10^{-5}$) at `+0.57%` PPL, but yields only `+0.60 pp` (`[-0.68, +1.88]`, $p = 0.435$, null) on ARC-Challenge — consistent with a 51% higher prospective unreachable loss on our real-7B finite-difference probe (`0.2778` at Mamba M50 vs `0.1836` at Mistral L24).
    - **Naive shared-LR warm-start initialization FAILS decisively on both architectures (`5 initialized steps < 50 scratch steps`):** on Mistral-7B-v0.3, 5 updates from `correct_capability_init` collapse to `−2.90 pp` (`PPL +1,463%`, `−11.86 pp` vs 50 scratch steps, $p = 6.11 \times 10^{-15}$); on Falcon-Mamba-7B, `correct_capability_init` @ step 5 (`+5.46 pp`, `PPL +95.6%`) trails 50 scratch steps by `−3.67 pp` ($p = 3.33 \times 10^{-4}$) AND is matched/beaten at step 5 by `wrong_task_init` (`+5.29 pp`, $p = 0.902$) and `norm_matched_random_init` (`+6.74 pp`, $p = 0.151$) — proving the step-5 Mamba lift over `scratch` (`+4.01 pp`) comes from non-zero gradient conditioning rather than task-specific initialization!
-   - **Amortized hypernetworks and frozen neural executors collapse on genuinely held-out rule families** (`10.0%` and `7.4%` vs `9.1%` chance on held-out modular slopes/pairs) — even when handed the oracle program!
+   - **Amortized hypernetworks and frozen neural executors collapse on genuinely held-out rule families** (`8.8%` and `8.6%` vs `9.1%` chance on held-out modular slopes/pairs) — even when handed the oracle program!
    - **No method beats the information-theoretic floor on freshly randomized lookup tables** (`13.5%` unseen accuracy vs `12.5%` chance ceiling; leakage audit passed).
 
 ---
@@ -34,8 +34,8 @@ Implemented in [`src/research_manifest.py`](../../src/research_manifest.py) and 
   1. Escaped unescaped `50%` format string in [`scripts/run_direct_delta_isolation.py`](../../scripts/run_direct_delta_isolation.py#L76) (`50%%`).
   2. Removed silent hard-coded historical recovery numerators (`8.47`, `5.40`) from [`scripts/run_controls_ceilings_audit_7b.py`](../../scripts/run_controls_ceilings_audit_7b.py), replacing them with provenance-tracked `--reference_mistral_report` (resolving `aggregate_3seed_summary.plasmid_3zone`).
   3. Implemented genuine K-fold out-of-fold pooled zone Procrustes residuals with fold-local median-RMS scaling and full-zone fitting (`compute_oof_zone_residuals` in `src/research_manifest.py`) and wired `--zone_residual_mode {oof_kfold,in_sample}` into [`scripts/run_sparse6_3seed_lockin.py`](../../scripts/run_sparse6_3seed_lockin.py) and [`scripts/run_mamba_cross_arch_7b.py`](../../scripts/run_mamba_cross_arch_7b.py), harmonizing WikiText default sequence length to `512`.
-  4. Added Falcon-Mamba `mixer` support to `harvest_mlp_output_median_rms` in [`src/gate4_plasmid.py`](../../src/gate4_plasmid.py#L999), lazy-imported `datasets` in `src/anchors.py` and `src/eval_harness.py`, and fixed POSIX shell-check invocation in `tests/test_pure_logic.py`, bringing BOTH Kaggle Linux and local Windows test suites to **67/67 passing (0 skipped, 0 failed) in 20.1s** and **34/34 CLI `--help` smoke tests passing**.
-- **Historical JSON & Dataset Leakage Verification** ([`phase0_audit_20261215T023139Z.json`](../../results/phase0_audit/phase0_audit_20261215T023139Z.json)):
+  4. Added Falcon-Mamba `mixer` support to `harvest_mlp_output_median_rms` in [`src/gate4_plasmid.py`](../../src/gate4_plasmid.py#L999), lazy-imported `datasets` in `src/anchors.py` and `src/eval_harness.py`, fixed POSIX shell-check invocation in `tests/test_pure_logic.py`, and hardened `scripts/run_phase0_audit.py` to parse canonical `unittest` summaries even when warnings split `... ` and `ok`, bringing BOTH Kaggle Linux and local Windows test suites to **68/68 passing (0 skipped, 0 failed)** and **34/34 CLI `--help` smoke tests passing**.
+- **Historical JSON & Dataset Leakage Verification** ([`phase0_audit_20261215T031028Z.json`](../../results/phase0_audit/phase0_audit_20261215T031028Z.json)):
   - Recomputed Mistral 3-seed base (`ARC 54.35%`, `OBQA 44.40%`) & gains (`[8.70, 9.64, 7.08] → 8.4733 pp`; `[5.8, 5.8, 4.6] → 5.40 pp`), Mamba 3-seed gains (`[2.99, 4.27, 3.07] → 3.4433 pp`; `[2.4, 5.2, 4.4] → 4.00 pp`), controls audit (`Mistral B4 6-site = 16.8133 pp`, `Mamba fresh residual step 5 = +3.84 pp`, `step 300 = +14.68 pp @ +24.55% PPL`), and verified the Mamba cosine inversion (`diag_val_cos = 0.48570 > z3_val_cos = 0.46675`).
   - SQuAD offline anchors (`5,000` train / `500` val): `0` exact / `0` normalized overlap, **but `975` 8-gram collisions** from shared Wikipedia articles (flagged for future document-level splitting).
   - GSM8K offline splits (`7,065` train / `400` dev / `1,319` test / `8` few-shot): `0` exact / `0` normalized overlap across all pairs.
@@ -217,9 +217,9 @@ Report: [`results/kaggle/platonic-crispr-phase-5-6-adapt-7b/phase5_6_7b_20261214
 ## Prioritized Recommendation for the Next Research Cycle
 
 1. **Pivot primary architecture away from 50M-parameter Sparse TopK plasmid distillation toward lightweight Closed-Form Linear/Low-Rank Functional Projections + Off-Policy Base-State Harvesting:** Closed-form Ridge matched Sparse TopK on both Experiment 1B (`+0.1683` vs `+0.1647` nats) and Phase 5 Mistral QA (`+5.20 / +5.20 pp` vs `+5.38 / +4.80 pp`), while off-policy base-state harvesting *more than doubled* the cross-model conflict margin (`+0.3428` vs `+0.1647` nats).
-2. **Scale Phase 3 Reachable-Subspace Certification (`loss_i(b)`) to multi-task, multi-host 7B/8B models (adding an unseen width/architecture such as Qwen-2.5-3B/7B or Gemma-2-9B):** Phase 3's prospective transfer theory (`rho = +0.775` vs cosine `−0.185` on controlled heterogeneous hosts) and our initial real-7B probe (`0.184` Mistral L24 vs `0.278` Mamba M50) represent the highest-leverage scientific contribution of the program.
+2. **Scale Phase 3 Reachable-Subspace Certification (`loss_i(b)`) to multi-task, multi-host 7B/8B models (adding an unseen width/architecture such as Qwen-2.5-3B/7B or Gemma-2-9B):** Phase 3's prospective locality-constrained transfer theory (`rho = +0.9998` vs cosine `−0.1846` on controlled heterogeneous hosts) and our initial real-7B probe (`0.184` Mistral L24 vs `0.278` Mamba M50) represent the highest-leverage scientific contribution of the program.
 3. **If pursuing warm-start adaptation, NEVER fine-tune non-zero TopK weights at scratch LR without null preservation:** Instead, freeze the transferred linear/plasmid map as an immutable step-0 prior (`+5.20 pp @ +0.13% PPL`) and attach a **zero-initialized** low-rank residual adapter (`W_dec_2 = 0`) with explicit null-anchor preservation + per-init LR sweeps across 3 seeds.
-4. **Use Typed Symbolic/Programmatic Memory (Phases 2 & 4) for algorithmic, non-commuting, and high-precision capabilities:** Neural residual perturbations cannot reliably transport novel discrete conflict rules across tokenizers (`3.9%` MCQ / `0%` free-gen) or compose non-commuting read-after-write chains (`22.5%`), whereas typed program inference + feedback-anchored execution achieves `90.5%–100.0%` extrapolation and `100.0%` cross-width non-commuting composition.
+4. **Use Typed Symbolic/Programmatic Memory (Phases 2 & 4) for algorithmic, non-commuting, and high-precision capabilities:** Neural residual perturbations cannot reliably transport novel discrete conflict rules across tokenizers (`3.9%` MCQ / `0%` free-gen) or compose non-commuting read-after-write chains (`21.5%`), whereas typed program inference + feedback-anchored execution achieves `90.5%–100.0%` extrapolation and `100.0%` cross-width non-commuting composition.
 
 ---
 
@@ -238,8 +238,13 @@ python -m scripts.run_phase2_acquisition --seeds 42 123 777
 python -m scripts.run_phase3_causal_interface --seeds 42 123 777
 python -m scripts.run_phase4_composition --seeds 42 123 777
 
-# Phase 5 & Phase 6 (Mistral-7B-v0.3 + Falcon-Mamba-7B + GSM8K on RTX PRO 6000)
+# Phase 5 & Phase 6 + Remediation (Mistral-7B-v0.3 + Falcon-Mamba-7B + GSM8K on RTX PRO 6000)
 python -m scripts.push_gga_experiment push --slug platonic-crispr-phase-5-6-adapt-7b --title "Platonic CRISPR Phase 5 6 Adapt 7B" --module scripts.run_phase5_6_transfer_adaptation_7b --include_mamba --include_gsm8k
+python -m scripts.push_gga_experiment push --slug platonic-crispr-phase-6-remediation-7b --title "Platonic CRISPR Phase 6 Remediation 7B" --module scripts.run_phase6_remediation_7b --include_mamba
+
+# Poll & pull completed Kaggle GPU outputs
+python -m scripts.push_gga_experiment status --slug platonic-crispr-phase-6-remediation-7b
+python -m scripts.push_gga_experiment pull --slug platonic-crispr-phase-6-remediation-7b
 
 # Figures & Unit Tests
 python -m scripts.generate_research_figures

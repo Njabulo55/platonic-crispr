@@ -26,11 +26,8 @@ Executes the preregistered 2x2+Blind Factorial Channel Attribution experiment on
 from __future__ import annotations
 
 import argparse
-import copy
 import gc
 import json
-import math
-import os
 import random
 import sys
 import time

@@ -5,7 +5,7 @@ Phase 6 Remediation & Scientific Stress-Test (7B/8B Offline RTX PRO 6000)
 Directly addresses and tests the 4 critical methodological gaps exposed during
 adversarial review of Phases 1, 5, and 6:
 
-  1. Fair Phase 6 Warm-Start Adaptation (`<original_task>` §10):
+  1. Fair Phase 6 Warm-Start Adaptation (Experiment 5):
      - Independent per-initialization LR selection strictly on `sci_dev` (`{1e-5, 5e-5, 2e-4}`)
        with a WikiText-2 dev PPL guardrail (`<= +15%`), eliminating the shared-LR blowup confound.
      - Compares 5 parameterizations on BOTH `Mistral-7B-v0.3` and `Falcon-Mamba-7B` at `{0, 1, 5, 10, 50}` steps:
@@ -38,7 +38,6 @@ adversarial review of Phases 1, 5, and 6:
 from __future__ import annotations
 
 import argparse
-import copy
 import gc
 import json
 import math
@@ -321,7 +320,7 @@ def probe_real_7b_reachability_basis_invariant(
     U, sv, _ = np.linalg.svd(J, full_matrices=False)
     s_norm_sq = float(np.sum(sv ** 2))
     eff_rank = float((np.sum(sv) ** 2) / max(s_norm_sq, 1e-12)) if len(sv) else 0.0
-    # Normalized Frobenius energy and dimensionless lambda = 0.05 * mean(sv^2) for fair cross-host comparison!
+    # Evaluate both pure geometric reachability and dimensionless regularized loss (lam = 0.05) in RMS-normalized units
     d_all = np.ones(len(dev_probe_items), dtype=np.float64)
     # 1) Unregularized projector loss ||(I - U U^T) d||^2 / ||d||^2 (pure geometric reachability!)
     unreg_proj = U @ (U.T @ d_all)
@@ -422,7 +421,7 @@ def run_fair_warmstart_remediation(
     """
     Fair Phase 6 Warm-Start Evaluation with:
       1. Independent per-initialization LR selection strictly on `dev_items` + `wt_dev_chunks`
-         (guardrail: `dev_ppl_rel <= +15%`), fulfilling `<original_task>` §10!
+         (guardrail: `dev_ppl_rel <= +15%`), ensuring fair independent hyperparameter selection!
       2. Explicit null-anchor L2 preservation loss on unlabeled SQuAD host states during updates
          for `correct_frozen_prior_plus_zero_resid` (and tested cleanly alongside direct fine-tuning!).
       3. Full evaluation at `{0, 1, 5, 10, 50}` steps across all 5 methods with identical batch order.

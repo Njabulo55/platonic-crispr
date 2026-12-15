@@ -15,14 +15,12 @@ Executes the full donor-free acquisition benchmark across 7 controlled task fami
 from __future__ import annotations
 
 import argparse
-import itertools
-import json
 import math
 import random
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, Sequence
 
 import numpy as np
 
