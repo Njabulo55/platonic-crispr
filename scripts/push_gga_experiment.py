@@ -221,11 +221,12 @@ def build_offline_gga_notebook(
 def cmd_push(args: argparse.Namespace) -> None:
     username, headers = load_kaggle_auth()
     bundle_b64 = build_repo_bundle_b64(REPO_ROOT)
+    extra_args = args.extra_args[1:] if (args.extra_args and args.extra_args[0] == "--") else list(args.extra_args)
     nb = build_offline_gga_notebook(
         bundle_b64=bundle_b64,
         title=args.title,
         module_name=args.module,
-        extra_cli_args=args.extra_args,
+        extra_cli_args=extra_args,
         include_mamba=args.include_mamba,
         include_gsm8k=args.include_gsm8k,
     )
@@ -300,7 +301,7 @@ def main() -> None:
     pp.add_argument("--module", required=True)
     pp.add_argument("--include_mamba", action="store_true")
     pp.add_argument("--include_gsm8k", action="store_true")
-    pp.add_argument("--extra_args", nargs="*", default=[])
+    pp.add_argument("--extra_args", nargs=argparse.REMAINDER, default=[])
     pp.set_defaults(func=cmd_push)
 
     ps = sub.add_parser("status")
