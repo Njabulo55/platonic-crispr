@@ -146,6 +146,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--n_bootstrap", type=int, default=10000)
     p.add_argument("--out_dir", type=str, default="results/controls_ceilings_audit_7b")
     p.add_argument("--artifacts_dir", type=str, default="artifacts/controls_ceilings_audit_7b")
+    p.add_argument(
+        "--reference_mistral_report",
+        type=str,
+        default="",
+        help="Optional path to a saved 3-seed Mistral JSON report to compute cross-run recovery ratios with provenance (never hard-coded).",
+    )
     return p.parse_args()
 
 
@@ -1339,6 +1345,24 @@ def main() -> None:
         "mamba_fixed_oof_a2_5": summarize_rerun_variance(mam_pl_a["fixed_config_test"], mam_pl_b["fixed_config_test"]),
     }
 
+    ref_recovery: Dict[str, Any] = {}
+    if getattr(args, "reference_mistral_report", ""):
+        ref_path = Path(args.reference_mistral_report)
+        if ref_path.is_file():
+            ref_data = json.loads(ref_path.read_text(encoding="utf-8"))
+            ref_z3 = ref_data.get("aggregate", {}).get("three_zone_plasmid", {})
+            ref_arc = ref_z3.get("arc_gain_pp", {}).get("mean")
+            ref_obqa = ref_z3.get("obqa_gain_pp", {}).get("mean")
+            if ref_arc is not None and ref_obqa is not None:
+                ref_recovery = {
+                    "reference_run_id": ref_data.get("run_id"),
+                    "reference_report_path": str(ref_path),
+                    "reference_3seed_arc_gain_pp": float(ref_arc),
+                    "reference_3seed_obqa_gain_pp": float(ref_obqa),
+                    "plasmid_3seed_recovery_pct_of_b4_6m_arc": compute_recovery_pct(float(ref_arc), mis_b4_6m_300_mean_arc),
+                    "plasmid_3seed_recovery_pct_of_b4_6m_obqa": compute_recovery_pct(float(ref_obqa), mis_b4_6m_300_mean_obqa),
+                }
+
     headline = {
         "block_a_mistral_3seed_b4_6matched_300step": {
             "arc_gain_pp": block_a_mistral_agg["b4_6matched_300step"]["arc_gain_pp"],
@@ -1347,10 +1371,9 @@ def main() -> None:
             "full32_s42_arc_gain_pp": mis_b4_f32_300_s42_arc,
             "full32_s42_obqa_gain_pp": block_a_mistral_full32["step_300"]["test_once"]["obqa_gain_pp"],
             "full32_s42_test_ppl_pct": block_a_mistral_full32["step_300"]["test_once"]["test_ppl_rel_delta_pct"],
-            "plasmid_3seed_8_47_recovery_pct_of_b4_6m_arc": compute_recovery_pct(8.47, mis_b4_6m_300_mean_arc),
-            "plasmid_3seed_5_40_recovery_pct_of_b4_6m_obqa": compute_recovery_pct(5.40, mis_b4_6m_300_mean_obqa),
             "plasmid_s42_live_recovery_pct_of_b4_6m_arc": compute_recovery_pct(mis_pl_a["test_once"]["arc_gain_pp"], mis_b4_6m_300_s42_arc),
             "plasmid_s42_live_recovery_pct_of_b4_f32_arc": compute_recovery_pct(mis_pl_a["test_once"]["arc_gain_pp"], mis_b4_f32_300_s42_arc),
+            **ref_recovery,
         },
         "block_b_denoising_controls_mistral": {
             "b3_raw": {"alpha": mis_b3_raw["dev_selected"]["alpha"], "arc_gain_pp": mis_b3_raw["test_once"]["arc_gain_pp"], "obqa_gain_pp": mis_b3_raw["test_once"]["obqa_gain_pp"], "test_ppl_pct": mis_b3_raw["test_once"]["test_ppl_rel_delta_pct"]},

@@ -104,7 +104,14 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--null_weight", type=float, default=0.5)
     p.add_argument("--wikitext_dev_chunks", type=int, default=16)
     p.add_argument("--wikitext_test_chunks", type=int, default=32)
-    p.add_argument("--wikitext_seq_len", type=int, default=256)
+    p.add_argument("--wikitext_seq_len", type=int, default=512)
+    p.add_argument(
+        "--zone_residual_mode",
+        type=str,
+        choices=["oof_kfold", "in_sample"],
+        default="oof_kfold",
+        help="Use genuine K-fold out-of-fold zone residuals (`oof_kfold`, recommended) or historical `in_sample` residuals.",
+    )
     p.add_argument("--n_bootstrap", type=int, default=10000)
     p.add_argument("--device", type=str, default="auto")
     p.add_argument("--artifacts_dir", type=str, default="sparse6_3seed_plasmids")
@@ -475,7 +482,7 @@ def main() -> None:
         pm_z = ProcrustesMap(R=eye_d, s=float(pm_d.s), mu_A=pm_d.mu_A.float().cpu(), mu_B=mu_b_3z)
         val_cos_3z, err_sig_3z = _eval_procrustes_pair_val(pm_z, a_mlp_va[l], b_va_c)
         V_3z, w_3z, wst_3z = fit_wiener_platonic_filter(a_mlp_tr[l], b_tr_c, a_mlp_va[l], b_va_c, pm_z, k_max=args.wiener_k)
-        # Exact residual distribution in 3-Zone Pure-ID canonical space (captures pooled zone shift directly)
+        # Residual distribution in 3-Zone Pure-ID canonical space
         u_hat_3z_tr = (b_tr_c - mu_b_3z.unsqueeze(0)) / max(float(pm_d.s), 1e-8)
         u_a_tr = a_mlp_tr[l].float() - pm_d.mu_A.float().unsqueeze(0)
         oof_E_3z = (u_hat_3z_tr - u_a_tr).float().cpu()
@@ -505,6 +512,31 @@ def main() -> None:
             f"3Zone_PureID={val_cos_3z:.4f} (gap={val_cos_3z - val_cos_d:+.4f}, W={wst_3z['mean_r_all']:.3f}) | rho={rho_d:.3f}",
             flush=True,
         )
+
+    if getattr(args, "zone_residual_mode", "oof_kfold") == "oof_kfold":
+        from src.research_manifest import compute_oof_zone_residuals
+
+        zone_groups = [
+            [l for l in target_layers if l < 16],
+            [l for l in target_layers if 16 <= l < 24],
+            [l for l in target_layers if l >= 24],
+        ]
+        for z_idx_g, z_layers in enumerate(zone_groups):
+            if not z_layers:
+                continue
+            z_oof, z_oof_stats = compute_oof_zone_residuals(
+                zone_layers_a=z_layers,
+                layer_map={l: l for l in z_layers},
+                h_a_by_layer=a_mlp_tr,
+                h_b_by_layer=b_mlp_tr,
+                s_in_by_layer=s_in_by_layer,
+                n_folds=5,
+                seed=42 + z_idx_g,
+            )
+            for l in z_layers:
+                oof_3z[l] = z_oof[l]
+                layer_geometry_summary[f"L{l:02d}"]["z3_oof_kfold_cos"] = z_oof_stats[l]["oof_zone_centered_cos"]
+                layer_geometry_summary[f"L{l:02d}"]["z3_oof_kfold_err_sig"] = z_oof_stats[l]["oof_zone_err_to_sig"]
 
     del a_layer_tr, a_layer_va, a_mlp_tr, a_mlp_va, b_layer_tr, b_layer_va, b_mlp_tr, b_mlp_va
     _free_cuda()

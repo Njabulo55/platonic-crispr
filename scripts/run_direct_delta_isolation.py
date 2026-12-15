@@ -73,7 +73,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "--preserve_pca_delta_norm",
         action="store_true",
-        help="Renormalize local_pca256 projected deltas back to rho_l * ||dy_A||_2 to avoid 50% norm shrinkage.",
+        help="Renormalize local_pca256 projected deltas back to rho_l * ||dy_A||_2 to avoid 50%% norm shrinkage.",
     )
     p.add_argument(
         "--decision_token_only",

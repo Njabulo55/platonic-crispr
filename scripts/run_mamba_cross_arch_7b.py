@@ -261,6 +261,13 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--topk", type=int, default=64)
     p.add_argument("--plasmid_steps", type=int, default=1500)
     p.add_argument("--null_weight", type=float, default=0.5)
+    p.add_argument(
+        "--zone_residual_mode",
+        type=str,
+        choices=["oof_kfold", "in_sample"],
+        default="oof_kfold",
+        help="Use genuine K-fold out-of-fold zone residuals (`oof_kfold`, recommended) or historical `in_sample` residuals.",
+    )
     p.add_argument("--n_bootstrap", type=int, default=10000)
     p.add_argument("--device", type=str, default="auto")
     p.add_argument("--artifacts_dir", type=str, default="mamba_cross_arch_plasmids")
@@ -885,6 +892,29 @@ def main() -> None:
             f"s_in={pm_in.s:.3f} | rho={rho:.3f}",
             flush=True,
         )
+
+    if getattr(args, "zone_residual_mode", "oof_kfold") == "oof_kfold":
+        from src.research_manifest import compute_oof_zone_residuals
+
+        for z_idx_g, (sb, eb, _dls) in enumerate(zone_specs):
+            z_layers_a = [la for la in target_layers_a if sb <= int(matched_layer_map[la]) < eb]
+            if not z_layers_a:
+                continue
+            z_oof, z_oof_stats = compute_oof_zone_residuals(
+                zone_layers_a=z_layers_a,
+                layer_map=matched_layer_map,
+                h_a_by_layer=a_mlp_tr,
+                h_b_by_layer=b_norm_tr,
+                s_in_by_layer=s_in_by_la,
+                n_folds=5,
+                seed=42 + z_idx_g,
+            )
+            for la in z_layers_a:
+                lb = int(matched_layer_map[la])
+                z3_oof_E[la] = z_oof[la]
+                key = f"L{la:02d}->M{lb:02d}"
+                per_layer_geometry[key]["z3_oof_kfold_cos"] = z_oof_stats[la]["oof_zone_centered_cos"]
+                per_layer_geometry[key]["z3_oof_kfold_err_sig"] = z_oof_stats[la]["oof_zone_err_to_sig"]
 
     phase1_elapsed = round(time.time() - t_p1, 2)
     del a_out_tr, a_mlp_tr, a_out_va, a_mlp_va, b_out_tr, b_norm_tr, b_out_va, b_norm_va

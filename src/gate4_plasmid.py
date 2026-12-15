@@ -996,7 +996,7 @@ def harvest_mlp_output_median_rms(
 
             for l in target_layers:
                 blk = blocks[l]
-                out_mod = blk.mlp if _block_has_mlp(blk) else blk.ff_out
+                out_mod = blk.mlp if _block_has_mlp(blk) else (blk.mixer if _block_has_mixer(blk) else blk.ff_out)
                 handles.append(out_mod.register_forward_hook(_make_out_hook(l)))
 
             try:

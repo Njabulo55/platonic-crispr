@@ -1,0 +1,19 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Build & local runtime artifacts
+kaggle_build/
+artifacts/
+dist/
+node_modules/
+*.log
+!results/**/*.log
+.env
+.env.local
