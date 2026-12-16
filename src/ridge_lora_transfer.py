@@ -596,8 +596,13 @@ def benchmark_optimized_latency(
     from scripts.run_phase6_remediation_7b import evaluate_cached_prefix_5shot_icl
 
     # Detect kernel availability cleanly
+    from src.mamba_triton_kernels import enable_optimized_mamba_kernels
+
+    mamba_k_info = enable_optimized_mamba_kernels(canon_host) if is_mamba else {"backend": "sdpa_transformer"}
     kernel_info: Dict[str, Any] = {
         "attn_implementation": getattr(canon_host.config, "_attn_implementation", None),
+        "mamba_kernel_backend": mamba_k_info.get("backend"),
+        "mamba_kernel_details": mamba_k_info,
         "mamba_ssm_installed": False,
         "causal_conv1d_installed": False,
         "torch_compile_ridge_status": "skipped",

@@ -230,6 +230,35 @@ class TestNextCycleRidgeLora(unittest.TestCase):
             agg = aggregate_multi_seed_reports([fake_rep, {**fake_rep, "seed": 123}])
             self.assertEqual(agg["n_seeds"], 2)
 
+    def test_mamba_triton_scan_math_and_backend_hook(self):
+        import torch
+        from src.mamba_triton_kernels import (
+            enable_optimized_mamba_kernels,
+            reference_scan_core,
+            reference_scan_core_backward,
+        )
+
+        torch.manual_seed(7)
+        u = torch.randn(2, 16, 12, dtype=torch.float32, requires_grad=True)
+        dt = torch.nn.functional.softplus(torch.randn(2, 16, 12, dtype=torch.float32)).detach().requires_grad_(True)
+        A = (-torch.exp(torch.randn(16, 8, dtype=torch.float32))).detach().requires_grad_(True)
+        B = torch.randn(2, 12, 8, dtype=torch.float32, requires_grad=True)
+        C = torch.randn(2, 12, 8, dtype=torch.float32, requires_grad=True)
+
+        y_ref, states, _ = reference_scan_core(u, dt, A, B, C)
+        g_y = torch.randn_like(y_ref)
+        ag_u, ag_dt, ag_A, ag_B, ag_C = torch.autograd.grad((y_ref * g_y).sum(), [u, dt, A, B, C])
+        an_u, an_dt, an_A, an_B, an_C = reference_scan_core_backward(g_y, u.detach(), dt.detach(), A.detach(), B.detach(), C.detach(), states.detach())
+
+        for ag, an in zip((ag_u, ag_dt, ag_A, ag_B, ag_C), (an_u, an_dt, an_A, an_B, an_C)):
+            self.assertLess((ag - an).abs().max().item(), 1e-5)
+
+        info = enable_optimized_mamba_kernels()
+        if torch.cuda.is_available():
+            self.assertIn(info["backend"], ("official_cuda_mamba_ssm", "triton_fused_mamba"))
+        else:
+            self.assertEqual(info["backend"], "cpu_reference")
+
     def test_cli_help_next_cycle(self):
         res = subprocess.run(
             [sys.executable, "-m", "scripts.run_next_cycle_ridge_lora_7b", "--help"],

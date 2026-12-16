@@ -87,7 +87,9 @@ class TestRepoSyntaxAndImports(unittest.TestCase):
 
         sh_path = REPO_ROOT / "scripts" / "run_pipeline.sh"
         self.assertTrue(sh_path.is_file(), f"Missing {sh_path}")
-        proc = subprocess.run(["bash", "-n", "scripts/run_pipeline.sh"], cwd=str(REPO_ROOT), capture_output=True, text=True)
+        git_bash = Path(r"C:\Program Files\Git\bin\bash.exe")
+        bash_bin = str(git_bash) if git_bash.is_file() else "bash"
+        proc = subprocess.run([bash_bin, "-n", "scripts/run_pipeline.sh"], cwd=str(REPO_ROOT), capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, msg=proc.stderr)
 
     def test_yaml_configs_exist_and_nonempty(self):

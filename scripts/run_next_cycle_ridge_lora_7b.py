@@ -486,6 +486,7 @@ def _run_seed(
     from src.eval_harness import evaluate_wikitext2_ppl, load_wikitext2_chunks
     from src.gate3_procrustes import ProcrustesMap, fit_affine_procrustes
     from src.gate4_plasmid import ZeroShotPlasmidGraft, harvest_mlp_output_median_rms
+    from src.mamba_triton_kernels import enable_optimized_mamba_kernels
     from src.phase1_channel_attribution import build_two_rule_conflict_benchmark, make_rule_view
     from src.real_benchmarks import (
         build_disjoint_train_dev_splits,
@@ -602,6 +603,9 @@ def _run_seed(
     wt_test = wt_all[8 : 8 + args.wikitext_test_chunks]
 
     canon_host = load_causal_lm(host_path, dtype=torch.bfloat16, local_files_only=args.local_files_only).to(device)
+    mamba_kernel_info = enable_optimized_mamba_kernels(canon_host) if is_mamba else {"backend": "sdpa_transformer"}
+    if is_mamba:
+        print(f"  [Mamba Kernels] backend={mamba_kernel_info}", flush=True)
     fold_rmsnorm_gains(canon_host)
     b_tr = harvest_residual_states(canon_host, tok_b, train_anchors, batch_size=args.harvest_batch_size, hook_point="post_attn_norm")
     target_host_layers = [layer_map[la] for la in target_layers_a]
@@ -838,6 +842,7 @@ def _run_seed(
     seed_report = {
         "seed": seed,
         "host": args.host,
+        "mamba_kernel_info": mamba_kernel_info,
         "wall_time_sec": round(time.time() - t_seed, 2),
         "ridge_acquisition_sec": ridge_acq_sec,
         "topk_ablation_acquisition_sec": topk_acq_sec,
