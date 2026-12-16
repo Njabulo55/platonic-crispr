@@ -1,0 +1,8 @@
+{
+  "native_lora_scratch": 0.0002,
+  "frozen_ridge_plus_native_lora": 0.0002,
+  "wrong_ridge_plus_native_lora": 0.0002,
+  "ridge_svd_lora_direct": 0.0002,
+  "lowrank_resid_scratch": 0.0002,
+  "frozen_topk_plus_native_lora": 0.0002
+}

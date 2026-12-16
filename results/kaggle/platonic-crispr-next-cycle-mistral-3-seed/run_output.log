@@ -1,0 +1,341 @@
+
+=== SEED 42 | Host=mistral | STEP 1: Donor Llama-3.1-8B ===
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/291 [00:00<00:33,  8.58it/s]
+Loading weights:   9%|▉         | 26/291 [00:00<00:02, 94.88it/s]
+Loading weights:  12%|█▏        | 35/291 [00:00<00:02, 89.60it/s]
+Loading weights:  26%|██▌       | 75/291 [00:00<00:01, 184.75it/s]
+Loading weights:  33%|███▎      | 95/291 [00:00<00:01, 101.26it/s]
+Loading weights:  38%|███▊      | 110/291 [00:01<00:01, 105.63it/s]
+Loading weights:  43%|████▎     | 124/291 [00:01<00:01, 109.82it/s]
+Loading weights:  47%|████▋     | 138/291 [00:01<00:01, 114.21it/s]
+Loading weights:  56%|█████▌    | 163/291 [00:01<00:00, 143.65it/s]
+Loading weights: 100%|██████████| 291/291 [00:01<00:00, 203.03it/s]
+[MCQ LoRA L12-31] step 50/250 | loss=1.0286 | elapsed=15.7s
+[MCQ LoRA L12-31] step 100/250 | loss=0.7895 | elapsed=29.7s
+[MCQ LoRA L12-31] step 150/250 | loss=0.7936 | elapsed=43.7s
+[MCQ LoRA L12-31] step 200/250 | loss=0.6660 | elapsed=57.5s
+[MCQ LoRA L12-31] step 250/250 | loss=0.5054 | elapsed=71.6s
+[Harvest MCQ off-policy] Layers 12-31 | N_task_tokens=12433 | N_null_tokens=2000
+[RealSkillPlasmid universal L12] clean_R2=0.5221 | pred/sig=0.952 | null/sig=0.0468
+[RealSkillPlasmid universal L16] clean_R2=0.1844 | pred/sig=0.620 | null/sig=0.0654
+[RealSkillPlasmid universal L20] clean_R2=0.0914 | pred/sig=0.432 | null/sig=0.0948
+[RealSkillPlasmid universal L24] clean_R2=0.1326 | pred/sig=0.423 | null/sig=0.0993
+[RealSkillPlasmid universal L28] clean_R2=0.2000 | pred/sig=0.589 | null/sig=0.0754
+[RealSkillPlasmid universal L31] clean_R2=0.8107 | pred/sig=1.013 | null/sig=0.0456
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 17342.18it/s]
+[MCQ LoRA L12-31] step 50/160 | loss=0.1697 | elapsed=13.3s
+[MCQ LoRA L12-31] step 100/160 | loss=0.0472 | elapsed=26.2s
+[MCQ LoRA L12-31] step 150/160 | loss=0.0184 | elapsed=39.1s
+[MCQ LoRA L12-31] step 160/160 | loss=0.0004 | elapsed=41.7s
+[Harvest MCQ off-policy] Layers 12-31 | N_task_tokens=1440 | N_null_tokens=2000
+
+=== SEED 42 | STEP 2: Canonicalize Host (mistral) ===
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights:   6%|▌         | 17/291 [00:00<00:01, 166.12it/s]
+Loading weights:  12%|█▏        | 36/291 [00:00<00:01, 142.55it/s]
+Loading weights:  19%|█▉        | 55/291 [00:00<00:01, 151.84it/s]
+Loading weights:  24%|██▍       | 71/291 [00:00<00:01, 113.21it/s]
+Loading weights:  29%|██▉       | 84/291 [00:00<00:02, 83.80it/s] 
+Loading weights:  33%|███▎      | 97/291 [00:00<00:02, 89.50it/s]
+Loading weights: 100%|██████████| 291/291 [00:01<00:00, 289.02it/s]
+  [Step-0 Ridge rank_16] ARC=+5.63pp | OBQA=+5.00pp | PPL=+0.56%
+  [Step-0 Ridge rank_64] ARC=+5.55pp | OBQA=+5.40pp | PPL=+0.48%
+  [Step-0 Ridge rank_256] ARC=+5.55pp | OBQA=+5.20pp | PPL=+0.53%
+  [Step-0 Ridge full] ARC=+5.63pp | OBQA=+4.60pp | PPL=+0.56%
+/usr/local/lib/python3.13/dist-packages/torch/_inductor/compile_fx.py:322: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+  [Dev LR Select] native_lora_scratch -> lr=0.0002 (dev_acc=68.50%, dev_ppl=+2.42%)
+  [Dev LR Select] frozen_ridge_plus_native_lora -> lr=0.0002 (dev_acc=69.00%, dev_ppl=+2.74%)
+  [Dev LR Select] wrong_ridge_plus_native_lora -> lr=0.0002 (dev_acc=69.50%, dev_ppl=+2.43%)
+  [Dev LR Select] ridge_svd_lora_direct -> lr=5e-05 (dev_acc=70.50%, dev_ppl=+0.60%)
+  [Dev LR Select] lowrank_resid_scratch -> lr=5e-05 (dev_acc=68.50%, dev_ppl=-0.01%)
+  [Dev LR Select] frozen_topk_plus_native_lora -> lr=0.0002 (dev_acc=69.50%, dev_ppl=+4.08%)
+
+  --- Few-Shot Split: N_8 (size=8, sha=111c98318446056a) ---
+    [native_lora_scratch lr=2e-04 step= 0] ARC=54.35% (+0.00pp) | PPL=+0.00% | OBQA=+0.00pp
+    [native_lora_scratch lr=2e-04 step= 5] ARC=57.51% (+3.16pp) | PPL=+0.29%
+    [native_lora_scratch lr=2e-04 step=10] ARC=60.75% (+6.40pp) | PPL=+2.46%
+    [native_lora_scratch lr=2e-04 step=50] ARC=42.92% (-11.43pp) | PPL=+50.15% | OBQA=-6.40pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 0] ARC=59.90% (+5.55pp) | PPL=+0.48% | OBQA=+5.40pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=61.18% (+6.83pp) | PPL=+0.93%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=59.64% (+5.29pp) | PPL=+2.88%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=44.20% (-10.15pp) | PPL=+30.73% | OBQA=-7.00pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 0] ARC=55.12% (+0.77pp) | PPL=+0.81% | OBQA=+0.00pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=57.94% (+3.58pp) | PPL=+1.25%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=59.30% (+4.95pp) | PPL=+4.40%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=43.34% (-11.01pp) | PPL=+61.84% | OBQA=-4.40pp
+    [ridge_svd_lora_direct lr=5e-05 step= 0] ARC=59.90% (+5.55pp) | PPL=+0.48% | OBQA=+5.40pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=62.20% (+7.85pp) | PPL=+0.47%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=63.23% (+8.87pp) | PPL=+0.53%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=44.45% (-9.90pp) | PPL=+2.35% | OBQA=-6.80pp
+    [lowrank_resid_scratch lr=5e-05 step= 0] ARC=54.35% (+0.00pp) | PPL=+0.00% | OBQA=+0.00pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=58.53% (+4.18pp) | PPL=+0.03%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=58.96% (+4.61pp) | PPL=+0.20%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=41.64% (-12.71pp) | PPL=+5.24% | OBQA=-8.80pp
+
+  --- Few-Shot Split: N_32 (size=32, sha=575dd27a5bea6a7b) ---
+    [native_lora_scratch lr=2e-04 step= 5] ARC=58.53% (+4.18pp) | PPL=+0.10%
+    [native_lora_scratch lr=2e-04 step=10] ARC=62.63% (+8.28pp) | PPL=+3.29%
+    [native_lora_scratch lr=2e-04 step=50] ARC=51.96% (-2.39pp) | PPL=+20.61% | OBQA=-1.20pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=62.20% (+7.85pp) | PPL=+0.34%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=66.21% (+11.86pp) | PPL=+3.38%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=55.46% (+1.11pp) | PPL=+13.60% | OBQA=+0.00pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=58.53% (+4.18pp) | PPL=+0.76%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=63.05% (+8.70pp) | PPL=+3.46%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=52.65% (-1.71pp) | PPL=+21.11% | OBQA=-1.60pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=61.52% (+7.17pp) | PPL=+0.41%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=64.08% (+9.73pp) | PPL=+0.40%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=50.51% (-3.84pp) | PPL=+1.45% | OBQA=-2.20pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=58.96% (+4.61pp) | PPL=-0.04%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=61.86% (+7.51pp) | PPL=+0.00%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=50.34% (-4.01pp) | PPL=+1.80% | OBQA=-5.20pp
+    [frozen_topk_plus_native_lora lr=2e-04 step= 0] ARC=59.47% (+5.12pp) | PPL=+1.53% | OBQA=+4.60pp
+    [frozen_topk_plus_native_lora lr=2e-04 step= 5] ARC=61.69% (+7.34pp) | PPL=+1.49%
+    [frozen_topk_plus_native_lora lr=2e-04 step=10] ARC=64.76% (+10.41pp) | PPL=+4.65%
+    [frozen_topk_plus_native_lora lr=2e-04 step=50] ARC=51.96% (-2.39pp) | PPL=+19.16% | OBQA=-0.40pp
+
+  --- Few-Shot Split: N_128 (size=128, sha=f72352a58c0519a9) ---
+    [native_lora_scratch lr=2e-04 step= 5] ARC=59.39% (+5.03pp) | PPL=-0.02%
+    [native_lora_scratch lr=2e-04 step=10] ARC=62.54% (+8.19pp) | PPL=+0.30%
+    [native_lora_scratch lr=2e-04 step=50] ARC=65.19% (+10.84pp) | PPL=+10.84% | OBQA=+6.00pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=62.03% (+7.68pp) | PPL=+0.43%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=65.02% (+10.67pp) | PPL=+0.85%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=65.61% (+11.26pp) | PPL=+9.01% | OBQA=+1.60pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=59.30% (+4.95pp) | PPL=+0.80%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=62.12% (+7.76pp) | PPL=+1.08%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=64.25% (+9.90pp) | PPL=+11.24% | OBQA=+3.60pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=61.95% (+7.59pp) | PPL=+0.40%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=63.99% (+9.64pp) | PPL=+0.42%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=67.49% (+13.14pp) | PPL=+0.95% | OBQA=+7.80pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=60.15% (+5.80pp) | PPL=-0.03%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=62.37% (+8.02pp) | PPL=+0.02%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=64.93% (+10.58pp) | PPL=+0.77% | OBQA=+4.60pp
+
+  --- Few-Shot Split: full (size=6286, sha=full_split) ---
+    [native_lora_scratch lr=2e-04 step= 5] ARC=56.83% (+2.47pp) | PPL=+0.12%
+    [native_lora_scratch lr=2e-04 step=10] ARC=60.49% (+6.14pp) | PPL=+0.78%
+    [native_lora_scratch lr=2e-04 step=50] ARC=65.53% (+11.18pp) | PPL=+2.67% | OBQA=+7.80pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=61.52% (+7.17pp) | PPL=+0.51%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=63.31% (+8.96pp) | PPL=+1.02%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=67.15% (+12.80pp) | PPL=+2.53% | OBQA=+9.00pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=56.23% (+1.88pp) | PPL=+0.86%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=60.41% (+6.06pp) | PPL=+1.59%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=65.36% (+11.01pp) | PPL=+3.72% | OBQA=+8.40pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=61.60% (+7.25pp) | PPL=+0.42%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=63.31% (+8.96pp) | PPL=+0.44%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=68.43% (+14.08pp) | PPL=+0.65% | OBQA=+9.80pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=57.25% (+2.90pp) | PPL=+0.05%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=60.58% (+6.23pp) | PPL=+0.05%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=66.98% (+12.63pp) | PPL=+0.46% | OBQA=+7.20pp
+    [frozen_topk_plus_native_lora lr=2e-04 step= 5] ARC=60.32% (+5.97pp) | PPL=+1.64%
+    [frozen_topk_plus_native_lora lr=2e-04 step=10] ARC=62.88% (+8.53pp) | PPL=+2.34%
+    [frozen_topk_plus_native_lora lr=2e-04 step=50] ARC=66.89% (+12.54pp) | PPL=+3.86% | OBQA=+9.80pp
+
+=== SEED 123 | Host=mistral | STEP 1: Donor Llama-3.1-8B ===
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 17576.94it/s]
+[MCQ LoRA L12-31] step 50/250 | loss=0.9556 | elapsed=15.9s
+[MCQ LoRA L12-31] step 100/250 | loss=0.7187 | elapsed=29.9s
+[MCQ LoRA L12-31] step 150/250 | loss=0.6511 | elapsed=43.7s
+[MCQ LoRA L12-31] step 200/250 | loss=0.6646 | elapsed=58.0s
+[MCQ LoRA L12-31] step 250/250 | loss=0.6874 | elapsed=72.0s
+[Harvest MCQ off-policy] Layers 12-31 | N_task_tokens=12265 | N_null_tokens=2000
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 17265.15it/s]
+[MCQ LoRA L12-31] step 50/160 | loss=0.1404 | elapsed=13.4s
+[MCQ LoRA L12-31] step 100/160 | loss=0.0059 | elapsed=26.4s
+[MCQ LoRA L12-31] step 150/160 | loss=0.0091 | elapsed=39.4s
+[MCQ LoRA L12-31] step 160/160 | loss=0.0004 | elapsed=42.0s
+[Harvest MCQ off-policy] Layers 12-31 | N_task_tokens=1440 | N_null_tokens=2000
+
+=== SEED 123 | STEP 2: Canonicalize Host (mistral) ===
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 17176.22it/s]
+  [Step-0 Ridge rank_16] ARC=+4.35pp | OBQA=+5.00pp | PPL=+0.53%
+  [Step-0 Ridge rank_64] ARC=+4.95pp | OBQA=+4.60pp | PPL=+0.62%
+  [Step-0 Ridge rank_256] ARC=+4.86pp | OBQA=+4.80pp | PPL=+0.66%
+  [Step-0 Ridge full] ARC=+4.95pp | OBQA=+4.40pp | PPL=+0.69%
+
+  --- Few-Shot Split: N_8 (size=8, sha=90c539126f9d9b4e) ---
+    [native_lora_scratch lr=2e-04 step= 0] ARC=54.35% (+0.00pp) | PPL=+0.00% | OBQA=+0.00pp
+    [native_lora_scratch lr=2e-04 step= 5] ARC=59.64% (+5.29pp) | PPL=+0.22%
+    [native_lora_scratch lr=2e-04 step=10] ARC=57.51% (+3.16pp) | PPL=+5.20%
+    [native_lora_scratch lr=2e-04 step=50] ARC=39.68% (-14.68pp) | PPL=+58.26% | OBQA=+1.40pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 0] ARC=59.30% (+4.95pp) | PPL=+0.62% | OBQA=+4.60pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=63.23% (+8.87pp) | PPL=+0.84%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=58.79% (+4.44pp) | PPL=+5.13%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=42.32% (-12.03pp) | PPL=+60.63% | OBQA=-3.20pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 0] ARC=54.78% (+0.43pp) | PPL=+1.45% | OBQA=+0.60pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=59.98% (+5.63pp) | PPL=+1.63%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=56.74% (+2.39pp) | PPL=+5.64%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=40.36% (-13.99pp) | PPL=+48.52% | OBQA=+2.00pp
+    [ridge_svd_lora_direct lr=5e-05 step= 0] ARC=59.30% (+4.95pp) | PPL=+0.62% | OBQA=+4.60pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=64.16% (+9.81pp) | PPL=+0.72%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=62.80% (+8.45pp) | PPL=+0.98%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=42.83% (-11.52pp) | PPL=+3.62% | OBQA=-5.20pp
+    [lowrank_resid_scratch lr=5e-05 step= 0] ARC=54.35% (+0.00pp) | PPL=+0.00% | OBQA=+0.00pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=61.35% (+7.00pp) | PPL=+0.17%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=59.13% (+4.78pp) | PPL=+0.50%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=40.36% (-13.99pp) | PPL=+3.81% | OBQA=-8.00pp
+
+  --- Few-Shot Split: N_32 (size=32, sha=3a90c1c8e66d6c46) ---
+    [native_lora_scratch lr=2e-04 step= 5] ARC=59.22% (+4.86pp) | PPL=+0.08%
+    [native_lora_scratch lr=2e-04 step=10] ARC=63.31% (+8.96pp) | PPL=+1.30%
+    [native_lora_scratch lr=2e-04 step=50] ARC=50.68% (-3.67pp) | PPL=+25.20% | OBQA=-3.80pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=62.20% (+7.85pp) | PPL=+0.60%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=65.19% (+10.84pp) | PPL=+1.49%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=53.41% (-0.94pp) | PPL=+22.57% | OBQA=+0.00pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=58.62% (+4.27pp) | PPL=+1.45%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=63.05% (+8.70pp) | PPL=+2.59%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=51.96% (-2.39pp) | PPL=+26.33% | OBQA=-2.80pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=62.37% (+8.02pp) | PPL=+0.64%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=64.42% (+10.07pp) | PPL=+0.71%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=50.85% (-3.50pp) | PPL=+2.24% | OBQA=-1.80pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=60.07% (+5.72pp) | PPL=+0.06%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=63.48% (+9.13pp) | PPL=+0.18%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=54.10% (-0.26pp) | PPL=+1.94% | OBQA=-2.40pp
+
+  --- Few-Shot Split: N_128 (size=128, sha=88b75ecafa8e8f5b) ---
+    [native_lora_scratch lr=2e-04 step= 5] ARC=59.81% (+5.46pp) | PPL=+0.22%
+    [native_lora_scratch lr=2e-04 step=10] ARC=63.74% (+9.39pp) | PPL=+1.64%
+    [native_lora_scratch lr=2e-04 step=50] ARC=65.19% (+10.84pp) | PPL=+6.27% | OBQA=+6.80pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=63.05% (+8.70pp) | PPL=+0.75%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=65.70% (+11.35pp) | PPL=+2.66%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=66.38% (+12.03pp) | PPL=+7.77% | OBQA=+7.60pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=59.30% (+4.95pp) | PPL=+1.66%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=64.16% (+9.81pp) | PPL=+3.70%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=65.61% (+11.26pp) | PPL=+8.38% | OBQA=+8.80pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=62.29% (+7.94pp) | PPL=+0.64%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=64.16% (+9.81pp) | PPL=+0.69%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=63.48% (+9.13pp) | PPL=+1.38% | OBQA=+7.20pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=60.07% (+5.72pp) | PPL=+0.04%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=62.88% (+8.53pp) | PPL=+0.11%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=61.01% (+6.66pp) | PPL=+0.96% | OBQA=+4.60pp
+
+  --- Few-Shot Split: full (size=6286, sha=full_split) ---
+    [native_lora_scratch lr=2e-04 step= 5] ARC=59.73% (+5.38pp) | PPL=+0.08%
+    [native_lora_scratch lr=2e-04 step=10] ARC=63.65% (+9.30pp) | PPL=+0.38%
+    [native_lora_scratch lr=2e-04 step=50] ARC=65.70% (+11.35pp) | PPL=+1.09% | OBQA=+8.80pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=62.97% (+8.62pp) | PPL=+0.72%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=64.51% (+10.15pp) | PPL=+1.00%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=66.72% (+12.37pp) | PPL=+1.43% | OBQA=+9.20pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=59.47% (+5.12pp) | PPL=+1.47%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=63.74% (+9.39pp) | PPL=+1.76%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=65.78% (+11.43pp) | PPL=+2.52% | OBQA=+8.20pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=62.20% (+7.85pp) | PPL=+0.68%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=64.76% (+10.41pp) | PPL=+0.76%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=67.49% (+13.14pp) | PPL=+1.00% | OBQA=+7.40pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=60.49% (+6.14pp) | PPL=+0.05%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=63.40% (+9.04pp) | PPL=+0.15%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=65.27% (+10.92pp) | PPL=+0.56% | OBQA=+7.80pp
+
+=== SEED 777 | Host=mistral | STEP 1: Donor Llama-3.1-8B ===
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 17625.42it/s]
+[MCQ LoRA L12-31] step 50/250 | loss=0.8816 | elapsed=16.0s
+[MCQ LoRA L12-31] step 100/250 | loss=0.7908 | elapsed=30.2s
+[MCQ LoRA L12-31] step 150/250 | loss=0.6946 | elapsed=44.0s
+[MCQ LoRA L12-31] step 200/250 | loss=0.6929 | elapsed=58.0s
+[MCQ LoRA L12-31] step 250/250 | loss=0.5463 | elapsed=72.0s
+[Harvest MCQ off-policy] Layers 12-31 | N_task_tokens=12637 | N_null_tokens=2000
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 13872.32it/s]
+[MCQ LoRA L12-31] step 50/160 | loss=0.2075 | elapsed=13.5s
+[MCQ LoRA L12-31] step 100/160 | loss=0.0040 | elapsed=26.7s
+[MCQ LoRA L12-31] step 150/160 | loss=0.0001 | elapsed=39.7s
+[MCQ LoRA L12-31] step 160/160 | loss=0.0001 | elapsed=42.3s
+[Harvest MCQ off-policy] Layers 12-31 | N_task_tokens=1440 | N_null_tokens=2000
+
+=== SEED 777 | STEP 2: Canonicalize Host (mistral) ===
+
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 291/291 [00:00<00:00, 17799.43it/s]
+  [Step-0 Ridge rank_16] ARC=+5.46pp | OBQA=+4.60pp | PPL=+0.49%
+  [Step-0 Ridge rank_64] ARC=+5.89pp | OBQA=+4.80pp | PPL=+0.52%
+  [Step-0 Ridge rank_256] ARC=+5.63pp | OBQA=+5.00pp | PPL=+0.56%
+  [Step-0 Ridge full] ARC=+5.72pp | OBQA=+5.20pp | PPL=+0.54%
+
+  --- Few-Shot Split: N_8 (size=8, sha=144cd291a0325881) ---
+    [native_lora_scratch lr=2e-04 step= 0] ARC=54.35% (+0.00pp) | PPL=+0.00% | OBQA=+0.00pp
+    [native_lora_scratch lr=2e-04 step= 5] ARC=58.45% (+4.10pp) | PPL=+1.05%
+    [native_lora_scratch lr=2e-04 step=10] ARC=59.73% (+5.38pp) | PPL=+12.14%
+    [native_lora_scratch lr=2e-04 step=50] ARC=42.75% (-11.60pp) | PPL=+58.02% | OBQA=-6.40pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 0] ARC=60.24% (+5.89pp) | PPL=+0.52% | OBQA=+4.80pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=62.37% (+8.02pp) | PPL=+1.20%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=61.52% (+7.17pp) | PPL=+10.93%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=44.11% (-10.24pp) | PPL=+56.07% | OBQA=-5.00pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 0] ARC=55.46% (+1.11pp) | PPL=+0.98% | OBQA=+1.40pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=58.45% (+4.10pp) | PPL=+1.86%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=59.22% (+4.86pp) | PPL=+12.98%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=42.06% (-12.29pp) | PPL=+60.23% | OBQA=-6.40pp
+    [ridge_svd_lora_direct lr=5e-05 step= 0] ARC=60.24% (+5.89pp) | PPL=+0.52% | OBQA=+4.80pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=61.18% (+6.83pp) | PPL=+0.60%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=63.31% (+8.96pp) | PPL=+0.82%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=45.56% (-8.79pp) | PPL=+3.30% | OBQA=-5.40pp
+    [lowrank_resid_scratch lr=5e-05 step= 0] ARC=54.35% (+0.00pp) | PPL=+0.00% | OBQA=+0.00pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=59.81% (+5.46pp) | PPL=+0.27%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=59.56% (+5.20pp) | PPL=+0.70%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=41.72% (-12.63pp) | PPL=+4.97% | OBQA=-8.40pp
+
+  --- Few-Shot Split: N_32 (size=32, sha=07b113ccb6895ea9) ---
+    [native_lora_scratch lr=2e-04 step= 5] ARC=59.90% (+5.55pp) | PPL=+0.07%
+    [native_lora_scratch lr=2e-04 step=10] ARC=62.80% (+8.45pp) | PPL=+1.23%
+    [native_lora_scratch lr=2e-04 step=50] ARC=54.44% (+0.09pp) | PPL=+18.62% | OBQA=-4.00pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=62.37% (+8.02pp) | PPL=+0.55%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=64.25% (+9.90pp) | PPL=+1.54%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=53.67% (-0.68pp) | PPL=+13.95% | OBQA=-0.40pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=59.64% (+5.29pp) | PPL=+0.99%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=62.80% (+8.45pp) | PPL=+2.55%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=54.01% (-0.34pp) | PPL=+21.31% | OBQA=+1.20pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=61.86% (+7.51pp) | PPL=+0.56%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=63.99% (+9.64pp) | PPL=+0.63%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=48.89% (-5.46pp) | PPL=+1.66% | OBQA=-2.20pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=59.90% (+5.55pp) | PPL=+0.19%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=61.86% (+7.51pp) | PPL=+0.37%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=49.49% (-4.86pp) | PPL=+2.35% | OBQA=-4.80pp
+
+  --- Few-Shot Split: N_128 (size=128, sha=f982459c736777df) ---
+    [native_lora_scratch lr=2e-04 step= 5] ARC=57.51% (+3.16pp) | PPL=+0.29%
+    [native_lora_scratch lr=2e-04 step=10] ARC=62.88% (+8.53pp) | PPL=+2.00%
+    [native_lora_scratch lr=2e-04 step=50] ARC=62.37% (+8.02pp) | PPL=+8.93% | OBQA=+3.40pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=61.77% (+7.42pp) | PPL=+0.74%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=64.59% (+10.24pp) | PPL=+2.32%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=66.55% (+12.20pp) | PPL=+9.51% | OBQA=+7.00pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=58.11% (+3.75pp) | PPL=+1.12%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=63.82% (+9.47pp) | PPL=+3.53%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=62.63% (+8.28pp) | PPL=+11.16% | OBQA=+4.00pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=61.52% (+7.17pp) | PPL=+0.54%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=63.05% (+8.70pp) | PPL=+0.59%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=63.99% (+9.64pp) | PPL=+1.13% | OBQA=+5.60pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=57.85% (+3.50pp) | PPL=+0.12%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=62.80% (+8.45pp) | PPL=+0.21%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=63.05% (+8.70pp) | PPL=+1.52% | OBQA=+2.60pp
+
+  --- Few-Shot Split: full (size=6286, sha=full_split) ---
+    [native_lora_scratch lr=2e-04 step= 5] ARC=58.19% (+3.84pp) | PPL=-0.00%
+    [native_lora_scratch lr=2e-04 step=10] ARC=62.88% (+8.53pp) | PPL=+0.06%
+    [native_lora_scratch lr=2e-04 step=50] ARC=66.38% (+12.03pp) | PPL=+0.83% | OBQA=+7.00pp
+    [frozen_ridge_plus_native_lora lr=2e-04 step= 5] ARC=62.03% (+7.68pp) | PPL=+0.49%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=10] ARC=64.59% (+10.24pp) | PPL=+0.63%
+    [frozen_ridge_plus_native_lora lr=2e-04 step=50] ARC=66.64% (+12.29pp) | PPL=+1.19% | OBQA=+8.40pp
+    [wrong_ridge_plus_native_lora lr=2e-04 step= 5] ARC=59.30% (+4.95pp) | PPL=+0.89%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=10] ARC=63.14% (+8.79pp) | PPL=+1.00%
+    [wrong_ridge_plus_native_lora lr=2e-04 step=50] ARC=66.21% (+11.86pp) | PPL=+1.84% | OBQA=+7.20pp
+    [ridge_svd_lora_direct lr=5e-05 step= 5] ARC=61.35% (+7.00pp) | PPL=+0.53%
+    [ridge_svd_lora_direct lr=5e-05 step=10] ARC=63.48% (+9.13pp) | PPL=+0.57%
+    [ridge_svd_lora_direct lr=5e-05 step=50] ARC=66.04% (+11.69pp) | PPL=+0.88% | OBQA=+7.20pp
+    [lowrank_resid_scratch lr=5e-05 step= 5] ARC=59.13% (+4.78pp) | PPL=+0.05%
+    [lowrank_resid_scratch lr=5e-05 step=10] ARC=61.69% (+7.34pp) | PPL=+0.15%
+    [lowrank_resid_scratch lr=5e-05 step=50] ARC=65.61% (+11.26pp) | PPL=+0.73% | OBQA=+8.00pp
+
+=== COMPLETED NEXT-CYCLE STAGE A (mistral, seeds=[42, 123, 777]) in 5500.1s -> results/next_cycle_ridge_lora_7b/next_cycle_mistral_3seed_20261215T232710Z.json ===

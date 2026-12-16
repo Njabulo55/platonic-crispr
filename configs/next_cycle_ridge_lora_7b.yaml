@@ -38,4 +38,4 @@ peft_lora:
   r: 16
   lora_alpha: 32
   mistral_target_modules: ["gate_proj", "up_proj", "down_proj"]
-  mamba_target_modules: ["in_proj", "x_proj", "dt_proj"]
+  mamba_target_modules: ["in_proj", "x_proj"]

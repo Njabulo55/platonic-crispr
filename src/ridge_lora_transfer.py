@@ -35,8 +35,8 @@ def get_peft_target_modules_for_host(model: Any) -> List[str]:
     from src.canonicalize import is_falcon_mamba
 
     if is_falcon_mamba(model):
-        # PEFT explicitly rejects `out_proj` and `conv1d` on `falcon_mamba`.
-        return ["in_proj", "x_proj", "dt_proj"]
+        # PEFT rejects `out_proj`/`conv1d`, and HF's `FalconMambaMixer.forward` bypasses `dt_proj.forward()` via `dt_proj.weight @ ...`.
+        return ["in_proj", "x_proj"]
     return ["gate_proj", "up_proj", "down_proj"]
 
 

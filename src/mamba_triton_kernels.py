@@ -2,21 +2,23 @@
 Optimized GPU Kernels for Falcon-Mamba (`triton_fused_mamba` + Official CUDA Detection)
 ======================================================================================
 Eliminates the `for index in range(seq_len)` Python loop inside HuggingFace
-`transformers.models.falcon_mamba.modeling_falcon_mamba.mamba_selective_scan`
-when `mamba_ssm` / `causal_conv1d` are unavailable in an offline CUDA container:
+`transformers.models.falcon_mamba.modeling_falcon_mamba` across `transformers 4.x / 5.x`
+(covering both eval `selective_scan_fn` and training `mamba_inner_fn` fallbacks):
 
   1. Checks `"official_cuda_mamba_ssm"` first (with a live `sm_XX` CUDA smoke test).
   2. Otherwise compiles pure-Triton fused forward & reverse-scan backward kernels
-     (`"triton_fused_mamba"`), verifies numerical parity (`< 1e-3`) on GPU, and
-     registers the drop-in `mamba_selective_scan` replacement.
-  3. Falls back cleanly to `"cpu_reference"` or `"pytorch_fallback"` if Triton/CUDA
-     is absent (preserving full CPU unit-test compatibility).
+     (`"triton_fused_mamba"`), verifies numerical parity (`< 5e-3`) on GPU, and
+     installs a version-independent `FalconMambaMixer.forward` fast path whenever
+     `cache is None` (delegating `cache is not None` passes to the original forward).
+  3. If `model` is provided on CUDA, verifies live shadow equivalence (`top1_agree >= 0.99`)
+     and logs measured `fallback_ms`, `triton_ms`, `speedup_x`, and `max_logit_diff`.
 """
 
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, Optional, Tuple
+import time
+from typing import Any, Callable, Dict, Optional, Tuple
 
 import torch
 import torch.nn.functional as F
@@ -24,6 +26,7 @@ import torch.nn.functional as F
 logger = logging.getLogger(__name__)
 
 _ORIG_MAMBA_SELECTIVE_SCAN: Optional[Any] = None
+_ORIG_MIXER_FORWARD: Optional[Any] = None
 _ACTIVE_BACKEND: str = "uninitialized"
 
 try:
@@ -84,22 +87,22 @@ def reference_scan_core_backward(
     for t in range(seq_len - 1, -1, -1):
         s_t = all_states[:, :, t, :]
         s_prev = all_states[:, :, t - 1, :] if t > 0 else torch.zeros_like(s_t)
-        gy_t = g_y[:, :, t].unsqueeze(-1)                        # [B, D, 1]
-        dt_t = dt[:, :, t].unsqueeze(-1)                         # [B, D, 1]
-        u_t = u[:, :, t].unsqueeze(-1)                           # [B, D, 1]
-        B_t = B[:, t, :].unsqueeze(1)                            # [B, 1, N]
-        C_t = C[:, t, :].unsqueeze(1)                            # [B, 1, N]
+        gy_t = g_y[:, :, t].unsqueeze(-1)
+        dt_t = dt[:, :, t].unsqueeze(-1)
+        u_t = u[:, :, t].unsqueeze(-1)
+        B_t = B[:, t, :].unsqueeze(1)
+        C_t = C[:, t, :].unsqueeze(1)
 
-        dA_t = torch.exp(A.unsqueeze(0) * dt_t)                  # [B, D, N]
-        g_s = g_s_next + gy_t * C_t                              # [B, D, N]
+        dA_t = torch.exp(A.unsqueeze(0) * dt_t)
+        g_s = g_s_next + gy_t * C_t
 
-        g_C[:, t, :] = (gy_t * s_t).sum(dim=1)                   # [B, N]
-        g_B[:, t, :] = (g_s * dt_t * u_t).sum(dim=1)             # [B, N]
-        g_u[:, :, t] = (g_s * dt_t * B_t).sum(dim=-1)            # [B, D]
+        g_C[:, t, :] = (gy_t * s_t).sum(dim=1)
+        g_B[:, t, :] = (g_s * dt_t * u_t).sum(dim=1)
+        g_u[:, :, t] = (g_s * dt_t * B_t).sum(dim=-1)
 
-        g_dA = g_s * s_prev                                      # [B, D, N]
+        g_dA = g_s * s_prev
         g_dt[:, :, t] = (g_dA * dA_t * A.unsqueeze(0) + g_s * B_t * u_t).sum(dim=-1)
-        g_A = g_A + (g_dA * dA_t * dt_t).sum(dim=0)              # [D, N]
+        g_A = g_A + (g_dA * dA_t * dt_t).sum(dim=0)
         g_s_next = g_s * dA_t
     return g_u, g_dt, g_A, g_B, g_C
 
@@ -312,7 +315,11 @@ class _TritonScanCoreFn(torch.autograd.Function):
             states = torch.empty((bsz, d_inner, seq_len, n_state), dtype=state_dtype, device=u_c.device)
         else:
             states = torch.empty((1, 1, 1, 1), dtype=state_dtype, device=u_c.device)
-        last_state = torch.empty((bsz, d_inner, n_state), dtype=torch.float32, device=u_c.device) if return_last_state else torch.empty((1, 1, 1), dtype=torch.float32, device=u_c.device)
+        last_state = (
+            torch.empty((bsz, d_inner, n_state), dtype=torch.float32, device=u_c.device)
+            if return_last_state
+            else torch.empty((1, 1, 1), dtype=torch.float32, device=u_c.device)
+        )
 
         if seq_len > 0:
             block_d = 32
@@ -349,6 +356,7 @@ class _TritonScanCoreFn(torch.autograd.Function):
 
     @staticmethod
     def backward(ctx, g_y: torch.Tensor, *extra):
+        _ = extra
         u_c, dt_c, A_c, B_c, C_c, states = ctx.saved_tensors
         bsz, d_inner, seq_len = u_c.shape
         n_state = ctx.n_state
@@ -431,6 +439,89 @@ def triton_mamba_selective_scan(
     return y_out
 
 
+def _run_falcon_mamba_mixer_fast_path(
+    mixer: Any,
+    hidden_states: torch.Tensor,
+    attention_mask: Optional[torch.Tensor] = None,
+    scan_fn: Optional[Callable[..., Any]] = None,
+) -> torch.Tensor:
+    """
+    Version-independent `FalconMambaMixer.forward` for `cache is None` (both inference
+    and PEFT LoRA training) using fast cuDNN `F.conv1d` + `scan_fn` (Triton or reference).
+    """
+    from transformers.activations import ACT2FN
+    from transformers.models.falcon_mamba.modeling_falcon_mamba import apply_mask_to_padding_states
+
+    dtype = hidden_states.dtype
+    hidden_states = apply_mask_to_padding_states(hidden_states, attention_mask)
+    projected_states = mixer.in_proj(hidden_states).transpose(1, 2)
+    hidden_states_B_C, gate = projected_states.chunk(2, dim=1)
+
+    seq_len = hidden_states_B_C.shape[-1]
+    k_size = mixer.conv1d.kernel_size[0]
+    conv_out = F.conv1d(
+        hidden_states_B_C.to(mixer.conv1d.weight.dtype),
+        weight=mixer.conv1d.weight,
+        bias=mixer.conv1d.bias,
+        padding=k_size - 1,
+        groups=mixer.intermediate_size,
+    )[:, :, :seq_len]
+    if getattr(mixer, "activation", None) is not None:
+        conv_out = ACT2FN[mixer.activation](conv_out)
+    hidden_states_B_C = apply_mask_to_padding_states(conv_out.to(dtype).transpose(1, 2), attention_mask)
+
+    time_step, B, C = torch.split(
+        mixer.x_proj(hidden_states_B_C),
+        [mixer.time_step_rank, mixer.ssm_state_size, mixer.ssm_state_size],
+        dim=-1,
+    )
+    time_step = mixer.dt_layernorm(time_step)
+    B = mixer.b_layernorm(B)
+    C = mixer.c_layernorm(C)
+
+    # `mixer.dt_proj(time_step)` includes bias + any PEFT LoRA delta cleanly, so pass `delta_bias=None`.
+    time_step = mixer.dt_proj(time_step).transpose(1, 2)
+    A = -torch.exp(mixer.A_log.float())
+
+    if scan_fn is not None:
+        scan_output = scan_fn(
+            hidden_states_B_C.transpose(1, 2),
+            time_step,
+            A,
+            B.transpose(1, 2),
+            C.transpose(1, 2),
+            D=mixer.D.float(),
+            z=gate,
+            delta_bias=None,
+            delta_softplus=True,
+        )
+    else:
+        dt_pos = F.softplus(time_step.float())
+        y_scan, _, _ = reference_scan_core(hidden_states_B_C.transpose(1, 2).float(), dt_pos, A, B, C)
+        y_out = y_scan.to(dtype) + hidden_states_B_C.transpose(1, 2) * mixer.D.to(dtype)[None, :, None]
+        scan_output = y_out * F.silu(gate)
+
+    return mixer.out_proj(scan_output.transpose(1, 2).to(dtype))
+
+
+def _make_triton_mixer_forward(orig_forward: Callable[..., Any]) -> Callable[..., Any]:
+    def _fast_forward(
+        self,
+        hidden_states: torch.Tensor,
+        cache: Any = None,
+        attention_mask: Optional[torch.Tensor] = None,
+        **kwargs,
+    ):
+        has_cache = cache is not None or kwargs.get("cache_params") is not None
+        if has_cache or not hidden_states.is_cuda:
+            return orig_forward(self, hidden_states, cache=cache, attention_mask=attention_mask, **kwargs)
+        return _run_falcon_mamba_mixer_fast_path(
+            self, hidden_states, attention_mask=attention_mask, scan_fn=triton_mamba_selective_scan
+        )
+
+    return _fast_forward
+
+
 def _smoke_check_official_mamba_cuda() -> bool:
     if not torch.cuda.is_available():
         return False
@@ -468,13 +559,11 @@ def _smoke_check_triton_mamba() -> Tuple[bool, float]:
         D = torch.randn(64, device="cuda", dtype=torch.float32, requires_grad=True)
         z = torch.randn(2, 64, 24, device="cuda", dtype=torch.float32, requires_grad=True)
 
-        # Reference path
         dt_pos = F.softplus(dt)
         y_ref, _, s_ref = reference_scan_core(u, dt_pos, A, B.transpose(1, 2), C.transpose(1, 2))
         y_ref = (y_ref + u * D[None, :, None]) * F.silu(z)
         g_ref = torch.autograd.grad(y_ref.sum(), [u, dt, A, B, C, D, z], retain_graph=False)
 
-        # Triton path (forward + return_last_state + backward)
         y_tri, s_tri = triton_mamba_selective_scan(u, dt, A, B, C, D=D, z=z, delta_softplus=True, return_last_state=True)
         g_tri = torch.autograd.grad(y_tri.sum(), [u, dt, A, B, C, D, z], retain_graph=False)
 
@@ -492,36 +581,93 @@ def _smoke_check_triton_mamba() -> Tuple[bool, float]:
 
 def enable_optimized_mamba_kernels(model: Optional[Any] = None) -> Dict[str, Any]:
     """
-    Activates the fastest verified CUDA scan backend for Falcon-Mamba and returns
-    a diagnostic dict recording `backend` (`official_cuda_mamba_ssm`, `triton_fused_mamba`,
-    `cpu_reference`, or `pytorch_fallback`).
+    Activates the fastest verified CUDA scan backend for Falcon-Mamba and verifies
+    live model shadow equivalence + speedup when `model` is supplied on CUDA.
     """
-    global _ORIG_MAMBA_SELECTIVE_SCAN, _ACTIVE_BACKEND
+    global _ORIG_MAMBA_SELECTIVE_SCAN, _ORIG_MIXER_FORWARD, _ACTIVE_BACKEND
     from transformers.models.falcon_mamba import modeling_falcon_mamba as fm
 
     if _ORIG_MAMBA_SELECTIVE_SCAN is None:
         _ORIG_MAMBA_SELECTIVE_SCAN = fm.mamba_selective_scan
+    if _ORIG_MIXER_FORWARD is None:
+        _ORIG_MIXER_FORWARD = fm.FalconMambaMixer.forward
 
     if not torch.cuda.is_available():
         _ACTIVE_BACKEND = "cpu_reference"
         return {"backend": _ACTIVE_BACKEND, "triton_installed": _HAS_TRITON, "cuda": False}
 
+    torch.set_float32_matmul_precision("high")
+
     if _smoke_check_official_mamba_cuda():
         fm.mamba_selective_scan = _ORIG_MAMBA_SELECTIVE_SCAN
+        fm.FalconMambaMixer.forward = _ORIG_MIXER_FORWARD
         _ACTIVE_BACKEND = "official_cuda_mamba_ssm"
         return {"backend": _ACTIVE_BACKEND, "triton_installed": _HAS_TRITON, "cuda": True}
 
     ok_triton, max_diff = _smoke_check_triton_mamba()
     if ok_triton:
-        fm.mamba_selective_scan = triton_mamba_selective_scan
+        live_diag: Dict[str, Any] = {}
+        if model is not None:
+            dev = next(model.parameters()).device
+            if dev.type == "cuda":
+                vocab = int(getattr(model.config, "vocab_size", 1000))
+                x_probe = torch.randint(0, min(vocab, 1000), (2, 64), device=dev)
+                model.eval()
+                fm.FalconMambaMixer.forward = _ORIG_MIXER_FORWARD
+                fm.mamba_selective_scan = _ORIG_MAMBA_SELECTIVE_SCAN
+                with torch.no_grad():
+                    _ = model(input_ids=x_probe, use_cache=False)
+                    torch.cuda.synchronize()
+                    t0 = time.perf_counter()
+                    ref_logits = model(input_ids=x_probe, use_cache=False).logits
+                    torch.cuda.synchronize()
+                    fallback_ms = 1000.0 * (time.perf_counter() - t0)
+
+                fm.mamba_selective_scan = triton_mamba_selective_scan
+                fm.FalconMambaMixer.forward = _make_triton_mixer_forward(_ORIG_MIXER_FORWARD)
+                with torch.no_grad():
+                    _ = model(input_ids=x_probe, use_cache=False)
+                    torch.cuda.synchronize()
+                    t1 = time.perf_counter()
+                    tri_logits = model(input_ids=x_probe, use_cache=False).logits
+                    torch.cuda.synchronize()
+                    triton_ms = 1000.0 * (time.perf_counter() - t1)
+
+                max_ldiff = float((ref_logits.float() - tri_logits.float()).abs().max().item())
+                top1_agree = float((ref_logits.argmax(dim=-1) == tri_logits.argmax(dim=-1)).float().mean().item())
+                live_diag = {
+                    "fallback_ms": round(fallback_ms, 2),
+                    "triton_ms": round(triton_ms, 2),
+                    "speedup_x": round(fallback_ms / max(triton_ms, 1e-4), 2),
+                    "live_max_logit_diff": round(max_ldiff, 5),
+                    "live_top1_agree": round(top1_agree, 4),
+                }
+                if top1_agree < 0.99 or max_ldiff > 0.5:
+                    fm.FalconMambaMixer.forward = _ORIG_MIXER_FORWARD
+                    fm.mamba_selective_scan = _ORIG_MAMBA_SELECTIVE_SCAN
+                    _ACTIVE_BACKEND = "pytorch_fallback"
+                    return {
+                        "backend": _ACTIVE_BACKEND,
+                        "triton_installed": _HAS_TRITON,
+                        "cuda": True,
+                        "reverted_reason": f"live parity mismatch: top1={top1_agree}, max_diff={max_ldiff}",
+                        **live_diag,
+                    }
+        else:
+            fm.mamba_selective_scan = triton_mamba_selective_scan
+            fm.FalconMambaMixer.forward = _make_triton_mixer_forward(_ORIG_MIXER_FORWARD)
+
         _ACTIVE_BACKEND = "triton_fused_mamba"
         return {
             "backend": _ACTIVE_BACKEND,
             "triton_installed": _HAS_TRITON,
             "cuda": True,
             "triton_parity_max_diff": round(max_diff, 6),
+            **live_diag,
         }
 
+    fm.FalconMambaMixer.forward = _ORIG_MIXER_FORWARD
+    fm.mamba_selective_scan = _ORIG_MAMBA_SELECTIVE_SCAN
     _ACTIVE_BACKEND = "pytorch_fallback"
     return {
         "backend": _ACTIVE_BACKEND,

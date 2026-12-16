@@ -259,6 +259,49 @@ class TestNextCycleRidgeLora(unittest.TestCase):
         else:
             self.assertEqual(info["backend"], "cpu_reference")
 
+    def test_falcon_mamba_mixer_fast_path_parity_with_and_without_peft(self):
+        import torch
+        from peft import LoraConfig, get_peft_model
+        from src.mamba_triton_kernels import _run_falcon_mamba_mixer_fast_path, enable_optimized_mamba_kernels
+        from src.ridge_lora_transfer import get_peft_target_modules_for_host
+
+        mamba = self._make_tiny_mamba().float()
+        x = torch.randn(2, 7, 32, requires_grad=True)
+        # 1. Raw canonicalized mixer block (without PEFT)
+        blk1 = mamba.backbone.layers[1].block
+        mixer1 = blk1.mixer
+        y_ref = mixer1(x, cache=None)
+        y_fast = _run_falcon_mamba_mixer_fast_path(mixer1, x, scan_fn=None)
+        self.assertLess((y_ref - y_fast).abs().max().item(), 1e-4)
+
+        # 2. PEFT LoRA attached on ['in_proj', 'x_proj', 'dt_proj'] (non-zero LoRA B!)
+        lcfg = LoraConfig(
+            r=4, lora_alpha=8, target_modules=get_peft_target_modules_for_host(mamba),
+            layers_to_transform=[1, 3], layers_pattern="layers", lora_dropout=0.0, bias="none", task_type="CAUSAL_LM",
+        )
+        pm = get_peft_model(mamba, lcfg)
+        for name, param in pm.named_parameters():
+            if "lora_B" in name:
+                with torch.no_grad():
+                    param.normal_(0.0, 0.1)
+        mixer_peft = pm.get_base_model().backbone.layers[1].block.mixer
+        y_ref_p = mixer_peft(x, cache=None)
+        y_fast_p = _run_falcon_mamba_mixer_fast_path(mixer_peft, x, scan_fn=None)
+        self.assertLess((y_ref_p - y_fast_p).abs().max().item(), 1e-4)
+
+        # Backward parity check
+        g_ref = torch.autograd.grad(y_ref_p.sum(), [p for p in mixer_peft.parameters() if p.requires_grad], retain_graph=True)
+        g_fast = torch.autograd.grad(y_fast_p.sum(), [p for p in mixer_peft.parameters() if p.requires_grad])
+        for a, b in zip(g_ref, g_fast):
+            self.assertLess((a - b).abs().max().item(), 1e-4)
+        pm.unload()
+
+        # On CUDA (Kaggle pre-run test), also verify live model Triton parity!
+        if torch.cuda.is_available():
+            m_cuda = self._make_tiny_mamba().cuda().bfloat16()
+            live = enable_optimized_mamba_kernels(m_cuda)
+            self.assertIn(live["backend"], ("official_cuda_mamba_ssm", "triton_fused_mamba"))
+
     def test_cli_help_next_cycle(self):
         res = subprocess.run(
             [sys.executable, "-m", "scripts.run_next_cycle_ridge_lora_7b", "--help"],
